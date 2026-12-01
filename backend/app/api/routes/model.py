@@ -34,3 +34,21 @@ def model_classes() -> dict:
 @router.get("/metrics")
 def model_metrics() -> dict:
     return model_service.reported_metrics()
+
+
+@router.get("/latest")
+def model_latest() -> dict:
+    status_payload = model_service.status()
+    return {
+        "version": status_payload["model_version"],
+        "repo": status_payload["model_repo"],
+        "url": None,
+        "sha256": None,
+        "available": status_payload["available"],
+        "runtime": "pytorch-timm" if status_payload["available"] else "unavailable",
+        "on_device_model": False,
+        "note": (
+            "Segunda opinión ConvNeXt en el servidor. "
+            "No hay modelo chico en el teléfono: la app guarda la foto y la envía si hay señal."
+        ),
+    }

@@ -18,6 +18,8 @@ backend/uploads/*
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+web/node_modules/
+web/.next/
 *.local
 
 # Environment

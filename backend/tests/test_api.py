@@ -139,6 +139,23 @@ def test_history_empty(client: TestClient):
     assert payload["items"] == []
 
 
+def test_diagnose_does_not_invent_result(client: TestClient, sample_image_bytes: bytes):
+    response = client.post(
+        "/api/diagnose",
+        files={"image": ("leaf.jpg", sample_image_bytes, "image/jpeg")},
+    )
+    assert response.status_code == 503
+    assert "segunda opinión" in response.json()["detail"].lower()
+
+
+def test_model_latest_reports_no_phone_model(client: TestClient):
+    response = client.get("/api/model/latest")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["on_device_model"] is False
+    assert payload["available"] is False
+
+
 def test_model_metrics_disclaimer(client: TestClient):
     response = client.get("/api/model/metrics")
     assert response.status_code == 200

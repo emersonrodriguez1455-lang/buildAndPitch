@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: #f7f1e8;
+  color: #1c140f;
+  font-size: 18px;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.chip,
+.nav-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0e3d28;
+  color: #f4efe6;
+}
+
+.btn-secondary,
+.chip,
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0e3d28;
+  background: transparent;
+  color: #1c140f;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #0e3d28;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.45;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-ghost:focus-visible,
+.chip:focus-visible,
+.nav-btn:focus-visible,
+.field:focus-visible {
+  outline: 3px solid #c47b16;
+  outline-offset: 2px;
+}
+
+.card {
+  border: 1px solid #e0d2c0;
+  border-radius: 20px;
+  background: #fff8ee;
+  padding: 16px;
+}
+
+.field {
+  min-height: 48px;
+  width: 100%;
+  border: 2px solid #0e3d28;
+  border-radius: 12px;
+  background: #fff8ee;
+  padding: 8px 12px;
+}
+
+.nav-btn-on {
+  background: #0e3d28;
+  color: #f4efe6;
+}
+
+.leaf-sway {
+  animation: sway 8s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+@keyframes sway {
+  50% { transform: rotate(-2.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf-sway { animation: none; }
+}

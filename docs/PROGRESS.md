@@ -13,17 +13,16 @@ Actualizado al arrancar la implementación (plan aprobado).
 - ConvNeXt sigue siendo la 2ª opinión. El servidor no inventa diagnósticos.
 
 ## Siguiente
-1. App `/app` offline (IndexedDB, flujo, respaldo).
-2. Landing + SEO.
-3. API `/api/diagnose` sin guardar datos de la persona.
-4. QA (avión, anchos, capturas).
+1. Landing de 12 secciones + SEO (guías).
+2. QA en navegador (avión, 360/768/1093/1366).
+3. Deploy Vercel/Railway solo si no cuesta.
 
 ## Puntajes
 | Fase | Nota | Estado |
 |---|---|---|
 | 1 Diseño | 9.2 | cerrada |
-| 2B Backend / modelo | — | plan B, en curso |
-| 2A Landing | — | pendiente |
-| 3 App | — | siguiente |
+| 2B Backend / modelo | 9.0 | plan B; pytest 9; sin modelo chico |
+| 2A Landing | — | placeholder |
+| 3 App | 8.5 | flujo listo; falta QA en navegador |
 | 4 QA | — | pendiente |
 | 5 Deploy | — | no iniciado |
