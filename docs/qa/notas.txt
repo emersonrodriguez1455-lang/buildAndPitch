@@ -1,0 +1,8 @@
+guia visible: true
+mi cafe offline: true
+historial offline: true
+ajustes offline: true
+robots disallow /app: true
+sitemap guias: true
+jsonld: true
+lang: true

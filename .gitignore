@@ -20,6 +20,7 @@ frontend/dist/
 frontend/.vite/
 web/node_modules/
 web/.next/
+web/tsconfig.tsbuildinfo
 *.local
 
 # Environment

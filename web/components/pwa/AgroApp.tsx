@@ -487,9 +487,26 @@ export function AgroApp() {
             </label>
             <h2 className="text-2xl">Fincas</h2>
             {farms.map((farm) => (
-              <article key={farm.id} className="card">
+              <article key={farm.id} className="card grid gap-2">
                 <strong>{farm.name}</strong>
                 <p>{farm.department} {farm.municipality}</p>
+                <label className="grid gap-1 text-base">
+                  Cambiar nombre
+                  <input className="field" defaultValue={farm.name} onBlur={async (e) => {
+                    const name = e.target.value.trim();
+                    if (!name || name === farm.name || !farm.id) return;
+                    await getDb().farms.update(farm.id, { name });
+                    await reload();
+                  }} />
+                </label>
+                <button type="button" className="btn-ghost" onClick={async () => {
+                  if (!farm.id) return;
+                  const db = getDb();
+                  await db.scans.where("farmId").equals(farm.id).delete();
+                  await db.plots.where("farmId").equals(farm.id).delete();
+                  await db.farms.delete(farm.id);
+                  await reload();
+                }}>Quitar finca</button>
                 <ul>
                   {plots.filter((p) => p.farmId === farm.id).map((plot) => (
                     <li key={plot.id}>{plot.name}{plot.variety ? ` · ${plot.variety}` : ""}</li>
