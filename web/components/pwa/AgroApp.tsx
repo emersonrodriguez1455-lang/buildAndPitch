@@ -431,7 +431,7 @@ export function AgroApp() {
           </button>
         ))}
       </nav>
-      <main className="flex-1 px-4 pb-28 pt-2 lg:col-start-2 lg:pb-10">
+      <main className="app-main flex-1 px-4 pt-2 lg:col-start-2">
         {tab === "ask" && (
           <section className="grid gap-4">
             <div className="progress" aria-hidden="true"><span style={{ width: "40%" }} /></div>
@@ -439,12 +439,12 @@ export function AgroApp() {
             <button type="button" className={pick === "si" ? "choice on" : "choice"} onClick={() => setPick("si")}>
               <span className="icon-bubble"><Sprout size={28} /></span>
               <span className="choice-copy"><strong>Sí</strong><span>Tengo dónde guardar las hojas.</span></span>
-              {pick === "si" ? <Check className="check" size={22} /> : <span className="ring" />}
+              {pick === "si" ? <span className="mark"><Check size={14} /></span> : <span className="ring" />}
             </button>
             <button type="button" className={pick === "no" ? "choice on" : "choice"} onClick={() => setPick("no")}>
               <span className="icon-bubble"><Camera size={28} /></span>
               <span className="choice-copy"><strong>No, solo quiero escanear</strong><span>Sin armar fincas ahora.</span></span>
-              {pick === "no" ? <Check className="check" size={22} /> : <span className="ring" />}
+              {pick === "no" ? <span className="mark"><Check size={14} /></span> : <span className="ring" />}
             </button>
             <button type="button" className="btn-primary" disabled={!pick} onClick={() => (pick === "si" ? setTab("named") : chooseMode("parcela"))}>Seguir</button>
             <button type="button" className="btn-ghost" onClick={() => chooseMode("parcela")}>Saltar</button>
@@ -552,17 +552,19 @@ export function AgroApp() {
             </article>
             <article className="alert-card">
               <p className="eyebrow">Aviso de ejemplo</p>
-              <h2>Roya cerca</h2>
-              <p>Roya cerca de Chimaltenango. Revisá el envés de las hojas de abajo.</p>
+              <h2>Roya cerca de Chimaltenango</h2>
+              <p>Revisá el envés de las hojas de abajo.</p>
             </article>
             {!modelReady && !hintOff ? (
-              <article className="summary">
+              <article className="summary hint-card">
                 <p>Para revisar sin señal, bajá el revisor ({mbLabel(tier === "full" ? FULL_BYTES : LITE_BYTES)}, una vez).</p>
-                <button type="button" className="btn-primary mt-3" onClick={() => setTab("model")}>Bajar el revisor</button>
-                <button type="button" className="btn-ghost" onClick={async () => {
-                  setHintOff(true);
-                  await getDb().meta.put({ key: "modelHint", value: "0" });
-                }}>Ahora no</button>
+                <div className="hint-row">
+                  <button type="button" className="btn-primary" onClick={() => setTab("model")}>Bajar</button>
+                  <button type="button" className="btn-ghost" onClick={async () => {
+                    setHintOff(true);
+                    await getDb().meta.put({ key: "modelHint", value: "0" });
+                  }}>Ahora no</button>
+                </div>
               </article>
             ) : null}
           </section>

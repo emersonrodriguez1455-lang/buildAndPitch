@@ -20,7 +20,9 @@ body {
 .bg-vein {
   background-color: #f4e7d4;
   background-image: url("/brand/vein.svg");
-  background-size: 280px 280px;
+  background-repeat: no-repeat;
+  background-position: 108% -6%;
+  background-size: 240px 272px;
 }
 .bg-blob {
   background-color: #f6efe4;
@@ -246,6 +248,7 @@ body {
   padding: 3px 7px;
 }
 
+.app-main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 .app-nav {
   position: fixed;
   inset: auto 0 0 0;
@@ -269,8 +272,8 @@ body {
 .home-scan {
   display: grid;
   justify-items: center;
-  gap: 14px;
-  padding: 12px 0 8px;
+  gap: 8px;
+  padding: 4px 0 0;
 }
 .shutter-ring {
   padding: 8px;
@@ -279,7 +282,7 @@ body {
   animation: pulse 2.2s ease-in-out infinite;
 }
 .shutter {
-  width: min(58vw, 240px);
+  width: min(44vw, 180px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 0;
@@ -301,6 +304,9 @@ body {
   min-height: 48px;
   font-size: 17px;
 }
+.hint-card { padding: 10px 14px; }
+.hint-row { display: flex; gap: 8px; }
+.hint-row .btn-primary, .hint-row .btn-ghost { min-height: 48px; padding: 8px 16px; }
 .summary, .alert-card {
   width: 100%;
   background: #fbf6ee;
@@ -332,12 +338,15 @@ body {
 .choice-copy strong { display: block; font-size: 1.25rem; line-height: 1.2; }
 .choice-copy span { display: block; }
 .icon-bubble { width: 48px; height: 48px; border-radius: 50%; background: #efe2d0; display: grid; place-items: center; flex: none; }
-.choice.on { border-color: #7c2430; }
+.choice.on { border-color: #7c2430; background: #f8e4e6; }
+.mark { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #7c2430; color: #fbf6ee; display: grid; place-items: center; flex: none; }
 .check { margin-left: auto; color: #7c2430; flex: none; }
 .ring { width: 22px; height: 22px; border: 2px solid #c4b4a2; border-radius: 50%; margin-left: auto; flex: none; }
 .scanline {
-  position: absolute; left: 6%; right: 6%; height: 3px; background: #fff;
-  box-shadow: 0 0 16px #fff; animation: scan 1.3s linear infinite;
+  position: absolute; left: 4%; right: 4%;   height: 22px;
+  background: linear-gradient(to bottom, transparent, rgb(27 122 69 / 45%), #fff 46%, rgb(124 36 48 / 90%) 54%, transparent);
+  box-shadow: 0 0 22px 4px rgb(124 36 48 / 75%);
+  animation: scan 1.3s linear infinite;
 }
 .checks { list-style: none; padding: 0; display: grid; gap: 8px; font-size: 17px; }
 .checks .done { font-weight: 700; }
@@ -398,7 +407,9 @@ body {
   overflow: auto;
   background-color: #fbf6ee;
   background-image: url("/brand/vein.svg");
-  background-size: 220px 220px;
+  background-repeat: no-repeat;
+  background-position: 120% -20%;
+  background-size: 180px 200px;
   color: #1a120e;
   border-radius: 22px 22px 0 0;
   padding: 18px 16px 28px;
