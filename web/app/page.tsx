@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "../components/brand/Logo";
-import { HeroLeaf } from "../components/landing/HeroLeaf";
 import { CLASSES } from "../lib/catalog";
 import { GUIAS } from "../lib/guias";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  description: "AgroAlerta AI orienta sobre hojas de café en el teléfono, también sin señal. Hecho en la UVG, sin precios y sin guardar tus fotos en un servidor.",
+  description: "AgroAlerta AI mira la hoja de café en el teléfono, con o sin señal. Hecho en la UVG. Sin precios.",
   openGraph: {
     title: "AgroAlerta AI",
-    description: "Mirá la hoja. Cuidá el café. También sin señal.",
+    description: "Mirá la hoja. Cuidá el café.",
     locale: "es_GT",
     type: "website",
     url: "https://agroalerta.vercel.app",
@@ -18,11 +17,11 @@ export const metadata: Metadata = {
 };
 
 const faq = [
-  ["¿Funciona sin internet?", "La foto se guarda en el teléfono. La segunda opinión espera a que vuelva la señal."],
-  ["¿Es un diagnóstico de laboratorio?", "No. Es una orientación para mirar la mata y llamar al técnico si hace falta."],
+  ["¿Funciona sin internet?", "La primera vez se baja el modelo. Después la foto se mira en el teléfono. Si el aparato es justo y no hay modelo ligero, la foto espera a la señal."],
+  ["¿Es un diagnóstico de laboratorio?", "No. Es una orientación para mirar la mata y llamar al técnico."],
   ["¿Dónde quedan mis fotos?", "En tu teléfono. Podés sacar un respaldo. El servidor no arma tu historial."],
   ["¿Detecta la broca?", "No. La broca está en el grano. Esta herramienta mira hojas."],
-  ["¿Qué modelo usa?", "La segunda opinión es ConvNeXt, licencia CC-BY-4.0, crédito IXR. El modelo chico del teléfono todavía no está."],
+  ["¿Qué modelo usa?", "ConvNeXt en el teléfono, en versión int8, y el mismo modelo en el servidor como segunda opinión. Licencia CC-BY-4.0, crédito IXR."],
   ["¿Tiene costo en esta página?", "No publicamos precios."],
 ];
 
@@ -52,94 +51,121 @@ export default function HomePage() {
   };
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-16 px-4 py-8">
+    <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <header className="flex items-center justify-between">
-        <Logo word size={44} />
-        <Link className="btn-primary" href="/app">Probar AgroAlerta AI</Link>
+      <header className="flex items-center justify-between bg-parchment px-5 py-4">
+        <Logo word size={40} />
+        <Link className="btn-primary" href="/app">Probar</Link>
       </header>
 
-      <section className="grid items-center gap-8 md:grid-cols-[1.2fr_.8fr]">
-        <div className="grid max-w-[68ch] gap-4">
-          <h1 className="font-display text-[clamp(2.4rem,6vw,4.6rem)] leading-tight">Mirá la hoja. Cuidá el café.</h1>
-          <p className="text-xl">Una orientación en el teléfono, también sin señal. Para quien tiene una parcela o varias fincas.</p>
-          <Link className="btn-primary w-fit" href="/app">Probar AgroAlerta AI</Link>
+      <section className="hero-split">
+        <div className="hero-copy">
+          <p className="eyebrow">Guatemala · en la parcela</p>
+          <h1 className="font-display text-[clamp(3.2rem,7vw,6rem)] leading-[0.92]">Mirá la hoja. Cuidá el café.</h1>
+          <p className="max-w-[36ch] text-xl">Una orientación en el teléfono. También cuando no hay señal.</p>
+          <Link className="btn-paper w-fit" href="/app">Probar AgroAlerta AI</Link>
         </div>
-        <HeroLeaf />
+        <img className="hero-photo" src="/photos/cerezas.jpg" alt="Cerezas de café maduras, rojas y verdes, en la mata" width={1280} height={853} fetchPriority="high" />
       </section>
 
-      <section className="grid gap-4">
-        <h2 className="font-display text-3xl">La roya no avisa con tiempo</h2>
-        <p>En la cosecha 2012-13, Anacafé reportó unos 4.1 millones de quintales oro frente a 4.8 del ciclo anterior: cerca de 15 % menos, con roya en alrededor del 70 % del parque. <a className="underline" href="https://reliefweb.int/report/guatemala/roya-del-caf%C3%A9-se-propaga-nuevas-%C3%A1reas">Fuente</a>.</p>
-        <p>Hoy el técnico no siempre está en la finca el mismo día. Una foto a tiempo no cura la mata, pero dice a quién visitar primero.</p>
+      <section className="mx-auto grid max-w-5xl gap-8 px-5 py-16 md:grid-cols-[1fr_1.1fr] md:items-end">
+        <p className="pull">15%</p>
+        <div className="grid gap-3">
+          <h2 className="font-display text-3xl">La roya ya mostró lo que puede</h2>
+          <p>En la cosecha 2012-13, Anacafé reportó cerca de 15% menos café oro (de unos 4.8 a 4.1 millones de quintales) y roya en alrededor del 70% del parque. <a className="underline" href="https://reliefweb.int/report/guatemala/roya-del-caf%C3%A9-se-propaga-nuevas-%C3%A1reas">Fuente</a>.</p>
+        </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {["Sacá la foto de una hoja.", "Mirá el color: bien, vigilar o actuar.", "Hacé el paso de hoy y volvé en unos días."].map((step, i) => (
-          <article key={step} className="card"><h2 className="font-display text-2xl">{i + 1}</h2><p>{step}</p></article>
-        ))}
+      <section className="photo-band">
+        <img src="/photos/roya.jpg" alt="Envés de una hoja de café con polvo anaranjado de roya" width={1280} height={960} loading="lazy" />
+        <div>
+          <p className="eyebrow">El problema</p>
+          <h2 className="font-display text-4xl">El polvo anaranjado está en el envés.</h2>
+        </div>
       </section>
 
-      <section className="card">
-        <h2 className="font-display text-3xl">Funciona sin internet</h2>
-        <p>En la finca a veces no hay señal. La foto se queda en el teléfono. Cuando vuelve la red, se puede pedir una segunda opinión. Si no hay modelo listo, no inventamos un nombre de enfermedad.</p>
+      <section className="mx-auto grid max-w-5xl gap-2 px-5 py-16">
+        <h2 className="font-display text-3xl">Cómo funciona</h2>
+        <ol className="rule-list text-2xl">
+          <li>01 — Sacá la foto de una hoja entera, con luz.</li>
+          <li>02 — Mirá el color: bien, vigilar o actuar.</li>
+          <li>03 — Hacé el paso de hoy y volvé en unos días.</li>
+        </ol>
       </section>
 
-      <section className="grid gap-4">
+      <section className="bg-ink px-5 py-16 text-paper">
+        <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
+          <h2 className="font-display text-4xl">Funciona sin internet</h2>
+          <p>La primera vez el teléfono baja el modelo que le queda bien: el completo, unos 48 MB, o el ligero si el aparato es justo. Después la foto no necesita señal. Si el modelo ligero no está, la foto espera y el servidor la mira al volver la red. No inventamos un nombre.</p>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-5xl gap-4 px-5 py-16">
         <h2 className="font-display text-3xl">Qué puede orientar</h2>
         <p>Siete clases. Es una pista, no un laboratorio. <Link className="underline" href="/guias/enfermedades-del-cafe">Leé la guía</Link>.</p>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="rule-list">
           {Object.values(CLASSES).map((item) => (
-            <li key={item.label} className="card">{item.label}</li>
+            <li key={item.label} className="text-2xl">{item.label}</li>
           ))}
         </ul>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        <article className="card"><h2 className="text-2xl">Tengo mi parcela</h2><p>Un botón grande y una sola hoja de ruta.</p></article>
-        <article className="card"><h2 className="text-2xl">Manejo varias fincas</h2><p>Elegís la finca antes de guardar la foto.</p></article>
+      <section className="grid md:grid-cols-2">
+        <img src="/photos/mano.jpg" alt="Mano abierta con cerezas de café recién cortadas" width={1280} height={715} className="h-full w-full object-cover" loading="lazy" />
+        <div className="grid content-center gap-6 bg-paper px-6 py-12">
+          <h2 className="font-display text-4xl">Para quién</h2>
+          <p className="text-2xl">Tengo mi parcela. Un botón grande.</p>
+          <p className="text-2xl">Manejo varias fincas. Elijo de cuál es la hoja.</p>
+        </div>
       </section>
 
-      <section>
+      <section className="mx-auto grid max-w-3xl gap-3 px-5 py-16">
         <h2 className="font-display text-3xl">Tus datos son tuyos</h2>
         <p>No hay cuenta. El historial vive en el aparato. En Ajustes se saca un respaldo por si el teléfono se pierde.</p>
       </section>
 
-      <section className="card bg-ok">
-        <h2 className="font-display text-3xl">Mi café, con un ejemplo inventado</h2>
-        <p>Finca Los Pinos, Chimaltenango. Este mes va mejor: la última hoja de ejemplo se ve sana. No es una finca real.</p>
+      <section className="photo-band">
+        <img src="/photos/cafetal.jpg" alt="Cafetal bajo sombra en Guatemala" width={1082} height={1600} loading="lazy" />
+        <div>
+          <p className="eyebrow">Ejemplo inventado</p>
+          <h2 className="font-display text-4xl">Finca Los Pinos, Chimaltenango. Este mes va mejor.</h2>
+        </div>
       </section>
 
-      <section className="grid max-w-[68ch] gap-3">
+      <section className="mx-auto grid max-w-3xl gap-3 px-5 py-16">
         <h2 className="font-display text-3xl">La ciencia, con sus límites</h2>
-        <p>La segunda opinión usa el clasificador ConvNeXt publicado en Hugging Face por IXR (agritechixr), licencia CC-BY-4.0. Hay que citar también los datos LeafNet.</p>
-        <p>Los autores reportan 94.7 % de exactitud y macro-F1 0.809 en 506 fotos de su propio set. AgroAlerta no repitió esa prueba. En esa tabla, Cercospora casi no se reconoce. El paper de contexto es el DOI 10.3390/s24248018; no copiamos ese aparato.</p>
-        <p>El modelo chico para el teléfono no está entrenado: faltó GPU y un set medido. Mientras tanto, la foto espera en el teléfono. Más detalle en las guías de <Link className="underline" href="/guias/roya-del-cafe">roya</Link>, <Link className="underline" href="/guias/ojo-de-gallo">ojo de gallo</Link>, <Link className="underline" href="/guias/broca-del-cafe">broca</Link> y <Link className="underline" href="/guias/diagnostico-de-hojas-de-cafe">cómo tomar la foto</Link>.</p>
+        <p>En el teléfono va ConvNeXt-Small en int8, unas 48 MB. No viaja el archivo en fp32. Si el teléfono es justo, se intenta un modelo de unos 5 MB; ese archivo todavía no está entrenado, y entonces la foto espera al servidor.</p>
+        <p>El servidor usa el mismo ConvNeXt como segunda opinión, siempre que haya señal. Crédito CC-BY-4.0 a Multi-crop disease models, IXR (agritechixr). Los autores reportan 94.7% en su propio set. AgroAlerta no repitió esa prueba. Cercospora, en esa tabla, casi no se reconoce.</p>
+        <p>Paper de contexto: DOI 10.3390/s24248018. Guías de <Link className="underline" href="/guias/roya-del-cafe">roya</Link>, <Link className="underline" href="/guias/ojo-de-gallo">ojo de gallo</Link>, <Link className="underline" href="/guias/broca-del-cafe">broca</Link> y <Link className="underline" href="/guias/diagnostico-de-hojas-de-cafe">la foto</Link>.</p>
       </section>
 
-      <section>
-        <h2 className="font-display text-3xl">De un hackathon en la UVG</h2>
-        <p>AgroAlerta nació en el Hackathon Build and Pitch 2026, Universidad del Valle de Guatemala, campus zona 15, track de deep tech. El equipo: Emerson Sontay y HoE18adk. El producto se construyó con ayuda de herramientas de IA; no decimos que el código se escribió a mano.</p>
+      <section className="bg-[#f3e0c8] px-5 py-16">
+        <div className="mx-auto grid max-w-3xl gap-3">
+          <h2 className="font-display text-3xl">De un hackathon en la UVG</h2>
+          <p>Hackathon Build and Pitch 2026, Universidad del Valle de Guatemala, campus zona 15. Equipo: Emerson Sontay y HoE18adk. Se construyó con ayuda de herramientas de IA.</p>
+        </div>
       </section>
 
-      <section className="grid gap-2">
+      <section className="mx-auto grid max-w-3xl gap-2 px-5 py-16">
         <h2 className="font-display text-3xl">Preguntas</h2>
         {faq.map(([q, a]) => (
-          <details key={q} className="card">
+          <details key={q} className="border-b border-[#e4d3bc] py-3">
             <summary className="cursor-pointer text-xl">{q}</summary>
             <p className="pt-2">{a}</p>
           </details>
         ))}
       </section>
 
-      <section className="grid gap-4">
-        <h2 className="font-display text-4xl">Llevá AgroAlerta a la parcela</h2>
-        <Link className="btn-primary w-fit" href="/app">Probar AgroAlerta AI</Link>
+      <section className="bg-cherry px-5 py-20 text-paper">
+        <div className="mx-auto grid max-w-3xl gap-4">
+          <h2 className="font-display text-5xl">Llevá AgroAlerta a la parcela</h2>
+          <Link className="btn-paper w-fit" href="/app">Probar AgroAlerta AI</Link>
+        </div>
       </section>
 
-      <footer className="grid gap-2 border-t border-line py-6 text-base">
+      <footer className="grid gap-3 px-5 py-8 text-base">
         <p>AgroAlerta AI · Guatemala · sin precios en esta página.</p>
-        <p>Modelo: CC-BY-4.0, Multi-crop disease models, IXR (agritechixr).</p>
+        <p>Fotos: Wikimedia Commons — cerezas (Coffee Ripe Berries Red), roya (Hemileia vastatrix, Scot Nelson), mano (Hand holding coffee cherries), cafetal (Canopy, traditional shade coffee, Guatemala). Modelo: CC-BY-4.0, IXR.</p>
         <ul className="flex flex-wrap gap-3">
           {GUIAS.map((guia) => (
             <li key={guia.slug}><Link className="underline" href={`/guias/${guia.slug}`}>{guia.title}</Link></li>

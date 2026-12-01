@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { Fraunces, Outfit } from "next/font/google";
 import { RegisterSW } from "../components/pwa/RegisterSW";
 import "./globals.css";
 
 const display = Fraunces({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display", display: "swap" });
-const body = Source_Sans_3({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-body", display: "swap" });
+const body = Outfit({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://agroalerta.vercel.app"),

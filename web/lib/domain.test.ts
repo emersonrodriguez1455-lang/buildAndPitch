@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { infoFor, voiceLine } from "./catalog.ts";
+import { tierFromSignals } from "./model/tier.ts";
 import { countsByLabel, farmCards, monthKey, shiftMonth } from "./stats.ts";
+
+test("telefono fuerte baja el modelo completo", () => {
+  assert.equal(tierFromSignals({ mem: 8, cores: 4, webgpu: false, ms: 80 }), "full");
+  assert.equal(tierFromSignals({ mem: 2, cores: 8, webgpu: true, ms: 10 }), "lite");
+  assert.equal(tierFromSignals({ mem: 4, cores: 8, webgpu: true, ms: 20 }), "full");
+  assert.equal(tierFromSignals({ mem: 4, cores: 4, webgpu: false, ms: 90 }), "lite");
+});
 
 test("mes anterior", () => {
   assert.equal(shiftMonth("2026-01", -1), "2025-12");

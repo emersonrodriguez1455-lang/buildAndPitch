@@ -1,4 +1,4 @@
-const CACHE = "agroalerta-v1";
+const CACHE = "agroalerta-v2";
 const PRECACHE = ["/", "/app", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -14,7 +14,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api")) return;
+  if (url.pathname.startsWith("/api") || url.pathname.startsWith("/models/")) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {

@@ -40,6 +40,7 @@ export type Scan = {
   example: boolean;
   parentId: number | null;
   note: string;
+  secondLabel?: string | null;
 };
 
 export type Meta = { key: string; value: string };

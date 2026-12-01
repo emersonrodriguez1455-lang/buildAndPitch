@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Logo } from "../brand/Logo";
-import { voiceLine, type Light } from "../../lib/catalog";
+import { infoFor, voiceLine, type Light } from "../../lib/catalog";
 import { buildBackup, replaceWithBackup, type BackupFile } from "../../lib/backup";
 import { getDb, type Farm, type Plot, type Scan } from "../../lib/db";
 import { clearDemo, loadDemo } from "../../lib/demo";
 import { countsByLabel, farmCards } from "../../lib/stats";
 import { flushQueue } from "../../lib/sync";
+import { classifyLeaf, cachedModel, downloadModel, liteFileExists } from "../../lib/model/run";
+import { FULL_BYTES, LITE_BYTES, mbLabel, suggestTier, type Tier } from "../../lib/model/tier";
 
-type Tab = "scan" | "cafe" | "history" | "more" | "settings" | "welcome" | "mode" | "guide" | "place" | "result";
+type Tab = "scan" | "cafe" | "history" | "more" | "settings" | "welcome" | "mode" | "guide" | "place" | "result" | "model";
 
 const LIGHT_CLASS: Record<Light, string> = {
   ok: "bg-ok",
@@ -52,6 +54,11 @@ export function AgroApp() {
   const [online, setOnline] = useState(true);
   const [note, setNote] = useState("");
   const [newName, setNewName] = useState("");
+  const [tier, setTier] = useState<Tier>("full");
+  const [modelReady, setModelReady] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [liteReady, setLiteReady] = useState(false);
   const api = process.env.NEXT_PUBLIC_API_URL ?? "";
 
   const reload = useCallback(async () => {
@@ -68,6 +75,8 @@ export function AgroApp() {
     const map = Object.fromEntries(meta.map((item) => [item.key, item.value]));
     setVoice(map.voice !== "0");
     setMode((map.mode as "parcela" | "fincas") || "");
+    if (map.modelTier === "lite" || map.modelTier === "full") setTier(map.modelTier);
+    setModelReady(map.modelReady === "1");
     return map;
   }, []);
 
@@ -76,7 +85,17 @@ export function AgroApp() {
     (async () => {
       const map = await reload();
       if (!live) return;
-      setTab(map.onboarded === "1" ? "scan" : "welcome");
+      if (map.onboarded !== "1") setTab("welcome");
+      else if (map.modelReady === "1") setTab("scan");
+      else {
+        if (map.modelTier !== "full" && map.modelTier !== "lite") {
+          const suggested = await suggestTier();
+          await getDb().meta.put({ key: "modelTier", value: suggested });
+          setTier(suggested);
+        }
+        setTab("model");
+      }
+      setLiteReady(await liteFileExists().catch(() => false));
       setReady(true);
       setOnline(navigator.onLine);
     })();
@@ -141,7 +160,17 @@ export function AgroApp() {
     }
     setMode(next);
     await reload();
-    setTab("scan");
+    const readyMeta = await db.meta.get("modelReady");
+    if (readyMeta?.value === "1") setTab("scan");
+    else {
+      const stored = await db.meta.get("modelTier");
+      if (stored?.value !== "full" && stored?.value !== "lite") {
+        const suggested = await suggestTier();
+        await db.meta.put({ key: "modelTier", value: suggested });
+        setTier(suggested);
+      }
+      setTab("model");
+    }
   }
 
   function startScan(follow?: number) {
@@ -195,16 +224,62 @@ export function AgroApp() {
       parentId,
       note,
     });
-    await reload();
     const saved = await db.scans.get(id);
     setActive(saved ?? null);
     setTab("result");
-    if (navigator.onLine) {
-      await flushQueue(api);
-      await reload();
-      const again = await db.scans.get(id);
-      if (again) setActive(again);
+    setReviewing(true);
+    try {
+      if (await cachedModel(tier)) {
+        const hit = await classifyLeaf(file, tier);
+        const when = new Date();
+        when.setDate(when.getDate() + hit.days);
+        await db.scans.update(id, {
+          status: "listo",
+          className: hit.className,
+          label: hit.label,
+          light: hit.light,
+          today: hit.clear ? hit.today : ["Hay duda. Sacá otra foto con más luz.", ...hit.today.slice(0, 2)],
+          days: hit.days,
+          reminderAt: when.toISOString(),
+        });
+      }
+    } catch {
+      // Teléfono sin memoria o modelo roto: la foto sigue en espera.
     }
+    if (navigator.onLine && api) {
+      try {
+        const body = new FormData();
+        body.append("image", file, "hoja.jpg");
+        const response = await fetch(`${api.replace(/\/$/, "")}/api/diagnose`, { method: "POST", body });
+        if (response.ok) {
+          const data = (await response.json()) as { predicted_class?: string };
+          const server = infoFor(data.predicted_class ?? null);
+          const current = await db.scans.get(id);
+          if (current?.status === "pendiente" && server.light !== "wait") {
+            const when = new Date();
+            when.setDate(when.getDate() + server.days);
+            await db.scans.update(id, {
+              status: "listo",
+              className: data.predicted_class ?? null,
+              label: server.label,
+              light: server.light,
+              today: server.today,
+              days: server.days,
+              reminderAt: when.toISOString(),
+              secondLabel: server.label,
+            });
+          } else if (server.light !== "wait") {
+            await db.scans.update(id, { secondLabel: server.label });
+          }
+        }
+      } catch {
+        // Sin servidor: queda la revisión del teléfono o la cola.
+      }
+    }
+    await reload();
+    const again = await db.scans.get(id);
+    if (again) setActive(again);
+    setReviewing(false);
   }
 
   function speak(scan: Scan) {
@@ -282,14 +357,14 @@ export function AgroApp() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl bg-parchment text-ink lg:grid lg:grid-cols-[220px_1fr]">
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col bg-parchment text-ink lg:grid lg:grid-cols-[220px_1fr]">
       <header className="flex items-center justify-between px-4 py-3 lg:col-start-2">
         <Logo size={40} word />
         <button type="button" className="btn-ghost" onClick={() => setTab("settings")}>
           Ajustes
         </button>
       </header>
-      <nav className={`fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-paper lg:static lg:flex-col lg:border-r lg:border-t-0 lg:py-6 ${tab === "welcome" || tab === "mode" ? "hidden" : ""}`} aria-label="Secciones">
+      <nav className={`fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-paper lg:static lg:flex-col lg:border-r lg:border-t-0 lg:py-6 ${tab === "welcome" || tab === "mode" || tab === "model" ? "hidden" : ""}`} aria-label="Secciones">
         {(
           [
             ["scan", "Escanear"],
@@ -304,13 +379,13 @@ export function AgroApp() {
       </nav>
       <main className="flex-1 px-4 pb-28 pt-2 lg:col-start-2 lg:pb-10">
         {tab === "welcome" && (
-          <section className="grid min-h-[70vh] content-center gap-6 text-center">
-            <Logo size={96} />
-            <h1 className="font-display text-4xl">Cuidemos tu café</h1>
-            <p className="text-xl">Una foto de la hoja. Un paso para hoy.</p>
-            <button type="button" className="btn-primary mx-auto w-full max-w-sm" onClick={() => setTab("mode")}>
-              Empezar
-            </button>
+          <section className="welcome-photo">
+            <div>
+              <Logo size={72} />
+              <h1 className="font-display text-5xl text-paper">Cuidemos tu café</h1>
+              <p className="text-xl text-paper">Una foto de la hoja. Un paso para hoy.</p>
+              <button type="button" className="btn-paper" onClick={() => setTab("mode")}>Empezar</button>
+            </div>
           </section>
         )}
         {tab === "mode" && (
@@ -326,16 +401,55 @@ export function AgroApp() {
             </button>
           </section>
         )}
-        {tab === "scan" && (
+        {tab === "model" && (
           <section className="grid gap-4">
-            <h1 className="font-display text-4xl">Escaneá una hoja</h1>
-            <p className="text-lg">
-              {latest ? `Última revisión: ${ago(latest.createdAt)} · ${latest.label}` : "Todavía no hay hojas."}
-              {!online ? " Sin señal: la foto se guarda aquí." : ""}
+            <p className="eyebrow">Modelo en el teléfono</p>
+            <h1 className="font-display text-4xl">{tier === "full" ? "Modelo completo" : "Modelo ligero"}</h1>
+            <p className="text-xl">
+              {tier === "full"
+                ? `Pesa ${mbLabel(FULL_BYTES)}. Se baja una vez. Después la hoja se mira sin señal.`
+                : liteReady
+                  ? `Pesa cerca de ${mbLabel(LITE_BYTES)}. Es más chico y un poco menos fino.`
+                  : "El modelo ligero todavía no está. La foto espera y el servidor la mira cuando hay señal."}
             </p>
-            <button type="button" className="btn-primary min-h-24 text-2xl" onClick={() => startScan()}>
-              Escaneá una hoja
-            </button>
+            {progress > 0 && progress < 1 ? (
+              <div>
+                <p>Bajando… {Math.round(progress * (tier === "full" ? FULL_BYTES : LITE_BYTES) / (1024 * 1024))} MB</p>
+                <div className="track"><div className="track-fill" style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+              </div>
+            ) : null}
+            {tier === "full" || liteReady ? (
+              <button type="button" className="btn-primary" onClick={() => {
+                setProgress(0.01);
+                downloadModel(tier, setProgress).then(async () => {
+                  await getDb().meta.put({ key: "modelReady", value: "1" });
+                  await getDb().meta.put({ key: "modelTier", value: tier });
+                  setModelReady(true);
+                  setTab("scan");
+                }).catch(() => setProgress(0));
+              }}>Bajar {tier === "full" ? mbLabel(FULL_BYTES) : mbLabel(LITE_BYTES)}</button>
+            ) : (
+              <button type="button" className="btn-primary" onClick={async () => {
+                await getDb().meta.put({ key: "modelReady", value: "1" });
+                await getDb().meta.put({ key: "modelTier", value: "lite" });
+                setModelReady(true);
+                setTab("scan");
+              }}>Seguir sin bajar nada</button>
+            )}
+          </section>
+        )}
+        {tab === "scan" && (
+          <section className="scan-stage">
+            <div className="scan-sheet">
+              <h1 className="font-display text-4xl">Escaneá una hoja</h1>
+              <p>
+                {latest ? `Última revisión: ${ago(latest.createdAt)} · ${latest.label}` : "Todavía no hay hojas."}
+                {!online ? " Sin señal: la foto se guarda aquí." : ""}
+              </p>
+              <button type="button" className="btn-primary min-h-24 text-2xl" onClick={() => startScan()}>
+                Escaneá una hoja
+              </button>
+            </div>
           </section>
         )}
         {tab === "guide" && (
@@ -383,9 +497,19 @@ export function AgroApp() {
           </section>
         )}
         {tab === "result" && active && (
-          <section className={`card grid gap-4 ${LIGHT_CLASS[active.light]}`}>
-            <p className="text-sm font-semibold uppercase tracking-wide">{active.example ? "Ejemplo" : active.light === "wait" ? "Sin señal" : "Orientación"}</p>
+          <section className="grid gap-4">
+            {reviewing ? (
+              <div className="card grid gap-3" aria-live="polite">
+                <div className="skeleton h-40" />
+                <div className="skeleton h-6 w-2/3" />
+                <p className="text-xl">Revisando tu hoja...</p>
+                <div className="track"><div className="track-fill indeterminate" /></div>
+              </div>
+            ) : null}
+            <div className={`band ${LIGHT_CLASS[active.light]}`}>
+            <p className="eyebrow">{active.example ? "Ejemplo" : active.light === "wait" ? "En espera" : "Orientación"}</p>
             <h1 className="font-display text-5xl">{active.label}</h1>
+            </div>
             {scans.find((s) => s.id === active.parentId) ? <p>Antes: {scans.find((s) => s.id === active.parentId)?.label}.</p> : null}
             <Photo blob={active.blob} />
             <h2 className="text-2xl">Qué hacer hoy</h2>
@@ -397,6 +521,7 @@ export function AgroApp() {
             <button type="button" className="btn-secondary" onClick={() => speak(active)}>
               Escuchar
             </button>
+            {active.secondLabel ? <p>Segunda opinión: {active.secondLabel}.</p> : null}
             <p>No reemplaza al técnico.</p>
             {active.days > 0 ? <p>Revisar de nuevo en {active.days} días.</p> : null}
             <button type="button" className="btn-primary" disabled={!online || !api} onClick={() => flushQueue(api).then(() => reload())}>
@@ -475,9 +600,21 @@ export function AgroApp() {
                 await getDb().meta.put({ key: "voice", value: e.target.checked ? "1" : "0" });
               }} />
             </label>
-            <p className="card">
-              Modelo en el teléfono: no está. Guardamos la foto y, con señal, el servidor (ConvNeXt, CC-BY-4.0, IXR) da una segunda opinión. {api ? "Servidor conectado." : "Falta la dirección del servidor."} {online ? "Hay señal." : "Sin señal."}
-            </p>
+            <fieldset className="card grid gap-3">
+              <legend className="text-xl">Modelo: completo / ligero</legend>
+              <p>Ahora: {tier === "full" ? `completo, ${mbLabel(FULL_BYTES)}` : `ligero, cerca de ${mbLabel(LITE_BYTES)}`}. {modelReady ? "Listo en el teléfono." : "Todavía no bajó."} Con señal, el servidor da una segunda opinión.</p>
+              {(["full", "lite"] as const).map((option) => (
+                <button key={option} type="button" className={tier === option ? "btn-primary" : "btn-secondary"} onClick={async () => {
+                  setTier(option);
+                  await getDb().meta.put({ key: "modelTier", value: option });
+                  await getDb().meta.put({ key: "modelTierManual", value: "1" });
+                  await getDb().meta.put({ key: "modelReady", value: "0" });
+                  setModelReady(false);
+                  setProgress(0);
+                  setTab("model");
+                }}>{option === "full" ? `Completo · ${mbLabel(FULL_BYTES)}` : `Ligero · ${mbLabel(LITE_BYTES)}`}</button>
+              ))}
+            </fieldset>
             <button type="button" className="btn-secondary" onClick={() => loadDemo().then(() => reload())}>Cargar ejemplo</button>
             <button type="button" className="btn-ghost" onClick={() => clearDemo().then(() => reload())}>Quitar ejemplo</button>
             <button type="button" className="btn-primary" onClick={() => exportFile()}>Sacar respaldo</button>

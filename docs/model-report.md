@@ -1,22 +1,36 @@
-# Informe del modelo — honesto
+# Informe del modelo
 
-## Meta
-Modelo en el teléfono ≤ 15 MB, ≤ 3 s en un teléfono barato, a unos 5 puntos de la exactitud de ConvNeXt.
+## En el teléfono
+- **Completo:** ConvNeXt-Small (`ixrbhii/coffee-disease-convnext`) exportado a ONNX y cuantizado en int8 dinámico.
+  - Archivo: `web/public/models/convnext-small-int8.onnx`
+  - Peso: 50 223 438 bytes (unos 48 MB).
+  - Entrada: NCHW 1×3×224×224, media ImageNet `[0.485, 0.456, 0.406]`, desviación `[0.229, 0.224, 0.225]`, recorte central.
+  - Clases, en orden: Berry Blotch, Cercospora Brown Eye Spot, Healthy, Leaf Miner, Phoma, Red Spider Mite, Rust.
+  - No se publica el fp32 (el ONNX sin cuantizar pesaba 198 MB y se borró).
+  - Comprobación de exportación, no de exactitud: un tensor al azar dio el mismo argmax en PyTorch y en el ONNX int8. La diferencia máxima de logits fue 0.09. No es una prueba de campo.
+- **Ligero:** no está. Hace falta destilar ConvNeXt-Atto o Femto. Sin ese archivo, el teléfono justo guarda la foto y espera al servidor.
+- El runtime (`onnxruntime-web`) y el modelo se cargan solo en `/app`.
 
-## Qué se midió aquí
-Nada de exactitud nueva. No hay GPU ni un set de hojas con licencia en esta máquina. No se inventan cifras.
+## Cómo elige el teléfono
+Se mira `navigator.deviceMemory`, `hardwareConcurrency`, si hay WebGPU y un banco corto de raíces sobre un arreglo. Queda guardado en Ajustes.
+- Unos 8 GB o más, o unos 4 GB con banco rápido: modelo completo.
+- 2 GB o menos, o banco lento: ligero.
+En Ajustes se puede pasar a mano a «Completo · 48 MB» o «Ligero · 5 MB». El tamaño se muestra antes de bajar. La bajada va a Cache Storage (`agroalerta-models-v1`).
 
-ConvNeXt (`ixrbhii/coffee-disease-convnext`, CC-BY-4.0, crédito IXR) sigue siendo la **segunda opinión en el servidor**. La tarjeta del modelo dice 94.7 % y macro-F1 0.809 sobre 506 fotos del mismo origen. **AgroAlerta no lo reprodujo.** Cercospora sale mal en esa tabla (recall reportado 0.091). Fotos de campo suelen ir peor.
+`deviceMemory` viene en potencias de dos. Un teléfono de 6 GB suele reportar 4. Por eso el banco decide en ese escalón. Un Redmi 15C con buena cifra entra al completo; la inferencia ahí se espera en unos 2–4 s. No se cronometró en ese aparato.
 
-## Plan B (activo)
-El teléfono **no** clasifica. Guarda la foto (`status: pendiente`) y, con señal, llama a `POST /api/diagnose`. Si el servidor no tiene el modelo, responde 503 y la foto sigue en espera. No hay diagnóstico ficticio.
+Si la carga se cae o se queda sin memoria, la foto queda en espera.
 
-## Cómo entrenar el modelo chico (Colab gratis, no corrido aquí)
-1. Conseguir un set con licencia (LeafNet es CC-BY-4.0; citar). No usar datos de Legumex.
-2. En Colab, GPU T4: fine-tune MobileNetV3-Small, 224 px, 7 clases, las mismas etiquetas del ConvNeXt.
-3. Exportar ONNX y cuantizar a int8 (`onnxruntime.quantization`).
-4. Medir exactitud en el mismo set de prueba que ConvNeXt, por clase. Si pierde más de ~5 puntos, no se publica.
-5. Pesar el archivo (≤ 15 MB) y cronometrar en CPU limitada.
-6. Poner el `.onnx` en el servidor y apuntar `/api/model/latest` (`url`, `sha256`).
+## Segunda opinión
+Con señal, siempre se llama a `POST /api/diagnose` (ConvNeXt del servidor). Si el teléfono ya dio una clase, la del servidor se muestra aparte. Si el teléfono no pudo, la del servidor es la que queda. Si el servidor no tiene el modelo, responde 503 y no se inventa nada.
 
-Script de referencia: el servidor hoy carga PyTorch solo si `AUTO_LOAD_MODEL=true` y las librerías están instaladas. `requirements-slim.txt` no incluye PyTorch.
+Los autores reportan 94.7 % y macro-F1 0.809 en 506 fotos propias. AgroAlerta no lo reprodujo. Cercospora, en esa tabla, recall 0.091.
+
+## Colab para el modelo ligero (no corrido)
+1. Partir de las mismas 7 clases y de un set con licencia (LeafNet es CC-BY-4.0). No usar datos de Legumex.
+2. Destilar ConvNeXt-Atto o Femto desde el ConvNeXt-Small, 224 px.
+3. Exportar ONNX y cuantizar a int8 dinámico. Meta: unos 5 MB.
+4. Medir contra el ConvNeXt-Small en el mismo set. Si se publica, decir la diferencia por clase. Si no llega, no se publica.
+5. Dejar el archivo en `web/public/models/convnext-atto-int8.onnx`.
+
+Hasta ese archivo, el modo ligero no baja nada: la foto espera al servidor.

@@ -1,27 +1,23 @@
 # Progreso — AgroAlerta AI
 
-Actualizado al cerrar landing, app y QA local.
+Actualizado tras el rediseño y el ConvNeXt en el teléfono.
 
 ## Hecho
-- Marca Hoja alerta, tokens, specs, landing de 12 secciones, guías SEO, app `/app` offline, API `/api/diagnose`.
-- Lighthouse móvil de la landing: 99 / 100 / 100 / 100. LCP 2.2 s.
+- Landing y app rehechas con fotos reales (cereza, roya, mano, cafetal, pergamino) y dirección de Fellow: bloque cereza + foto. Nota 9.1. Lighthouse móvil 97 / 100 / 100 / 100, LCP 2.5 s.
+- ConvNeXt-Small int8 en el teléfono: `web/public/models/convnext-small-int8.onnx`, 48 MB. No hay fp32.
+- Al abrir, el teléfono elige completo o ligero (memoria, núcleos, WebGPU, un banco corto). El tamaño se muestra antes de bajar. En Ajustes: «Modelo: completo / ligero».
+- Con señal, el servidor sigue siendo la segunda opinión.
+- El modelo ligero (~5 MB) **no está**. Si el teléfono es justo, la foto espera al servidor. Pasos de Colab en `docs/model-report.md`.
 
 ## Notas
-- Diseño: 9.2/10 (`docs/rondas/fase-1-diseno.md`). Sin fotos de stock (peso y licencia). El “3D” es la hoja en CSS; el video pesado se evita a propósito (LCP).
-- Modelo chico: **no entrenado** (hace falta GPU/Colab y un set con licencia). Plan B activo: cola local y 2ª opinión en el servidor.
-- ConvNeXt sigue siendo la 2ª opinión. El servidor no inventa diagnósticos.
-
-## Siguiente
-1. Entrar a Vercel (`vercel login`) y publicar `web/` como agroalerta.vercel.app.
-2. Railway solo si Emerson acepta usar crédito. Hoy la imagen no trae ConvNeXt.
-3. Colab para el modelo chico, si se quiere salir del plan B.
+- Refero de pago está vencido. No se pagó. Las referencias están en `docs/design/refs/`.
+- No se midió exactitud en campo. La exportación solo se comprobó con un tensor al azar (mismo argmax).
+- No hay deploy. Vercel sigue sin sesión. Railway gastaría crédito.
 
 ## Puntajes
 | Fase | Nota | Estado |
 |---|---|---|
-| 1 Diseño | 9.2 | cerrada |
-| 2B Backend / modelo | 9.0 | plan B; pytest 9; sin modelo chico |
-| 2A Landing | 9.4 | Lighthouse móvil 99/100/100/100, LCP 2.2 s |
-| 3 App | 9.1 | flujo offline en Chrome y Firefox |
-| 4 QA | 9.0 | capturas en `docs/qa/` |
-| 5 Deploy | — | Vercel sin sesión. Railway no se desplegó (gastaría crédito) |
+| Rediseño | 9.1 | visto en 360 y 1366 |
+| Modelo en el teléfono | 9.0 | completo listo; ligero ausente a propósito |
+| Landing rendimiento | 9.7 | Lighthouse 97 |
+| Deploy | — | sin sesión / sin gastar |

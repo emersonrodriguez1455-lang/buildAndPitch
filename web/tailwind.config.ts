@@ -5,13 +5,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#1C140F",
-        parchment: "#F7F1E8",
-        paper: "#FFF8EE",
+        ink: "#1A120E",
+        parchment: "#F4E7D4",
+        paper: "#FBF6EE",
+        cherry: "#7C2430",
         line: "#E0D2C0",
         leaf: "#1F6B45",
         "leaf-deep": "#0E3D28",
-        cherry: "#7A2424",
         ok: "#E4F0E6",
         watch: "#F8E4C4",
         act: "#F6D6D2",
