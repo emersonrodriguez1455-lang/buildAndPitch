@@ -11,7 +11,7 @@ import { flushQueue } from "../../lib/sync";
 import { classifyLeaf, cachedModel, downloadModel, liteFileExists } from "../../lib/model/run";
 import { FULL_BYTES, LITE_BYTES, mbLabel, suggestTier, type Tier } from "../../lib/model/tier";
 
-type Tab = "scan" | "cafe" | "history" | "more" | "settings" | "welcome" | "mode" | "guide" | "place" | "result" | "model";
+type Tab = "scan" | "cafe" | "history" | "more" | "settings" | "ask" | "named" | "mode" | "guide" | "place" | "result" | "model";
 
 const LIGHT_CLASS: Record<Light, string> = {
   ok: "bg-ok",
@@ -20,7 +20,7 @@ const LIGHT_CLASS: Record<Light, string> = {
   wait: "bg-watch",
 };
 
-function Photo({ blob }: { blob?: Blob }) {
+function Photo({ blob, fill = false }: { blob?: Blob; fill?: boolean }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
     if (!blob) return;
@@ -29,7 +29,30 @@ function Photo({ blob }: { blob?: Blob }) {
     return () => URL.revokeObjectURL(next);
   }, [blob]);
   if (!url) return null;
-  return <img alt="Hoja que acabás de tomar" className="max-h-64 w-full rounded-xl object-cover" src={url} />;
+  return <img alt="Hoja que acabás de tomar" className={fill ? "fill-photo" : "max-h-64 w-full rounded-xl object-cover"} src={url} />;
+}
+
+function NavGlyph({ name }: { name: "scan" | "cafe" | "history" }) {
+  if (name === "cafe") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-4 3-6 5-9z" />
+      </svg>
+    );
+  }
+  if (name === "history") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M12 8v5l3 2" fill="none" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M9 4h6l1 2h3v12H5V6h3l1-2zm3 5a4 4 0 1 0 .01 8.01A4 4 0 0 0 12 9z" />
+    </svg>
+  );
 }
 
 function ago(iso: string): string {
@@ -40,7 +63,7 @@ function ago(iso: string): string {
 }
 
 export function AgroApp() {
-  const [tab, setTab] = useState<Tab>("welcome");
+  const [tab, setTab] = useState<Tab>("ask");
   const [ready, setReady] = useState(false);
   const [farms, setFarms] = useState<Farm[]>([]);
   const [plots, setPlots] = useState<Plot[]>([]);
@@ -59,6 +82,9 @@ export function AgroApp() {
   const [reviewing, setReviewing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [liteReady, setLiteReady] = useState(false);
+  const [farmName, setFarmName] = useState("");
+  const [farmSize, setFarmSize] = useState("Mediana");
+  const [onStep, setOnStep] = useState(1);
   const api = process.env.NEXT_PUBLIC_API_URL ?? "";
 
   const reload = useCallback(async () => {
@@ -85,15 +111,14 @@ export function AgroApp() {
     (async () => {
       const map = await reload();
       if (!live) return;
-      if (map.onboarded !== "1") setTab("welcome");
-      else if (map.modelReady === "1") setTab("scan");
+      if (map.onboarded !== "1") setTab("ask");
       else {
         if (map.modelTier !== "full" && map.modelTier !== "lite") {
           const suggested = await suggestTier();
           await getDb().meta.put({ key: "modelTier", value: suggested });
           setTier(suggested);
         }
-        setTab("model");
+        setTab("scan");
       }
       setLiteReady(await liteFileExists().catch(() => false));
       setReady(true);
@@ -160,17 +185,13 @@ export function AgroApp() {
     }
     setMode(next);
     await reload();
-    const readyMeta = await db.meta.get("modelReady");
-    if (readyMeta?.value === "1") setTab("scan");
-    else {
-      const stored = await db.meta.get("modelTier");
-      if (stored?.value !== "full" && stored?.value !== "lite") {
-        const suggested = await suggestTier();
-        await db.meta.put({ key: "modelTier", value: suggested });
-        setTier(suggested);
-      }
-      setTab("model");
+    const stored = await db.meta.get("modelTier");
+    if (stored?.value !== "full" && stored?.value !== "lite") {
+      const suggested = await suggestTier();
+      await db.meta.put({ key: "modelTier", value: suggested });
+      setTier(suggested);
     }
+    setTab("scan");
   }
 
   function startScan(follow?: number) {
@@ -228,6 +249,7 @@ export function AgroApp() {
     setActive(saved ?? null);
     setTab("result");
     setReviewing(true);
+    const startedAt = Date.now();
     try {
       if (await cachedModel(tier)) {
         const hit = await classifyLeaf(file, tier);
@@ -241,6 +263,7 @@ export function AgroApp() {
           today: hit.clear ? hit.today : ["Hay duda. Sacá otra foto con más luz.", ...hit.today.slice(0, 2)],
           days: hit.days,
           reminderAt: when.toISOString(),
+          alts: hit.top,
         });
       }
     } catch {
@@ -279,6 +302,8 @@ export function AgroApp() {
     await reload();
     const again = await db.scans.get(id);
     if (again) setActive(again);
+    const waited = Date.now() - startedAt;
+    if (waited < 1100) await new Promise((resolve) => setTimeout(resolve, 1100 - waited));
     setReviewing(false);
   }
 
@@ -364,7 +389,7 @@ export function AgroApp() {
           Ajustes
         </button>
       </header>
-      <nav className={`fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-paper lg:static lg:flex-col lg:border-r lg:border-t-0 lg:py-6 ${tab === "welcome" || tab === "mode" || tab === "model" ? "hidden" : ""}`} aria-label="Secciones">
+      <nav className={`app-nav ${tab === "ask" || tab === "named" || tab === "guide" || tab === "result" ? "hidden" : ""}`} aria-label="Secciones">
         {(
           [
             ["scan", "Escanear"],
@@ -373,19 +398,57 @@ export function AgroApp() {
           ] as const
         ).map(([id, label]) => (
           <button key={id} type="button" className={`nav-btn ${tab === id ? "nav-btn-on" : ""}`} onClick={() => setTab(id)}>
+            <NavGlyph name={id} />
             {label}
           </button>
         ))}
       </nav>
       <main className="flex-1 px-4 pb-28 pt-2 lg:col-start-2 lg:pb-10">
-        {tab === "welcome" && (
-          <section className="welcome-photo">
-            <div>
-              <Logo size={72} />
-              <h1 className="font-display text-5xl text-paper">Cuidemos tu café</h1>
-              <p className="text-xl text-paper">Una foto de la hoja. Un paso para hoy.</p>
-              <button type="button" className="btn-paper" onClick={() => setTab("mode")}>Empezar</button>
+        {tab === "ask" && (
+          <section className="grid gap-4">
+            <div className="progress" aria-hidden="true"><span style={{ width: onStep === 1 ? "33%" : "66%" }} /></div>
+            <h1 className="font-display text-4xl">¿Tenés fincas o parcelas?</h1>
+            <button type="button" className="choice" onClick={() => { setOnStep(2); setTab("named"); }}>
+              <NavGlyph name="cafe" />
+              <strong>Sí</strong>
+              <span>Tengo dónde guardar las hojas.</span>
+            </button>
+            <button type="button" className="choice" onClick={() => chooseMode("parcela")}>
+              <NavGlyph name="scan" />
+              <strong>No, solo quiero escanear</strong>
+              <span>Sin armar fincas ahora.</span>
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => chooseMode("parcela")}>Saltar</button>
+          </section>
+        )}
+        {tab === "named" && (
+          <section className="grid gap-4">
+            <div className="progress" aria-hidden="true"><span style={{ width: "100%" }} /></div>
+            <h1 className="font-display text-4xl">¿Cómo se llama?</h1>
+            <input className="field" value={farmName} onChange={(e) => setFarmName(e.target.value)} placeholder="Nombre" />
+            <div className="flex flex-wrap gap-2">
+              {["Chica", "Mediana", "Grande"].map((size) => (
+                <button key={size} type="button" className={farmSize === size ? "btn-primary" : "chip"} onClick={() => setFarmSize(size)}>{size}</button>
+              ))}
             </div>
+            <button type="button" className="btn-primary" disabled={!farmName.trim()} onClick={async () => {
+              const db = getDb();
+              const farmId = await db.farms.add({
+                name: farmName.trim(),
+                department: "Por anotar",
+                municipality: "",
+                location: farmSize,
+                areaHa: farmSize === "Chica" ? 1 : farmSize === "Grande" ? 8 : 3,
+                description: "",
+                createdAt: new Date().toISOString(),
+              });
+              await db.plots.add({ farmId, name: farmName.trim(), variety: "", areaHa: null, altitude: null, notes: "", createdAt: new Date().toISOString() });
+              await db.meta.put({ key: "mode", value: "fincas" });
+              await db.meta.put({ key: "onboarded", value: "1" });
+              await reload();
+              setTab("scan");
+            }}>Seguir</button>
+            <button type="button" className="btn-ghost" onClick={() => chooseMode("parcela")}>Saltar</button>
           </section>
         )}
         {tab === "mode" && (
@@ -439,34 +502,46 @@ export function AgroApp() {
           </section>
         )}
         {tab === "scan" && (
-          <section className="scan-stage">
-            <div className="scan-sheet">
-              <h1 className="font-display text-4xl">Escaneá una hoja</h1>
-              <p>
-                {latest ? `Última revisión: ${ago(latest.createdAt)} · ${latest.label}` : "Todavía no hay hojas."}
-                {!online ? " Sin señal: la foto se guarda aquí." : ""}
+          <section className="home-scan">
+            <button type="button" className="shutter" onClick={() => startScan()}>
+              <NavGlyph name="scan" />
+              <span>Escaneá una hoja</span>
+            </button>
+            <button type="button" className="text-link" onClick={() => startScan()}>Subir foto</button>
+            <article className="summary">
+              <h2>Mi café</h2>
+              <p>{farms.length ? `${farms.length} finca${farms.length === 1 ? "" : "s"}` : "Todavía sin fincas"}</p>
+              <p className="status-line">
+                <i className={`dot ${latest?.light === "ok" ? "dot-ok" : latest?.light === "act" ? "dot-act" : "dot-watch"}`} />
+                {latest ? `Última hoja: ${latest.label}` : "Sin hojas todavía"}
               </p>
-              <button type="button" className="btn-primary min-h-24 text-2xl" onClick={() => startScan()}>
-                Escaneá una hoja
+            </article>
+            <article className="alert-card">
+              <p className="eyebrow">Ejemplo</p>
+              <h2>Roya en la zona</h2>
+              <p>En un aviso inventado de Chimaltenango, conviene mirar el envés de las hojas de abajo.</p>
+            </article>
+            {!modelReady ? (
+              <button type="button" className="btn-secondary" onClick={() => setTab("model")}>
+                Bajar modelo · {tier === "full" ? mbLabel(FULL_BYTES) : mbLabel(LITE_BYTES)}
               </button>
-            </div>
+            ) : null}
           </section>
         )}
         {tab === "guide" && (
-          <section className="grid gap-4">
-            <h1 className="font-display text-3xl">Así se toma la foto</h1>
-            <div className="card grid justify-items-center gap-3 border-dashed">
-              <Logo size={88} />
-              <p className="text-center text-xl">Hoja entera, con luz, de cerca.</p>
+          <section className="finder">
+            <p className="finder-tip">Una hoja, de cerca, con luz</p>
+            <div className="leaf-frame" aria-hidden="true" />
+            <div className="finder-bar">
+              <label className="text-link">
+                Galería
+                <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
+              </label>
+              <label className="finder-go" aria-label="Tomar foto">
+                <input className="sr-only" type="file" accept="image/*" capture="environment" onChange={(e) => onPhoto(e.target.files?.[0])} />
+              </label>
+              <button type="button" className="text-link" onClick={() => setTab("scan")}>Cerrar</button>
             </div>
-            <label className="btn-primary cursor-pointer">
-              Usar la cámara
-              <input className="sr-only" type="file" accept="image/*" capture="environment" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            </label>
-            <label className="btn-secondary cursor-pointer">
-              Elegir de la galería
-              <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            </label>
           </section>
         )}
         {tab === "place" && (
@@ -497,39 +572,37 @@ export function AgroApp() {
           </section>
         )}
         {tab === "result" && active && (
-          <section className="grid gap-4">
+          <section className="finder result-stage">
+            <Photo blob={active.blob} fill />
+            {reviewing ? <div className="sweep" /> : null}
             {reviewing ? (
-              <div className="card grid gap-3" aria-live="polite">
-                <div className="skeleton h-40" />
-                <div className="skeleton h-6 w-2/3" />
+              <div className="sheet" aria-live="polite">
                 <p className="text-xl">Revisando tu hoja...</p>
                 <div className="track"><div className="track-fill indeterminate" /></div>
               </div>
-            ) : null}
-            <div className={`band ${LIGHT_CLASS[active.light]}`}>
-            <p className="eyebrow">{active.example ? "Ejemplo" : active.light === "wait" ? "En espera" : "Orientación"}</p>
-            <h1 className="font-display text-5xl">{active.label}</h1>
-            </div>
-            {scans.find((s) => s.id === active.parentId) ? <p>Antes: {scans.find((s) => s.id === active.parentId)?.label}.</p> : null}
-            <Photo blob={active.blob} />
-            <h2 className="text-2xl">Qué hacer hoy</h2>
-            <ol className="grid list-decimal gap-2 pl-5 text-lg">
-              {active.today.slice(0, 3).map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <button type="button" className="btn-secondary" onClick={() => speak(active)}>
-              Escuchar
-            </button>
-            {active.secondLabel ? <p>Segunda opinión: {active.secondLabel}.</p> : null}
-            <p>No reemplaza al técnico.</p>
-            {active.days > 0 ? <p>Revisar de nuevo en {active.days} días.</p> : null}
-            <button type="button" className="btn-primary" disabled={!online || !api} onClick={() => flushQueue(api).then(() => reload())}>
-              {online && api ? "Pedir 2ª opinión" : "2ª opinión cuando haya señal"}
-            </button>
-            <button type="button" className="btn-ghost" onClick={() => startScan(active.id)}>
-              Revisar de nuevo
-            </button>
+            ) : (
+              <div className="sheet">
+                <p className={`status-pill status-${active.light}`}>{active.light === "ok" ? "Sano" : active.light === "watch" ? "Atención" : active.light === "act" ? "Urgente" : "En espera"}</p>
+                <h1 className="font-display text-4xl">{active.label}</h1>
+                <div className="roast" aria-hidden="true">
+                  {active.light === "wait" ? null : <i className={active.light === "ok" ? "at-1" : active.light === "watch" ? "at-2" : "at-3"} />}
+                </div>
+                <p className="text-base">Sano · Atención · Urgente</p>
+                {active.alts?.slice(0, 3).map((alt) => (
+                  <p key={alt.label} className="alt-row"><span>{alt.label}</span><strong>{alt.pct}%</strong></p>
+                ))}
+                <h2>Qué hacer hoy</h2>
+                <ol className="steps">
+                  {active.today.slice(0, 3).map((step, index) => (
+                    <li key={step}><b>{index + 1}</b>{step}</li>
+                  ))}
+                </ol>
+                <button type="button" className="btn-secondary" onClick={() => speak(active)}>Escuchar</button>
+                <button type="button" className="btn-primary" onClick={() => setTab("cafe")}>Guardar en mi finca</button>
+                {active.secondLabel ? <p>Segunda opinión: {active.secondLabel}.</p> : null}
+                <p>No reemplaza al técnico.</p>
+              </div>
+            )}
           </section>
         )}
         {tab === "cafe" && (

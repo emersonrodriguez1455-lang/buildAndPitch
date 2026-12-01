@@ -5,6 +5,8 @@ const MEAN = [0.485, 0.456, 0.406];
 const STD = [0.229, 0.224, 0.225];
 const CACHE = "agroalerta-models-v1";
 
+export type LocalAlt = { label: string; pct: number };
+
 export type LocalHit = {
   className: string;
   label: string;
@@ -12,6 +14,7 @@ export type LocalHit = {
   today: string[];
   days: number;
   clear: boolean;
+  top: LocalAlt[];
 };
 
 let session: { run: (feeds: Record<string, unknown>) => Promise<{ logits?: { data: Float32Array } } | unknown> } | null = null;
@@ -126,7 +129,12 @@ export async function classifyLeaf(blob: Blob, tier: Tier): Promise<LocalHit> {
     sum += e;
   }
   const names = ["Berry Blotch", "Cercospora Brown Eye Spot", "Healthy", "Leaf Miner", "Phoma", "Red Spider Mite", "Rust"];
+  const ranked = names
+    .map((name, i) => ({ name, pct: Math.round((exp[i] / sum) * 100) }))
+    .sort((a, b) => b.pct - a.pct)
+    .slice(0, 3)
+    .map((row) => ({ label: infoFor(row.name).label, pct: row.pct }));
   const prob = exp[idx] / sum;
   const info = infoFor(names[idx] ?? null);
-  return { className: names[idx], label: info.label, light: info.light, today: info.today, days: info.days, clear: prob >= 0.45 };
+  return { className: names[idx], label: info.label, light: info.light, today: info.today, days: info.days, clear: prob >= 0.45, top: ranked };
 }

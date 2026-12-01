@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "../components/brand/Logo";
-import { CLASSES } from "../lib/catalog";
 import { GUIAS } from "../lib/guias";
 
 export const metadata: Metadata = {
@@ -55,7 +54,7 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="flex items-center justify-between bg-parchment px-5 py-4">
         <Logo word size={40} />
-        <Link className="btn-primary" href="/app">Probar</Link>
+        <Link className="btn-primary" href="/app">Probar gratis</Link>
       </header>
 
       <section className="hero-split">
@@ -63,9 +62,30 @@ export default function HomePage() {
           <p className="eyebrow">Guatemala · en la parcela</p>
           <h1 className="font-display text-[clamp(3.2rem,7vw,6rem)] leading-[0.92]">Mirá la hoja. Cuidá el café.</h1>
           <p className="max-w-[36ch] text-xl">Una orientación en el teléfono. También cuando no hay señal.</p>
-          <Link className="btn-paper w-fit" href="/app">Probar AgroAlerta AI</Link>
+          <Link className="btn-paper w-fit" href="/app">Abrir la app</Link>
         </div>
         <img className="hero-photo" src="/photos/cerezas.jpg" alt="Cerezas de café maduras, rojas y verdes, en la mata" width={1280} height={853} fetchPriority="high" />
+      </section>
+
+      <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-16 md:grid-cols-2">
+        <div className="grid gap-3">
+          <p className="eyebrow">1 · Tomá foto</p>
+          <h2 className="font-display text-4xl">Cómo funciona</h2>
+          <p>Tomá la foto. Mirá el resultado. Hacé esto hoy.</p>
+          <Link className="btn-primary w-fit" href="/app">Abrir la app</Link>
+        </div>
+        <div className="phones">
+          <div className="phone grid content-center justify-items-center gap-3 p-4">
+            <div className="shutter" style={{ width: 140 }}><span>Escaneá una hoja</span></div>
+          </div>
+          <div className="phone grid content-end p-3">
+            <div className="rounded-2xl bg-paper p-3">
+              <p className="status-pill status-act">Urgente</p>
+              <p className="font-display text-3xl">Roya</p>
+              <p>1. Volteá la hoja.</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-8 px-5 py-16 md:grid-cols-[1fr_1.1fr] md:items-end">
@@ -84,15 +104,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-2 px-5 py-16">
-        <h2 className="font-display text-3xl">Cómo funciona</h2>
-        <ol className="rule-list text-2xl">
-          <li>01 — Sacá la foto de una hoja entera, con luz.</li>
-          <li>02 — Mirá el color: bien, vigilar o actuar.</li>
-          <li>03 — Hacé el paso de hoy y volvé en unos días.</li>
-        </ol>
-      </section>
-
       <section className="bg-ink px-5 py-16 text-paper">
         <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
           <h2 className="font-display text-4xl">Funciona sin internet</h2>
@@ -103,11 +114,23 @@ export default function HomePage() {
       <section className="mx-auto grid max-w-5xl gap-4 px-5 py-16">
         <h2 className="font-display text-3xl">Qué puede orientar</h2>
         <p>Siete clases. Es una pista, no un laboratorio. <Link className="underline" href="/guias/enfermedades-del-cafe">Leé la guía</Link>.</p>
-        <ul className="rule-list">
-          {Object.values(CLASSES).map((item) => (
-            <li key={item.label} className="text-2xl">{item.label}</li>
+        <ul className="disease-grid">
+          {[
+            ["/photos/roya.jpg", "Roya", "Polvo anaranjado en el envés. Foto: Wikimedia, Hemileia vastatrix."],
+            ["/photos/ojo-pardo.jpg", "Ojo pardo", "Mancha con centro oscuro. Foto: Wikimedia, Mancha de olho pardo."],
+            ["/photos/phoma.jpg", "Phoma", "Hoja joven dañada. Foto: Wikimedia, Phoma a cafet."],
+            ["/photos/manchas.jpg", "Manchas", "Cerezas y hojas manchadas. Foto: Wikimedia, Cercospora Berry Blotch."],
+          ].map(([src, name, note]) => (
+            <li key={name} className="overflow-hidden rounded-2xl bg-paper">
+              <img src={src} alt={name} loading="lazy" />
+              <div className="p-3">
+                <h3 className="text-2xl">{name}</h3>
+                <p className="text-base">{note}</p>
+              </div>
+            </li>
           ))}
         </ul>
+        <p>Ojo de gallo y minador importan en la finca, pero esta página no tiene una foto libre clara de esas hojas. La app no las inventa.</p>
       </section>
 
       <section className="grid md:grid-cols-2">
@@ -159,7 +182,7 @@ export default function HomePage() {
       <section className="bg-cherry px-5 py-20 text-paper">
         <div className="mx-auto grid max-w-3xl gap-4">
           <h2 className="font-display text-5xl">Llevá AgroAlerta a la parcela</h2>
-          <Link className="btn-paper w-fit" href="/app">Probar AgroAlerta AI</Link>
+          <Link className="btn-paper w-fit" href="/app">Abrir la app</Link>
         </div>
       </section>
 

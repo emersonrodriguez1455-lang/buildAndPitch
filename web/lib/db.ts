@@ -41,6 +41,7 @@ export type Scan = {
   parentId: number | null;
   note: string;
   secondLabel?: string | null;
+  alts?: { label: string; pct: number }[];
 };
 
 export type Meta = { key: string; value: string };
