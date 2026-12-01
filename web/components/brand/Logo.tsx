@@ -6,7 +6,7 @@ export function Logo({ size = 40, word = false, pill = false }: { size?: number;
         <path fill="#F4EFE6" d="M16 6.5c.5 5.2.3 12.2 0 18.2 2.2-4.2 3.4-8.4 3.4-12.4 0-2.2-1.2-4.2-3.4-5.8z" />
         <circle cx="22" cy="16.5" r="3.3" fill="#C47B16" />
       </svg>
-      {word ? <span className="font-display text-[1.65rem] leading-none text-ink">AgroAlerta</span> : null}
+      {word ? <span className="text-[1.35rem] font-semibold leading-none tracking-tight text-ink">AgroAlerta</span> : null}
       {pill ? <span className="ai-pill">AI</span> : null}
     </span>
   );

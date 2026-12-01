@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Outfit } from "next/font/google";
 import { RegisterSW } from "../components/pwa/RegisterSW";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], weight: ["600", "700"], style: ["normal", "italic"], variable: "--font-display", display: "swap" });
 const body = Outfit({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-GT" className={`${display.variable} ${body.variable}`}>
+    <html lang="es-GT" className={body.variable}>
       <body className="font-sans antialiased">
         {children}
         <RegisterSW />

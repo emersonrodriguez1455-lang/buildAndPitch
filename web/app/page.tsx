@@ -50,21 +50,26 @@ export default function HomePage() {
   };
 
   return (
-    <main className="bg-vein">
+    <main className="lens-app">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="flex items-center justify-between bg-parchment px-5 py-4">
         <Logo word size={40} />
         <Link className="btn-primary" href="/app">Probar gratis</Link>
       </header>
 
-      <section className="hero-split">
-        <div className="hero-copy">
-          <p className="eyebrow">Guatemala · en la parcela</p>
-          <h1 className="font-display text-[clamp(3.2rem,7vw,6rem)] leading-[0.92]">Mirá la hoja. <em>Cuidá el café.</em></h1>
-          <p className="max-w-[36ch] text-xl">Una orientación en el teléfono. También cuando no hay señal.</p>
-          <Link className="btn-paper w-fit" href="/app">Abrir la app</Link>
+      <section className="hero-lens">
+        <div>
+          <p className="eyebrow">En el teléfono · también sin señal</p>
+          <h1>Mirá la hoja. Cuidá el café.</h1>
+          <p>La revisión ocurre en tu aparato. Ves la zona, el nombre y qué hacer hoy.</p>
+          <Link className="btn-primary w-fit" href="/app">Probar gratis</Link>
         </div>
-        <img className="hero-photo" src="/photos/cerezas.jpg" alt="Cerezas de café maduras, rojas y verdes, en la mata" width={1280} height={853} fetchPriority="high" />
+        <div className="lens hero-frame" aria-hidden="true">
+          <img src="/photos/roya.jpg" alt="" />
+          <span className="dots" />
+          <i className="corner a" /><i className="corner b" /><i className="corner c" /><i className="corner d" />
+          <span className="bbox"><span className="tag">Ejemplo · Roya 92%</span></span>
+        </div>
       </section>
 
       <section className="mx-auto grid max-w-5xl items-center gap-16 px-5 py-24 md:grid-cols-2">
@@ -74,18 +79,11 @@ export default function HomePage() {
           <p>Tomá la foto. Mirá el resultado. Hacé esto hoy.</p>
           <Link className="btn-primary w-fit" href="/app">Abrir la app</Link>
         </div>
-        <div className="phones">
-          <div className="phone grid content-center justify-items-center gap-3 p-4">
-            <div className="shutter" style={{ width: 140 }}><span>Escaneá una hoja</span></div>
-          </div>
-          <div className="phone grid content-end p-3">
-            <div className="rounded-2xl bg-paper p-3">
-              <p className="status-pill status-act">Urgente</p>
-              <p className="font-display text-3xl">Roya</p>
-              <p>1. Volteá la hoja.</p>
-            </div>
-          </div>
-        </div>
+        <ol className="grid gap-3 text-xl">
+          <li>1. Tomá la foto</li>
+          <li>2. Mirá la zona marcada</li>
+          <li>3. Hacé el paso de hoy</li>
+        </ol>
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-10 px-5 py-24 md:grid-cols-[1fr_1.1fr] md:items-end">

@@ -410,9 +410,9 @@ export function AgroApp() {
   }
 
   return (
-    <div id="app-root" className="bg-vein mx-auto flex min-h-dvh max-w-5xl flex-col text-ink lg:grid lg:grid-cols-[220px_1fr]">
+    <div id="app-root" className="lens-app mx-auto flex min-h-dvh max-w-5xl flex-col text-ink lg:grid lg:grid-cols-[220px_1fr]">
       <header className="flex items-center justify-between px-4 py-3 lg:col-start-2">
-        <Logo size={40} word />
+        <Logo size={32} word pill />
         <button type="button" className="btn-ghost" onClick={() => setTab("settings")}>
           Ajustes
         </button>
@@ -531,13 +531,14 @@ export function AgroApp() {
           </section>
         )}
         {tab === "scan" && (
-          <section className="home-scan">
-            <div className="shutter-ring">
-              <button type="button" className="shutter" onClick={() => startScan()}>
-                <Camera size={44} strokeWidth={1.75} />
-                <span>Escaneá una hoja</span>
-              </button>
-            </div>
+          <section className="lens-home">
+            <button type="button" className="lens" onClick={() => startScan()}>
+              <img src="/photos/roya.jpg" alt="Hoja de ejemplo con roya" />
+              <span className="dots" />
+              <i className="corner a" /><i className="corner b" /><i className="corner c" /><i className="corner d" />
+              <span className="bbox"><span className="tag">Ejemplo · Roya 92%</span></span>
+              <span className="lens-cta"><Camera size={22} /> Escaneá una hoja</span>
+            </button>
             <label className="text-link">
               Subir foto
               <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />

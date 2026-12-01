@@ -1,21 +1,9 @@
 # Progreso — AgroAlerta AI
 
-Ronda 5 cerrada.
-
-## Hecho
-- Curvas de nivel cerradas, en una esquina, SVG de 556 bytes. Ya no es un mosaico de ondas.
-- La tarjeta elegida y la que no usan el mismo círculo. La elegida va en cereza claro con paloma.
-- El aviso dice «Roya cerca de Chimaltenango» y, abajo, «Revisá el envés de las hojas de abajo.»
-- La tarjeta de bajar el revisor cabe encima de la barra.
-- La línea de revisión brilla sobre la hoja.
+Ronda 6. El almanaque no se publicó. La piel nueva es un visor de cámara: foto real de hoja, esquinas, malla de puntos, caja y «Ejemplo · Roya 92%». Fondo claro, acento verde, sans (Outfit, ya en el proyecto). Flujo, offline y modelo iguales.
 
 ## Notas
-| Pieza | Antes | Ahora |
-|---|---|---|
-| App | 8.5 | 9.0 |
-| Landing | 8.5 | 8.8 |
-
-Capturas: `docs/qa/round5/`.
+El dueño vio la ronda 5 en 6/10. Esta pasada cambia la piel, no el flujo. Capturas en `docs/qa/round6/`.
 
 ## Siguiente
 - Cámara en un teléfono real.
