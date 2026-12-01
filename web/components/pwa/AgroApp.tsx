@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Camera, Check, Cloud, Sprout } from "lucide-react";
 import { Logo } from "../brand/Logo";
 import { infoFor, voiceLine, type Light } from "../../lib/catalog";
 import { buildBackup, replaceWithBackup, type BackupFile } from "../../lib/backup";
@@ -85,6 +86,12 @@ export function AgroApp() {
   const [farmName, setFarmName] = useState("");
   const [farmSize, setFarmSize] = useState("Mediana");
   const [onStep, setOnStep] = useState(1);
+  const [pick, setPick] = useState<"" | "si" | "no">("");
+  const [hintOff, setHintOff] = useState(false);
+  const [cam, setCam] = useState<"unknown" | "ok" | "no">("unknown");
+  const [stepTick, setStepTick] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const api = process.env.NEXT_PUBLIC_API_URL ?? "";
 
   const reload = useCallback(async () => {
@@ -103,6 +110,7 @@ export function AgroApp() {
     setMode((map.mode as "parcela" | "fincas") || "");
     if (map.modelTier === "lite" || map.modelTier === "full") setTier(map.modelTier);
     setModelReady(map.modelReady === "1");
+    setHintOff(map.modelHint === "0");
     return map;
   }, []);
 
@@ -194,11 +202,31 @@ export function AgroApp() {
     setTab("scan");
   }
 
-  function startScan(follow?: number) {
+  async function startScan(follow?: number) {
     setParentId(follow ?? null);
     setNote("");
     setTab("guide");
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      streamRef.current = stream;
+      setCam("ok");
+      if (videoRef.current) videoRef.current.srcObject = stream;
+    } catch {
+      setCam("no");
+    }
   }
+
+  useEffect(() => {
+    if (!reviewing) return;
+    setStepTick(0);
+    const a = window.setTimeout(() => setStepTick(1), 450);
+    const b = window.setTimeout(() => setStepTick(2), 900);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [reviewing]);
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -382,7 +410,7 @@ export function AgroApp() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col bg-parchment text-ink lg:grid lg:grid-cols-[220px_1fr]">
+    <div id="app-root" className="bg-vein mx-auto flex min-h-dvh max-w-5xl flex-col text-ink lg:grid lg:grid-cols-[220px_1fr]">
       <header className="flex items-center justify-between px-4 py-3 lg:col-start-2">
         <Logo size={40} word />
         <button type="button" className="btn-ghost" onClick={() => setTab("settings")}>
@@ -406,18 +434,19 @@ export function AgroApp() {
       <main className="flex-1 px-4 pb-28 pt-2 lg:col-start-2 lg:pb-10">
         {tab === "ask" && (
           <section className="grid gap-4">
-            <div className="progress" aria-hidden="true"><span style={{ width: onStep === 1 ? "33%" : "66%" }} /></div>
+            <div className="progress" aria-hidden="true"><span style={{ width: "40%" }} /></div>
             <h1 className="font-display text-4xl">¿Tenés fincas o parcelas?</h1>
-            <button type="button" className="choice" onClick={() => { setOnStep(2); setTab("named"); }}>
-              <NavGlyph name="cafe" />
-              <strong>Sí</strong>
-              <span>Tengo dónde guardar las hojas.</span>
+            <button type="button" className={pick === "si" ? "choice on" : "choice"} onClick={() => setPick("si")}>
+              <span className="icon-bubble"><Sprout size={28} /></span>
+              <span className="choice-copy"><strong>Sí</strong><span>Tengo dónde guardar las hojas.</span></span>
+              {pick === "si" ? <Check className="check" size={22} /> : <span className="ring" />}
             </button>
-            <button type="button" className="choice" onClick={() => chooseMode("parcela")}>
-              <NavGlyph name="scan" />
-              <strong>No, solo quiero escanear</strong>
-              <span>Sin armar fincas ahora.</span>
+            <button type="button" className={pick === "no" ? "choice on" : "choice"} onClick={() => setPick("no")}>
+              <span className="icon-bubble"><Camera size={28} /></span>
+              <span className="choice-copy"><strong>No, solo quiero escanear</strong><span>Sin armar fincas ahora.</span></span>
+              {pick === "no" ? <Check className="check" size={22} /> : <span className="ring" />}
             </button>
+            <button type="button" className="btn-primary" disabled={!pick} onClick={() => (pick === "si" ? setTab("named") : chooseMode("parcela"))}>Seguir</button>
             <button type="button" className="btn-ghost" onClick={() => chooseMode("parcela")}>Saltar</button>
           </section>
         )}
@@ -503,11 +532,16 @@ export function AgroApp() {
         )}
         {tab === "scan" && (
           <section className="home-scan">
-            <button type="button" className="shutter" onClick={() => startScan()}>
-              <NavGlyph name="scan" />
-              <span>Escaneá una hoja</span>
-            </button>
-            <button type="button" className="text-link" onClick={() => startScan()}>Subir foto</button>
+            <div className="shutter-ring">
+              <button type="button" className="shutter" onClick={() => startScan()}>
+                <Camera size={44} strokeWidth={1.75} />
+                <span>Escaneá una hoja</span>
+              </button>
+            </div>
+            <label className="text-link">
+              Subir foto
+              <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
+            </label>
             <article className="summary">
               <h2>Mi café</h2>
               <p>{farms.length ? `${farms.length} finca${farms.length === 1 ? "" : "s"}` : "Todavía sin fincas"}</p>
@@ -517,19 +551,40 @@ export function AgroApp() {
               </p>
             </article>
             <article className="alert-card">
-              <p className="eyebrow">Ejemplo</p>
-              <h2>Roya en la zona</h2>
-              <p>En un aviso inventado de Chimaltenango, conviene mirar el envés de las hojas de abajo.</p>
+              <p className="eyebrow">Aviso de ejemplo</p>
+              <h2>Roya cerca</h2>
+              <p>Roya cerca de Chimaltenango. Revisá el envés de las hojas de abajo.</p>
             </article>
-            {!modelReady ? (
-              <button type="button" className="btn-secondary" onClick={() => setTab("model")}>
-                Bajar modelo · {tier === "full" ? mbLabel(FULL_BYTES) : mbLabel(LITE_BYTES)}
-              </button>
+            {!modelReady && !hintOff ? (
+              <article className="summary">
+                <p>Para revisar sin señal, bajá el revisor ({mbLabel(tier === "full" ? FULL_BYTES : LITE_BYTES)}, una vez).</p>
+                <button type="button" className="btn-primary mt-3" onClick={() => setTab("model")}>Bajar el revisor</button>
+                <button type="button" className="btn-ghost" onClick={async () => {
+                  setHintOff(true);
+                  await getDb().meta.put({ key: "modelHint", value: "0" });
+                }}>Ahora no</button>
+              </article>
             ) : null}
           </section>
         )}
-        {tab === "guide" && (
+        {tab === "guide" && cam === "unknown" && (
+          <p className="py-16 text-xl">Abriendo la cámara…</p>
+        )}
+        {tab === "guide" && cam === "no" && (
+          <section className="grid gap-4 py-8">
+            <Cloud size={48} />
+            <h1 className="font-display text-4xl">No hay cámara ahora</h1>
+            <p>Podés subir una foto de la galería. Una hoja, de cerca, con luz.</p>
+            <label className="btn-primary">
+              Subir foto de la galería
+              <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
+            </label>
+            <button type="button" className="btn-ghost" onClick={() => setTab("scan")}>Volver</button>
+          </section>
+        )}
+        {tab === "guide" && cam === "ok" && (
           <section className="finder">
+            <video ref={videoRef} className="fill-photo" autoPlay playsInline muted />
             <p className="finder-tip">Una hoja, de cerca, con luz</p>
             <div className="leaf-frame" aria-hidden="true" />
             <div className="finder-bar">
@@ -574,32 +629,39 @@ export function AgroApp() {
         {tab === "result" && active && (
           <section className="finder result-stage">
             <Photo blob={active.blob} fill />
-            {reviewing ? <div className="sweep" /> : null}
+            {reviewing ? <div className="scanline" /> : null}
             {reviewing ? (
               <div className="sheet" aria-live="polite">
                 <p className="text-xl">Revisando tu hoja...</p>
-                <div className="track"><div className="track-fill indeterminate" /></div>
+                <ul className="checks">
+                  {["Mirando la hoja", "Buscando manchas", "Comparando con roya y otras"].map((line, index) => (
+                    <li key={line} className={index <= stepTick ? "done" : ""}>{index <= stepTick ? "✓" : "○"} {line}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : active.light === "wait" ? (
+              <div className="sheet calm">
+                <Cloud size={36} />
+                <h1 className="font-display text-4xl">En espera</h1>
+                <p>La foto quedó guardada. La miramos cuando haya señal.</p>
+                <button type="button" className="btn-primary" onClick={() => startScan()}>Escanear otra</button>
               </div>
             ) : (
               <div className="sheet">
-                <p className={`status-pill status-${active.light}`}>{active.light === "ok" ? "Sano" : active.light === "watch" ? "Atención" : active.light === "act" ? "Urgente" : "En espera"}</p>
+                <Photo blob={active.blob} />
+                <p className={`status-pill status-${active.light}`}>{active.light === "ok" ? "Sano" : active.light === "watch" ? "Atención" : "Urgente"}</p>
                 <h1 className="font-display text-4xl">{active.label}</h1>
-                <div className="roast" aria-hidden="true">
-                  {active.light === "wait" ? null : <i className={active.light === "ok" ? "at-1" : active.light === "watch" ? "at-2" : "at-3"} />}
-                </div>
-                <p className="text-base">Sano · Atención · Urgente</p>
-                {active.alts?.slice(0, 3).map((alt) => (
-                  <p key={alt.label} className="alt-row"><span>{alt.label}</span><strong>{alt.pct}%</strong></p>
-                ))}
+                <div className="roast" aria-hidden="true"><i className={active.light === "ok" ? "at-1" : active.light === "watch" ? "at-2" : "at-3"} /></div>
                 <h2>Qué hacer hoy</h2>
                 <ol className="steps">
                   {active.today.slice(0, 3).map((step, index) => (
                     <li key={step}><b>{index + 1}</b>{step}</li>
                   ))}
                 </ol>
-                <button type="button" className="btn-secondary" onClick={() => speak(active)}>Escuchar</button>
                 <button type="button" className="btn-primary" onClick={() => setTab("cafe")}>Guardar en mi finca</button>
-                {active.secondLabel ? <p>Segunda opinión: {active.secondLabel}.</p> : null}
+                <button type="button" className="btn-secondary" onClick={() => startScan()}>Escanear otra</button>
+                <button type="button" className="btn-ghost" onClick={() => startScan()}>Creo que está mal</button>
+                <button type="button" className="text-link" onClick={() => speak(active)}>Escuchar</button>
                 <p>No reemplaza al técnico.</p>
               </div>
             )}

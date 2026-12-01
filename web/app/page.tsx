@@ -50,7 +50,7 @@ export default function HomePage() {
   };
 
   return (
-    <main>
+    <main className="bg-vein">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="flex items-center justify-between bg-parchment px-5 py-4">
         <Logo word size={40} />
@@ -60,14 +60,14 @@ export default function HomePage() {
       <section className="hero-split">
         <div className="hero-copy">
           <p className="eyebrow">Guatemala · en la parcela</p>
-          <h1 className="font-display text-[clamp(3.2rem,7vw,6rem)] leading-[0.92]">Mirá la hoja. Cuidá el café.</h1>
+          <h1 className="font-display text-[clamp(3.2rem,7vw,6rem)] leading-[0.92]">Mirá la hoja. <em>Cuidá el café.</em></h1>
           <p className="max-w-[36ch] text-xl">Una orientación en el teléfono. También cuando no hay señal.</p>
           <Link className="btn-paper w-fit" href="/app">Abrir la app</Link>
         </div>
         <img className="hero-photo" src="/photos/cerezas.jpg" alt="Cerezas de café maduras, rojas y verdes, en la mata" width={1280} height={853} fetchPriority="high" />
       </section>
 
-      <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-16 md:grid-cols-2">
+      <section className="mx-auto grid max-w-5xl items-center gap-16 px-5 py-24 md:grid-cols-2">
         <div className="grid gap-3">
           <p className="eyebrow">1 · Tomá foto</p>
           <h2 className="font-display text-4xl">Cómo funciona</h2>
@@ -88,7 +88,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-8 px-5 py-16 md:grid-cols-[1fr_1.1fr] md:items-end">
+      <section className="mx-auto grid max-w-5xl gap-10 px-5 py-24 md:grid-cols-[1fr_1.1fr] md:items-end">
         <p className="pull">15%</p>
         <div className="grid gap-3">
           <h2 className="font-display text-3xl">La roya ya mostró lo que puede</h2>

@@ -17,6 +17,20 @@ body {
   font-size: 18px;
 }
 
+.bg-vein {
+  background-color: #f4e7d4;
+  background-image: url("/brand/vein.svg");
+  background-size: 280px 280px;
+}
+.bg-blob {
+  background-color: #f6efe4;
+  background-image: url("/brand/blob.svg");
+  background-repeat: no-repeat;
+  background-position: 40% -8%;
+  background-size: 140% auto;
+}
+.sheet.bg-vein, .sheet.bg-blob { background-color: #fbf6ee; }
+
 .eyebrow {
   font-size: 0.78rem;
   font-weight: 650;
@@ -129,6 +143,7 @@ body {
 }
 
 .hero-copy h1 { color: #fbf6ee; }
+.hero-copy em { font-style: italic; font-weight: 600; }
 
 .hero-photo {
   min-height: 52vh;
@@ -257,6 +272,12 @@ body {
   gap: 14px;
   padding: 12px 0 8px;
 }
+.shutter-ring {
+  padding: 8px;
+  border: 3px solid #1b7a45;
+  border-radius: 50%;
+  animation: pulse 2.2s ease-in-out infinite;
+}
 .shutter {
   width: min(58vw, 240px);
   aspect-ratio: 1;
@@ -306,10 +327,20 @@ body {
   padding: 16px;
   font-size: 17px;
 }
-.choice { display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: center; }
-.choice strong { display: block; font-size: 1.35rem; grid-column: 2; }
-.choice span { grid-column: 2; }
-.choice svg { grid-row: 1 / span 2; }
+.choice { display: flex; align-items: center; gap: 12px; text-align: left; }
+.choice-copy { display: grid; flex: 1; min-width: 0; }
+.choice-copy strong { display: block; font-size: 1.25rem; line-height: 1.2; }
+.choice-copy span { display: block; }
+.icon-bubble { width: 48px; height: 48px; border-radius: 50%; background: #efe2d0; display: grid; place-items: center; flex: none; }
+.choice.on { border-color: #7c2430; }
+.check { margin-left: auto; color: #7c2430; flex: none; }
+.ring { width: 22px; height: 22px; border: 2px solid #c4b4a2; border-radius: 50%; margin-left: auto; flex: none; }
+.scanline {
+  position: absolute; left: 6%; right: 6%; height: 3px; background: #fff;
+  box-shadow: 0 0 16px #fff; animation: scan 1.3s linear infinite;
+}
+.checks { list-style: none; padding: 0; display: grid; gap: 8px; font-size: 17px; }
+.checks .done { font-weight: 700; }
 
 .finder {
   position: fixed;
@@ -358,13 +389,16 @@ body {
   background: linear-gradient(transparent, rgb(255 255 255 / 55%), transparent);
   animation: scan 1.4s linear infinite;
 }
-@keyframes scan { from { top: 8%; } to { top: 68%; } }
+@keyframes scan { from { top: 12%; } to { top: 70%; } }
+@keyframes pulse { 50% { transform: scale(1.04); } }
 .sheet {
   position: absolute;
   left: 0; right: 0; bottom: 0;
   max-height: 72%;
   overflow: auto;
-  background: #fbf6ee;
+  background-color: #fbf6ee;
+  background-image: url("/brand/vein.svg");
+  background-size: 220px 220px;
   color: #1a120e;
   border-radius: 22px 22px 0 0;
   padding: 18px 16px 28px;
@@ -404,5 +438,5 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton, .indeterminate, .sweep { animation: none; }
+  .skeleton, .indeterminate, .sweep, .scanline, .shutter-ring { animation: none; }
 }
