@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Opción A: pergamino abierto">
+  <rect width="32" height="32" rx="8" fill="#F7F1E8"/>
+  <path fill="#E7D3B0" d="M6 8h14c3 0 6 2 6 6v12H10c-2 0-4-2-4-4V8z"/>
+  <path fill="#3B2416" d="M8 11h12v2H8zm0 4h10v2H8zm0 4h8v2H8z"/>
+  <circle cx="22" cy="22" r="4" fill="#C47B16"/>
+</svg>

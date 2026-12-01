@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Opción B: hoja y alerta">
+  <rect width="32" height="32" rx="8" fill="#F7F1E8"/>
+  <path fill="#0E3D28" d="M16 3c7 6 12 10 12 17 0 6-5 9-12 9S4 26 4 20C4 13 9 9 16 3z"/>
+  <path fill="#F3E6D0" d="M16 7c.4 5 .3 12 0 18 2-4 3-8 3-12 0-2-1-4-3-6z"/>
+  <circle cx="21.5" cy="16" r="3.2" fill="#C47B16"/>
+</svg>

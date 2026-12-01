@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icono de app AgroAlerta AI">
+  <rect width="512" height="512" fill="#0E3D28"/>
+  <path fill="#F4EFE6" d="M256 96c78 68 140 116 140 196 0 78-58 124-140 124S116 370 116 292C116 212 178 164 256 96z"/>
+  <path fill="#0E3D28" d="M256 150c6 56 4 132 0 196 24-46 36-90 36-134 0-24-12-46-36-62z"/>
+  <circle cx="328" cy="268" r="36" fill="#C47B16"/>
+</svg>

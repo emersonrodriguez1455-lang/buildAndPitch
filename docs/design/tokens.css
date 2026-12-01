@@ -1,0 +1,30 @@
+:root {
+  --ink: #1c140f;
+  --parchment: #f7f1e8;
+  --parchment-deep: #e7d3b0;
+  --leaf: #1f6b45;
+  --leaf-deep: #0e3d28;
+  --cherry: #7a2424;
+  --amber: #6b3e00;
+  --amber-spot: #c47b16;
+  --paper: #fff8ee;
+  --ok-bg: #e4f0e6;
+  --watch-bg: #f8e4c4;
+  --act-bg: #f6d6d2;
+  --line: #e0d2c0;
+  --font-display: Fraunces, Palatino, Georgia, serif;
+  --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --target: 48px;
+  --text: 18px;
+  --shadow: 0 10px 30px rgb(28 20 15 / 8%);
+}
