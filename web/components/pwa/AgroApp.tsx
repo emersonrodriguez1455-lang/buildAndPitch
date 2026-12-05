@@ -21,6 +21,13 @@ const LIGHT_CLASS: Record<Light, string> = {
   wait: "bg-watch",
 };
 
+const DOT_CLASS: Record<Light, string> = {
+  ok: "dot-ok",
+  watch: "dot-watch",
+  act: "dot-act",
+  wait: "dot-watch",
+};
+
 function Photo({ blob, fill = false }: { blob?: Blob; fill?: boolean }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
@@ -30,28 +37,75 @@ function Photo({ blob, fill = false }: { blob?: Blob; fill?: boolean }) {
     return () => URL.revokeObjectURL(next);
   }, [blob]);
   if (!url) return null;
-  return <img alt="Hoja que acabás de tomar" className={fill ? "fill-photo" : "max-h-64 w-full rounded-xl object-cover"} src={url} />;
+  return <img alt="Hoja que acabás de tomar" className={fill ? "fill-photo" : "aa-photo"} src={url} />;
 }
 
-function NavGlyph({ name }: { name: "scan" | "cafe" | "history" }) {
+function NavGlyph({ name }: { name: "scan" | "cafe" | "settings" }) {
   if (name === "cafe") {
     return (
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="currentColor" d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-4 3-6 5-9z" />
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 20V10M12 20V4M20 20v-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
     );
   }
-  if (name === "history") {
+  if (name === "settings") {
     return (
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path d="M12 8v5l3 2" fill="none" stroke="currentColor" strokeWidth="2" />
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path
+          d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"
+          fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+        />
       </svg>
     );
   }
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M9 4h6l1 2h3v12H5V6h3l1-2zm3 5a4 4 0 1 0 .01 8.01A4 4 0 0 0 12 9z" />
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <g transform="rotate(-20 12 12)">
+        <ellipse cx="12" cy="12" rx="6" ry="9" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M12 4c-3 4 3 6 0 9s3 5 0 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+function StepIcon({ index }: { index: number }) {
+  const common = {
+    width: 32,
+    height: 32,
+    viewBox: "0 0 32 32",
+    "aria-hidden": true as const,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  if (index === 1) {
+    // Tijeras de poda
+    return (
+      <svg {...common}>
+        <circle cx="9" cy="23" r="4" />
+        <circle cx="23" cy="23" r="4" />
+        <path d="M12 20 24 5M20 20 8 5M16 14l1.5 2" />
+      </svg>
+    );
+  }
+  if (index === 2) {
+    // Gota / frasco de fungicida
+    return (
+      <svg {...common}>
+        <path d="M16 4c4 6 8 9.5 8 14a8 8 0 0 1-16 0c0-4.5 4-8 8-14z" />
+        <path d="M12 19a4 4 0 0 0 4 4" />
+      </svg>
+    );
+  }
+  // Regadera
+  return (
+    <svg {...common}>
+      <path d="M7 13h13l-1.5 12h-10L7 13z" />
+      <path d="M20 15l6-5M23 12l3-2M9 13V9a4 4 0 0 1 8 0" />
+      <path d="M7 16H4a3 3 0 0 0 0 6h3.5" />
     </svg>
   );
 }
@@ -64,7 +118,7 @@ function ago(iso: string): string {
 }
 
 export function AgroApp() {
-  const [tab, setTab] = useState<Tab>("ask");
+  const [tab, setTab] = useState<Tab>("scan");
   const [ready, setReady] = useState(false);
   const [farms, setFarms] = useState<Farm[]>([]);
   const [plots, setPlots] = useState<Plot[]>([]);
@@ -90,9 +144,27 @@ export function AgroApp() {
   const [hintOff, setHintOff] = useState(false);
   const [cam, setCam] = useState<"unknown" | "ok" | "no">("unknown");
   const [stepTick, setStepTick] = useState(0);
+  const [beanOn, setBeanOn] = useState(false);
+  const [leafKey, setLeafKey] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const leafTimer = useRef<number | null>(null);
   const api = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+  const goTab = useCallback((next: Tab) => {
+    setTab((current) => {
+      if (current !== next && (next === "scan" || next === "cafe" || next === "settings")) {
+        setLeafKey((key) => key + 1);
+        if (leafTimer.current) window.clearTimeout(leafTimer.current);
+        leafTimer.current = window.setTimeout(() => setLeafKey(0), 400);
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => () => {
+    if (leafTimer.current) window.clearTimeout(leafTimer.current);
+  }, []);
 
   const reload = useCallback(async () => {
     const db = getDb();
@@ -119,15 +191,13 @@ export function AgroApp() {
     (async () => {
       const map = await reload();
       if (!live) return;
-      if (map.onboarded !== "1") setTab("ask");
-      else {
-        if (map.modelTier !== "full" && map.modelTier !== "lite") {
-          const suggested = await suggestTier();
-          await getDb().meta.put({ key: "modelTier", value: suggested });
-          setTier(suggested);
-        }
-        setTab("scan");
+      if (map.modelTier !== "full" && map.modelTier !== "lite") {
+        const suggested = await suggestTier();
+        await getDb().meta.put({ key: "modelTier", value: suggested });
+        setTier(suggested);
       }
+      // Siempre abre en Escanear, haya o no registro previo.
+      setTab("scan");
       setLiteReady(await liteFileExists().catch(() => false));
       setReady(true);
       setOnline(navigator.onLine);
@@ -199,13 +269,16 @@ export function AgroApp() {
       await db.meta.put({ key: "modelTier", value: suggested });
       setTier(suggested);
     }
-    setTab("scan");
+    goTab("scan");
   }
 
   async function startScan(follow?: number) {
     setParentId(follow ?? null);
     setNote("");
+    setBeanOn(true);
+    window.setTimeout(() => setBeanOn(false), 400);
     setTab("guide");
+    setCam("unknown");
     streamRef.current?.getTracks().forEach((track) => track.stop());
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
@@ -389,7 +462,7 @@ export function AgroApp() {
     const text = await file.text();
     await replaceWithBackup(JSON.parse(text) as BackupFile);
     await reload();
-    setTab("scan");
+    goTab("scan");
   }
 
   const latest = scans[0];
@@ -404,39 +477,37 @@ export function AgroApp() {
       reminderAt: s.reminderAt,
     })),
   );
+  const maxLabel = byLabel.reduce((max, row) => Math.max(max, row.count), 0);
+  const navHidden = tab === "guide" || tab === "place" || reviewing || tab === "ask" || tab === "named" || tab === "mode" || tab === "model" || tab === "result";
+  const activeNav: "scan" | "cafe" | "settings" = tab === "cafe" || tab === "history" || tab === "more" ? "cafe" : tab === "settings" ? "settings" : "scan";
 
   if (!ready) {
-    return <p className="p-6 text-lg">Cargando tu café…</p>;
+    return (
+      <div className="aa">
+        <p className="aa-loading">Cargando tu café…</p>
+      </div>
+    );
   }
 
   return (
-    <div id="app-root" className="lens-app mx-auto flex min-h-dvh max-w-5xl flex-col text-ink lg:grid lg:grid-cols-[220px_1fr]">
-      <header className="flex items-center justify-between px-4 py-3 lg:col-start-2">
-        <Logo size={32} word pill />
-        <button type="button" className="btn-ghost" onClick={() => setTab("settings")}>
-          Ajustes
-        </button>
+    <div id="app-root" className="aa">
+      <header className="aa-head">
+        <span className="aa-brand"><Logo size={28} word /></span>
+        <span className={online ? "aa-online" : "aa-online is-off"}>
+          <i aria-hidden="true" />
+          {online ? "Con señal" : "Sin señal"}
+        </span>
       </header>
-      <nav className={`app-nav ${tab === "ask" || tab === "named" || tab === "guide" || tab === "result" ? "hidden" : ""}`} aria-label="Secciones">
-        {(
-          [
-            ["scan", "Escanear"],
-            ["cafe", "Mi café"],
-            ["history", "Historial"],
-          ] as const
-        ).map(([id, label]) => (
-          <button key={id} type="button" className={`nav-btn ${tab === id ? "nav-btn-on" : ""}`} onClick={() => setTab(id)}>
-            <NavGlyph name={id} />
-            {label}
-          </button>
-        ))}
-      </nav>
-      <main className="app-main flex-1 px-4 pt-2 lg:col-start-2">
+
+      <main className="aa-main">
         {tab === "ask" && (
-          <section className="grid gap-4">
-            <div className="progress" aria-hidden="true"><span style={{ width: "40%" }} /></div>
-            <h1 className="font-display text-4xl">¿Tenés fincas o parcelas?</h1>
-            <button type="button" className={pick === "si" ? "choice on" : "choice"} onClick={() => setPick("si")}>
+          <section className="aa-screen">
+            <div className="progress" aria-hidden="true"><span style={{ width: onStep === 1 ? "40%" : "100%" }} /></div>
+            <div className="aa-block">
+              <h1 className="aa-title">¿Tenés fincas o parcelas?</h1>
+              <p className="aa-sub">Así guardamos cada hoja en su lugar. Es opcional.</p>
+            </div>
+            <button type="button" className={pick === "si" ? "choice on" : "choice"} onClick={() => { setPick("si"); setOnStep(1); }}>
               <span className="icon-bubble"><Sprout size={28} /></span>
               <span className="choice-copy"><strong>Sí</strong><span>Tengo dónde guardar las hojas.</span></span>
               {pick === "si" ? <span className="mark"><Check size={14} /></span> : <span className="ring" />}
@@ -446,21 +517,23 @@ export function AgroApp() {
               <span className="choice-copy"><strong>No, solo quiero escanear</strong><span>Sin armar fincas ahora.</span></span>
               {pick === "no" ? <span className="mark"><Check size={14} /></span> : <span className="ring" />}
             </button>
-            <button type="button" className="btn-primary" disabled={!pick} onClick={() => (pick === "si" ? setTab("named") : chooseMode("parcela"))}>Seguir</button>
-            <button type="button" className="btn-ghost" onClick={() => chooseMode("parcela")}>Saltar</button>
+            <button type="button" className="btn-solid" disabled={!pick} onClick={() => (pick === "si" ? setTab("named") : chooseMode("parcela"))}>Seguir</button>
+            <button type="button" className="text-link" onClick={() => chooseMode("parcela")}>Saltar</button>
+            <button type="button" className="text-link text-link-quiet" onClick={() => goTab("scan")}>Volver a escanear</button>
           </section>
         )}
+
         {tab === "named" && (
-          <section className="grid gap-4">
+          <section className="aa-screen">
             <div className="progress" aria-hidden="true"><span style={{ width: "100%" }} /></div>
-            <h1 className="font-display text-4xl">¿Cómo se llama?</h1>
-            <input className="field" value={farmName} onChange={(e) => setFarmName(e.target.value)} placeholder="Nombre" />
-            <div className="flex flex-wrap gap-2">
+            <h1 className="aa-title">¿Cómo se llama?</h1>
+            <input className="field" value={farmName} onChange={(e) => setFarmName(e.target.value)} placeholder="Nombre de tu finca o parcela" />
+            <div className="aa-row">
               {["Chica", "Mediana", "Grande"].map((size) => (
-                <button key={size} type="button" className={farmSize === size ? "btn-primary" : "chip"} onClick={() => setFarmSize(size)}>{size}</button>
+                <button key={size} type="button" className={farmSize === size ? "chip is-on" : "chip"} onClick={() => setFarmSize(size)}>{size}</button>
               ))}
             </div>
-            <button type="button" className="btn-primary" disabled={!farmName.trim()} onClick={async () => {
+            <button type="button" className="btn-solid" disabled={!farmName.trim()} onClick={async () => {
               const db = getDb();
               const farmId = await db.farms.add({
                 name: farmName.trim(),
@@ -475,29 +548,32 @@ export function AgroApp() {
               await db.meta.put({ key: "mode", value: "fincas" });
               await db.meta.put({ key: "onboarded", value: "1" });
               await reload();
-              setTab("scan");
-            }}>Seguir</button>
-            <button type="button" className="btn-ghost" onClick={() => chooseMode("parcela")}>Saltar</button>
+              goTab("scan");
+            }}>Guardar mi lote</button>
+            <button type="button" className="text-link" onClick={() => chooseMode("parcela")}>Saltar</button>
           </section>
         )}
+
         {tab === "mode" && (
-          <section className="grid gap-4">
-            <h1 className="font-display text-3xl">¿Una parcela o varias fincas?</h1>
-            <button type="button" className="card text-left" onClick={() => chooseMode("parcela")}>
-              <strong className="block text-2xl">Tengo mi parcela</strong>
+          <section className="aa-screen">
+            <h1 className="aa-title">¿Una parcela o varias fincas?</h1>
+            <button type="button" className="card" onClick={() => chooseMode("parcela")}>
+              <strong className="card-title">Tengo mi parcela</strong>
               <span>Una sola hoja de ruta. Menos botones.</span>
             </button>
-            <button type="button" className="card text-left" onClick={() => chooseMode("fincas")}>
-              <strong className="block text-2xl">Manejo varias fincas</strong>
+            <button type="button" className="card" onClick={() => chooseMode("fincas")}>
+              <strong className="card-title">Manejo varias fincas</strong>
               <span>Elegís de qué finca es la hoja.</span>
             </button>
+            <button type="button" className="text-link text-link-quiet" onClick={() => goTab("scan")}>Volver</button>
           </section>
         )}
+
         {tab === "model" && (
-          <section className="grid gap-4">
-            <p className="eyebrow">Modelo en el teléfono</p>
-            <h1 className="font-display text-4xl">{tier === "full" ? "Modelo completo" : "Modelo ligero"}</h1>
-            <p className="text-xl">
+          <section className="aa-screen">
+            <p className="aa-eyebrow">Modelo en el teléfono</p>
+            <h1 className="aa-title">{tier === "full" ? "Modelo completo" : "Modelo ligero"}</h1>
+            <p className="aa-sub">
               {tier === "full"
                 ? `Pesa ${mbLabel(FULL_BYTES)}. Se baja una vez. Después la hoja se mira sin señal.`
                 : liteReady
@@ -505,86 +581,122 @@ export function AgroApp() {
                   : "El modelo ligero todavía no está. La foto espera y el servidor la mira cuando hay señal."}
             </p>
             {progress > 0 && progress < 1 ? (
-              <div>
+              <div className="aa-block">
                 <p>Bajando… {Math.round(progress * (tier === "full" ? FULL_BYTES : LITE_BYTES) / (1024 * 1024))} MB</p>
                 <div className="track"><div className="track-fill" style={{ width: `${Math.round(progress * 100)}%` }} /></div>
               </div>
             ) : null}
             {tier === "full" || liteReady ? (
-              <button type="button" className="btn-primary" onClick={() => {
+              <button type="button" className="btn-solid" onClick={() => {
                 setProgress(0.01);
                 downloadModel(tier, setProgress).then(async () => {
                   await getDb().meta.put({ key: "modelReady", value: "1" });
                   await getDb().meta.put({ key: "modelTier", value: tier });
                   setModelReady(true);
-                  setTab("scan");
+                  goTab("settings");
                 }).catch(() => setProgress(0));
               }}>Bajar {tier === "full" ? mbLabel(FULL_BYTES) : mbLabel(LITE_BYTES)}</button>
             ) : (
-              <button type="button" className="btn-primary" onClick={async () => {
+              <button type="button" className="btn-solid" onClick={async () => {
                 await getDb().meta.put({ key: "modelReady", value: "1" });
                 await getDb().meta.put({ key: "modelTier", value: "lite" });
                 setModelReady(true);
-                setTab("scan");
+                goTab("settings");
               }}>Seguir sin bajar nada</button>
             )}
+            <button type="button" className="text-link text-link-quiet" onClick={() => goTab("settings")}>Volver a Ajustes</button>
           </section>
         )}
+
         {tab === "scan" && (
-          <section className="lens-home">
-            <button type="button" className="lens" onClick={() => startScan()}>
-              <img src="/photos/roya.jpg" alt="Hoja de ejemplo con roya" />
-              <span className="dots" />
-              <i className="corner a" /><i className="corner b" /><i className="corner c" /><i className="corner d" />
-              <span className="bbox"><span className="tag">Ejemplo · Roya 92%</span></span>
-              <span className="lens-cta"><Camera size={22} /> Escaneá una hoja</span>
-            </button>
+          <section className="aa-screen">
+            <div className="aa-block">
+              <h1 className="aa-title">Escanear</h1>
+              <p className="aa-sub">Una hoja, de cerca, con luz.</p>
+            </div>
+
+            <div className="aa-bean-zone">
+              <button
+                type="button"
+                className={beanOn ? "bean-btn is-on" : "bean-btn"}
+                aria-label="Escanear una hoja con la cámara"
+                onClick={() => startScan()}
+              >
+                <svg viewBox="0 0 96 96" aria-hidden="true">
+                  <ellipse className="bean-body" cx="48" cy="48" rx="26" ry="38" />
+                  <path className="bean-cut" d="M48 14c-12 14 12 22 0 34s12 22 0 34" />
+                </svg>
+              </button>
+              <span className="aa-bean-label">Escanear</span>
+            </div>
+
             <label className="text-link">
-              Subir foto
+              Subir de la galería
               <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
             </label>
-            <article className="summary">
-              <h2>Mi café</h2>
-              <p>{farms.length ? `${farms.length} finca${farms.length === 1 ? "" : "s"}` : "Todavía sin fincas"}</p>
-              <p className="status-line">
-                <i className={`dot ${latest?.light === "ok" ? "dot-ok" : latest?.light === "act" ? "dot-act" : "dot-watch"}`} />
-                {latest ? `Última hoja: ${latest.label}` : "Sin hojas todavía"}
+
+            {farms.length === 0 ? (
+              <p className="aa-empty">
+                Si querés guardar cada hoja en su lugar,{" "}
+                <button type="button" className="text-link" onClick={() => setTab("ask")}>Registrá tu lote (opcional)</button>
               </p>
-            </article>
-            <article className="alert-card">
-              <p className="eyebrow">Aviso de ejemplo</p>
-              <h2>Roya cerca de Chimaltenango</h2>
-              <p>Revisá el envés de las hojas de abajo.</p>
-            </article>
+            ) : null}
+
+            {latest ? (
+              <button
+                type="button"
+                className="card"
+                onClick={() => { setActive(latest); setTab("result"); }}
+              >
+                <span className="aa-eyebrow">Última hoja</span>
+                <span className="card-line">
+                  <i className={`dot ${DOT_CLASS[latest.light]}`} aria-hidden="true" />
+                  <strong>{latest.label}</strong>
+                </span>
+                <span className="aa-foot">{ago(latest.createdAt)}{latest.example ? " · ejemplo" : ""}</span>
+              </button>
+            ) : (
+              <p className="aa-empty">Todavía no hay hojas. Escaneá la primera.</p>
+            )}
+
             {!modelReady && !hintOff ? (
-              <article className="summary hint-card">
+              <article className="card card-soft">
                 <p>Para revisar sin señal, bajá el revisor ({mbLabel(tier === "full" ? FULL_BYTES : LITE_BYTES)}, una vez).</p>
-                <div className="hint-row">
-                  <button type="button" className="btn-primary" onClick={() => setTab("model")}>Bajar</button>
-                  <button type="button" className="btn-ghost" onClick={async () => {
+                <div className="aa-row">
+                  <button type="button" className="btn-line btn-small" onClick={() => setTab("model")}>Bajar</button>
+                  <button type="button" className="text-link" onClick={async () => {
                     setHintOff(true);
                     await getDb().meta.put({ key: "modelHint", value: "0" });
                   }}>Ahora no</button>
                 </div>
               </article>
             ) : null}
+
+            <article className="card card-soft">
+              <p className="aa-eyebrow">Aviso de ejemplo</p>
+              <p className="aa-h3">Roya cerca de Chimaltenango</p>
+              <p className="aa-foot">Revisá el envés de las hojas de abajo.</p>
+            </article>
           </section>
         )}
+
         {tab === "guide" && cam === "unknown" && (
-          <p className="py-16 text-xl">Abriendo la cámara…</p>
+          <p className="aa-loading">Abriendo la cámara…</p>
         )}
+
         {tab === "guide" && cam === "no" && (
-          <section className="grid gap-4 py-8">
+          <section className="aa-screen">
             <Cloud size={48} />
-            <h1 className="font-display text-4xl">No hay cámara ahora</h1>
-            <p>Podés subir una foto de la galería. Una hoja, de cerca, con luz.</p>
-            <label className="btn-primary">
+            <h1 className="aa-title">No hay cámara ahora</h1>
+            <p className="aa-sub">Podés subir una foto de la galería. Una hoja, de cerca, con luz.</p>
+            <label className="btn-solid">
               Subir foto de la galería
               <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
             </label>
-            <button type="button" className="btn-ghost" onClick={() => setTab("scan")}>Volver</button>
+            <button type="button" className="text-link" onClick={() => goTab("scan")}>Volver</button>
           </section>
         )}
+
         {tab === "guide" && cam === "ok" && (
           <section className="finder">
             <video ref={videoRef} className="fill-photo" autoPlay playsInline muted />
@@ -598,14 +710,15 @@ export function AgroApp() {
               <label className="finder-go" aria-label="Tomar foto">
                 <input className="sr-only" type="file" accept="image/*" capture="environment" onChange={(e) => onPhoto(e.target.files?.[0])} />
               </label>
-              <button type="button" className="text-link" onClick={() => setTab("scan")}>Cerrar</button>
+              <button type="button" className="text-link" onClick={() => goTab("scan")}>Cerrar</button>
             </div>
           </section>
         )}
+
         {tab === "place" && (
-          <section className="grid gap-3">
-            <h1 className="font-display text-3xl">¿De dónde es la hoja?</h1>
-            <div className="flex flex-wrap gap-2">
+          <section className="aa-screen aa-screen-tight">
+            <h1 className="aa-title">¿De dónde es la hoja?</h1>
+            <div className="aa-row">
               {plots.map((plot) => (
                 <button
                   key={plot.id}
@@ -620,129 +733,179 @@ export function AgroApp() {
                 </button>
               ))}
             </div>
-            <label className="grid gap-2">
+            <label className="field-label">
               Otra
               <input className="field" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre" />
             </label>
-            <button type="button" className="btn-primary" disabled={!newName.trim()} onClick={() => addPlace(newName.trim())}>
+            <button type="button" className="btn-solid" disabled={!newName.trim()} onClick={() => addPlace(newName.trim())}>
               Guardar y seguir
             </button>
+            <button type="button" className="text-link text-link-quiet" onClick={() => goTab("scan")}>Volver</button>
           </section>
         )}
-        {tab === "result" && active && (
-          <section className="finder result-stage">
-            <Photo blob={active.blob} fill />
-            {reviewing ? <div className="scanline" /> : null}
-            {reviewing ? (
-              <div className="sheet" aria-live="polite">
-                <p className="text-xl">Revisando tu hoja...</p>
-                <ul className="checks">
-                  {["Mirando la hoja", "Buscando manchas", "Comparando con roya y otras"].map((line, index) => (
-                    <li key={line} className={index <= stepTick ? "done" : ""}>{index <= stepTick ? "✓" : "○"} {line}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : active.light === "wait" ? (
-              <div className="sheet calm">
-                <Cloud size={36} />
-                <h1 className="font-display text-4xl">En espera</h1>
-                <p>La foto quedó guardada. La miramos cuando haya señal.</p>
-                <button type="button" className="btn-primary" onClick={() => startScan()}>Escanear otra</button>
-              </div>
-            ) : (
-              <div className="sheet">
-                <Photo blob={active.blob} />
-                <p className={`status-pill status-${active.light}`}>{active.light === "ok" ? "Sano" : active.light === "watch" ? "Atención" : "Urgente"}</p>
-                <h1 className="font-display text-4xl">{active.label}</h1>
-                <div className="roast" aria-hidden="true"><i className={active.light === "ok" ? "at-1" : active.light === "watch" ? "at-2" : "at-3"} /></div>
-                <h2>Qué hacer hoy</h2>
-                <ol className="steps">
-                  {active.today.slice(0, 3).map((step, index) => (
-                    <li key={step}><b>{index + 1}</b>{step}</li>
-                  ))}
-                </ol>
-                <button type="button" className="btn-primary" onClick={() => setTab("cafe")}>Guardar en mi finca</button>
-                <button type="button" className="btn-secondary" onClick={() => startScan()}>Escanear otra</button>
-                <button type="button" className="btn-ghost" onClick={() => startScan()}>Creo que está mal</button>
-                <button type="button" className="text-link" onClick={() => speak(active)}>Escuchar</button>
-                <p>No reemplaza al técnico.</p>
-              </div>
-            )}
+
+        {tab === "result" && active && reviewing && (
+          <section className="aa-review" aria-live="polite">
+            <h1 className="aa-title">Revisando tu hoja</h1>
+            <div className="aa-review-stage">
+              <Photo blob={active.blob} />
+              {stepTick === 0 ? (
+                <svg className="aa-review-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="2" y="2" width="96" height="96" rx="6" pathLength={100} />
+                </svg>
+              ) : null}
+              {stepTick === 1 ? <div className="aa-sweep" aria-hidden="true" /> : null}
+              {stepTick === 2 ? (
+                <div className="aa-review-icon" aria-hidden="true"><StepIcon index={0} /></div>
+              ) : null}
+            </div>
+            <p className="aa-review-text">
+              {stepTick === 0 ? "Subiendo la foto" : stepTick === 1 ? "Buscando manchas en el envés." : "Preparando lo que podés hacer hoy."}
+            </p>
+            <div className="aa-review-steps" aria-hidden="true">
+              {[0, 1, 2].map((step) => <i key={step} className={step <= stepTick ? "is-on" : ""} />)}
+            </div>
           </section>
         )}
-        {tab === "cafe" && (
-          <section className="grid gap-4">
-            <h1 className="font-display text-4xl">Mi café</h1>
-            {cards.length === 0 ? <p>Todavía no hay fincas. Escaneá la primera hoja.</p> : null}
+
+        {tab === "result" && active && !reviewing && active.light === "wait" && (
+          <section className="aa-screen">
+            <div className="aa-result-photo"><Photo blob={active.blob} /></div>
+            <Cloud size={36} />
+            <h1 className="aa-title">En espera</h1>
+            <p className="aa-sub">La foto quedó guardada. La miramos cuando haya señal.</p>
+            <p className="aa-foot">{online ? "Hay señal: estamos pidiendo una segunda opinión." : "No hay señal en este momento."}</p>
+            <button type="button" className="btn-fill" onClick={() => startScan()}>Escanear otra</button>
+            <button type="button" className="text-link" onClick={() => goTab("cafe")}>Ver mis cosechas</button>
+            <p className="aa-foot">No reemplaza al técnico.</p>
+          </section>
+        )}
+
+        {tab === "result" && active && !reviewing && active.light !== "wait" && (
+          <section className="aa-screen">
+            <div className="aa-result-photo"><Photo blob={active.blob} /></div>
+            <div className="aa-block">
+              <div className="aa-row">
+                <span className="traffic" aria-hidden="true">
+                  <i className={active.light === "ok" ? "dot dot-ok is-on" : "dot dot-ok"} />
+                  <i className={active.light === "watch" ? "dot dot-watch is-on" : "dot dot-watch"} />
+                  <i className={active.light === "act" ? "dot dot-act is-on" : "dot dot-act"} />
+                </span>
+                <span className={`status-pill status-${active.light}`}>
+                  {active.light === "ok" ? "Sano" : active.light === "watch" ? "Atención" : "Urgente"}
+                </span>
+              </div>
+              <h1 className="aa-title">{active.label}</h1>
+              {active.example ? <p className="aa-foot">Ejemplo</p> : null}
+            </div>
+            <div className="aa-block">
+              <h2 className="aa-h2">Qué hacer hoy</h2>
+              <ol className="aa-steps">
+                {active.today.slice(0, 3).map((step, index) => (
+                  <li key={step}>
+                    <span className="aa-step-icon"><StepIcon index={index} /></span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <button type="button" className="btn-fill" onClick={() => startScan()}>Escanear otra</button>
+            <button type="button" className="btn-line" onClick={() => goTab(farms.length ? "cafe" : "place")}>Guardar en mi finca</button>
+            <div className="aa-row">
+              <button type="button" className="text-link text-link-quiet" onClick={() => startScan(active.id)}>Creo que está mal</button>
+              <button type="button" className="text-link" onClick={() => speak(active)}>Escuchar</button>
+            </div>
+            <p className="aa-foot">No reemplaza al técnico.</p>
+          </section>
+        )}
+
+        {(tab === "cafe" || tab === "history" || tab === "more") && (
+          <section className="aa-screen">
+            <div className="aa-row-between">
+              <h1 className="aa-title">Mis cosechas</h1>
+              <button type="button" className="text-link" onClick={() => setTab(farms.length ? "mode" : "ask")}>Registrá tu lote</button>
+            </div>
+
+            {cards.length === 0 ? <p className="aa-empty">Todavía no hay fincas. Escaneá la primera hoja o registrá tu lote.</p> : null}
             {cards.map((card) => (
               <article key={card.farmId} className={`card ${LIGHT_CLASS[card.light]}`}>
-                <h2 className="text-2xl">{card.name}</h2>
-                <p>{card.place}</p>
-                <p className="text-xl">{card.light === "ok" ? "Se ve bien" : card.light === "wait" ? "Hay fotos en espera" : card.light === "watch" ? "Hay que vigilar" : "Hay que actuar"}</p>
+                <div className="aa-row-between">
+                  <h2 className="card-title">{card.name}</h2>
+                  <i className={`dot ${DOT_CLASS[card.light]}`} aria-hidden="true" />
+                </div>
+                <p className="aa-foot">{card.place}</p>
+                <p className="aa-h3">{card.light === "ok" ? "Se ve bien" : card.light === "wait" ? "Hay fotos en espera" : card.light === "watch" ? "Hay que vigilar" : "Hay que actuar"}</p>
                 <p>{card.monthCount} hojas este mes · {card.arrowText}</p>
-                {card.alerts > 0 ? <p>{card.alerts} revisiones pendientes</p> : null}
+                {card.alerts > 0 ? <p className="aa-foot">{card.alerts} revisiones pendientes</p> : null}
               </article>
             ))}
-            <button type="button" className="btn-secondary" onClick={() => setTab("more")}>
-              Ver más
-            </button>
-          </section>
-        )}
-        {tab === "more" && (
-          <section className="grid gap-4">
-            <h1 className="font-display text-3xl">Ver más</h1>
-            <ul className="grid gap-2">
-              {byLabel.map((row) => (
-                <li key={row.label} className="card flex items-center justify-between">
-                  <span>{row.label}</span>
-                  <strong>{row.count}</strong>
-                </li>
-              ))}
-            </ul>
-            <h2 className="text-2xl">Por finca</h2>
-            <ul className="grid gap-2">
-              {cards.map((card) => (
-                <li key={card.farmId} className="card">
-                  {card.name}: {card.monthCount} este mes. {card.arrowText}.
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {tab === "history" && (
-          <section className="grid gap-3">
-            <h1 className="font-display text-3xl">Historial</h1>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="chip" onClick={() => setFarmFilter("all")}>Todas</button>
-              {farms.map((farm) => (
-                <button key={farm.id} type="button" className="chip" onClick={() => setFarmFilter(farm.id!)}>
-                  {farm.name}
-                </button>
-              ))}
+
+            <div className="aa-block">
+              <h2 className="aa-h2">Este mes</h2>
+              {byLabel.length === 0 || maxLabel === 0 ? (
+                <p className="aa-empty">Todavía no hay hojas. Escaneá la primera.</p>
+              ) : (
+                <div className="aa-bars">
+                  {byLabel.map((row) => (
+                    <div key={row.label} className="aa-bar-row">
+                      <div className="aa-bar-head">
+                        <span>{row.label}</span>
+                        <strong className="aa-num">{row.count}</strong>
+                      </div>
+                      <div className="aa-bar-track">
+                        <span className="aa-bar-fill" style={{ width: `${Math.max(4, Math.round((row.count / maxLabel) * 100))}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            {shownHistory.map((scan) => (
-              <button key={scan.id} type="button" className={`card text-left ${LIGHT_CLASS[scan.light]}`} onClick={() => { setActive(scan); setTab("result"); }}>
-                <strong>{scan.label}</strong>
-                <span className="block">{ago(scan.createdAt)}{scan.example ? " · ejemplo" : ""}</span>
-              </button>
-            ))}
+
+            <div className="aa-block">
+              <h2 className="aa-h2">Historial</h2>
+              <div className="aa-row">
+                <button type="button" className={farmFilter === "all" ? "chip is-on" : "chip"} onClick={() => setFarmFilter("all")}>Todas</button>
+                {farms.map((farm) => (
+                  <button key={farm.id} type="button" className={farmFilter === farm.id ? "chip is-on" : "chip"} onClick={() => setFarmFilter(farm.id!)}>
+                    {farm.name}
+                  </button>
+                ))}
+              </div>
+              {shownHistory.length === 0 ? <p className="aa-empty">No hay hojas con este filtro.</p> : null}
+              <div className="aa-history">
+                {shownHistory.map((scan) => (
+                  <button key={scan.id} type="button" className={`card aa-history-item ${LIGHT_CLASS[scan.light]}`} onClick={() => { setActive(scan); setTab("result"); }}>
+                    <span className="aa-row-between">
+                      <strong>{scan.label}</strong>
+                      <i className={`dot ${DOT_CLASS[scan.light]}`} aria-hidden="true" />
+                    </span>
+                    <span className="aa-foot">
+                      {ago(scan.createdAt)} · {farms.find((f) => f.id === scan.farmId)?.name ?? "Sin finca"}{scan.example ? " · ejemplo" : ""}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </section>
         )}
+
         {tab === "settings" && (
-          <section className="grid gap-4">
-            <h1 className="font-display text-3xl">Ajustes</h1>
-            <label className="card flex items-center justify-between gap-3">
+          <section className="aa-screen">
+            <h1 className="aa-title">Ajustes</h1>
+
+            <label className="card aa-row-between">
               Voz al escuchar
-              <input type="checkbox" checked={voice} onChange={async (e) => {
+              <input className="switch" type="checkbox" checked={voice} onChange={async (e) => {
                 setVoice(e.target.checked);
                 await getDb().meta.put({ key: "voice", value: e.target.checked ? "1" : "0" });
               }} />
             </label>
-            <fieldset className="card grid gap-3">
-              <legend className="text-xl">Modelo: completo / ligero</legend>
-              <p>Ahora: {tier === "full" ? `completo, ${mbLabel(FULL_BYTES)}` : `ligero, cerca de ${mbLabel(LITE_BYTES)}`}. {modelReady ? "Listo en el teléfono." : "Todavía no bajó."} Con señal, el servidor da una segunda opinión.</p>
+
+            <fieldset className="card">
+              <legend className="aa-h3">Modelo: completo / ligero</legend>
+              <p className="aa-foot">Ahora: {tier === "full" ? `completo, ${mbLabel(FULL_BYTES)}` : `ligero, cerca de ${mbLabel(LITE_BYTES)}`}. {modelReady ? "Listo en el teléfono." : "Todavía no bajó."} Con señal, el servidor da una segunda opinión.</p>
               {(["full", "lite"] as const).map((option) => (
-                <button key={option} type="button" className={tier === option ? "btn-primary" : "btn-secondary"} onClick={async () => {
+                <button key={option} type="button" className={tier === option ? "btn-line is-on" : "btn-line"} onClick={async () => {
                   setTier(option);
                   await getDb().meta.put({ key: "modelTier", value: option });
                   await getDb().meta.put({ key: "modelTierManual", value: "1" });
@@ -753,46 +916,95 @@ export function AgroApp() {
                 }}>{option === "full" ? `Completo · ${mbLabel(FULL_BYTES)}` : `Ligero · ${mbLabel(LITE_BYTES)}`}</button>
               ))}
             </fieldset>
-            <button type="button" className="btn-secondary" onClick={() => loadDemo().then(() => reload())}>Cargar ejemplo</button>
-            <button type="button" className="btn-ghost" onClick={() => clearDemo().then(() => reload())}>Quitar ejemplo</button>
-            <button type="button" className="btn-primary" onClick={() => exportFile()}>Sacar respaldo</button>
-            <label className="btn-secondary cursor-pointer">
-              Meter respaldo
-              <input className="sr-only" type="file" accept=".agroalerta,application/json" onChange={(e) => importFile(e.target.files?.[0])} />
-            </label>
-            <h2 className="text-2xl">Fincas</h2>
-            {farms.map((farm) => (
-              <article key={farm.id} className="card grid gap-2">
-                <strong>{farm.name}</strong>
-                <p>{farm.department} {farm.municipality}</p>
-                <label className="grid gap-1 text-base">
-                  Cambiar nombre
-                  <input className="field" defaultValue={farm.name} onBlur={async (e) => {
-                    const name = e.target.value.trim();
-                    if (!name || name === farm.name || !farm.id) return;
-                    await getDb().farms.update(farm.id, { name });
+
+            <div className="card">
+              <p className="aa-h3">Tus datos</p>
+              <p className="aa-foot">El ejemplo son datos de muestra, no de tu finca.</p>
+              <button type="button" className="btn-line" onClick={() => loadDemo().then(() => reload())}>Cargar ejemplo</button>
+              <button type="button" className="text-link" onClick={() => clearDemo().then(() => reload())}>Quitar ejemplo</button>
+              <button type="button" className="btn-fill" onClick={() => exportFile()}>Sacar respaldo</button>
+              <label className="btn-line">
+                Meter respaldo
+                <input className="sr-only" type="file" accept=".agroalerta,application/json" onChange={(e) => importFile(e.target.files?.[0])} />
+              </label>
+            </div>
+
+            <div className="aa-block">
+              <div className="aa-row-between">
+                <h2 className="aa-h2">Fincas</h2>
+                <button type="button" className="text-link" onClick={() => setTab(farms.length ? "mode" : "ask")}>Registrá tu lote</button>
+              </div>
+              {farms.length === 0 ? <p className="aa-empty">Todavía no hay fincas registradas.</p> : null}
+              {farms.map((farm) => (
+                <article key={farm.id} className="card">
+                  <strong className="aa-h3">{farm.name}</strong>
+                  <p className="aa-foot">{farm.department} {farm.municipality}</p>
+                  <label className="field-label">
+                    Cambiar nombre
+                    <input className="field" defaultValue={farm.name} onBlur={async (e) => {
+                      const name = e.target.value.trim();
+                      if (!name || name === farm.name || !farm.id) return;
+                      await getDb().farms.update(farm.id, { name });
+                      await reload();
+                    }} />
+                  </label>
+                  <ul className="aa-foot">
+                    {plots.filter((p) => p.farmId === farm.id).map((plot) => (
+                      <li key={plot.id}>{plot.name}{plot.variety ? ` · ${plot.variety}` : ""}</li>
+                    ))}
+                  </ul>
+                  <button type="button" className="text-link text-link-quiet" onClick={async () => {
+                    if (!farm.id) return;
+                    const db = getDb();
+                    await db.scans.where("farmId").equals(farm.id).delete();
+                    await db.plots.where("farmId").equals(farm.id).delete();
+                    await db.farms.delete(farm.id);
                     await reload();
-                  }} />
-                </label>
-                <button type="button" className="btn-ghost" onClick={async () => {
-                  if (!farm.id) return;
-                  const db = getDb();
-                  await db.scans.where("farmId").equals(farm.id).delete();
-                  await db.plots.where("farmId").equals(farm.id).delete();
-                  await db.farms.delete(farm.id);
-                  await reload();
-                }}>Quitar finca</button>
-                <ul>
-                  {plots.filter((p) => p.farmId === farm.id).map((plot) => (
-                    <li key={plot.id}>{plot.name}{plot.variety ? ` · ${plot.variety}` : ""}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-            <p className="text-base">Hecho con ayuda de herramientas de IA. Equipo del Hackathon Build and Pitch 2026, UVG. Emerson Sontay y HoE18adk.</p>
+                  }}>Quitar finca</button>
+                </article>
+              ))}
+            </div>
+
+            <p className="aa-foot">Hecho con ayuda de herramientas de IA. Equipo del Hackathon Build and Pitch 2026, UVG. Emerson Sontay y HoE18adk.</p>
           </section>
         )}
       </main>
+
+      {!navHidden ? (
+        <nav className="aa-nav" aria-label="Secciones">
+          {(
+            [
+              ["scan", "Escanear"],
+              ["cafe", "Mis cosechas"],
+              ["settings", "Ajustes"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={activeNav === id ? "aa-nav-btn is-on" : "aa-nav-btn"}
+              aria-current={activeNav === id ? "page" : undefined}
+              onClick={() => goTab(id)}
+            >
+              <NavGlyph name={id} />
+              {label}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
+      {leafKey > 0 ? (
+        <div className="aa-leaves" key={leafKey} aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path d="M32 4C14 16 8 34 14 52c18 4 34-6 38-26C40 20 34 12 32 4z" fill="currentColor" opacity=".9" />
+            <path d="M18 50C26 38 36 28 48 24" fill="none" stroke="var(--cream)" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <svg viewBox="0 0 64 64">
+            <path d="M32 4C14 16 8 34 14 52c18 4 34-6 38-26C40 20 34 12 32 4z" fill="currentColor" opacity=".9" />
+            <path d="M18 50C26 38 36 28 48 24" fill="none" stroke="var(--cream)" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </div>
+      ) : null}
     </div>
   );
 }

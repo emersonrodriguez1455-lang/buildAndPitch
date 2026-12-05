@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   title: { default: "AgroAlerta AI", template: "%s · AgroAlerta AI" },
   description: "Orientación para hojas de café en el teléfono, también sin señal. Hecho en Guatemala.",
   applicationName: "AgroAlerta AI",
+  icons: {
+    icon: [
+      { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/logo.svg", type: "image/svg+xml" },
+    ],
+    apple: { url: "/brand/apple-touch.png", sizes: "180x180" },
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

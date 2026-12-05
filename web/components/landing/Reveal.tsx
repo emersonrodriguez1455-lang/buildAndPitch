@@ -1,66 +1,103 @@
 "use client";
 
 import {
-  createElement,
   useEffect,
   useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
 
-type RevealProps = {
-  as?: string;
-  className?: string;
-  delay?: number;
-  children?: ReactNode;
+type SharedObserver = {
+  observer: IntersectionObserver;
+  targets: Map<Element, () => void>;
 };
 
-let observer: IntersectionObserver | null = null;
+let shared: SharedObserver | null = null;
 
-function getObserver(): IntersectionObserver | null {
+function getObserver(): SharedObserver | null {
   if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
     return null;
   }
-  if (!observer) {
-    observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            observer?.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
-    );
-  }
-  return observer;
+  if (shared) return shared;
+  const targets = new Map<Element, () => void>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const cb = targets.get(entry.target);
+        if (cb) cb();
+        targets.delete(entry.target);
+        observer.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "0px 0px -12% 0px", threshold: 0.15 }
+  );
+  shared = { observer, targets };
+  return shared;
 }
 
-export function Reveal({ as = "div", className, delay = 0, children }: RevealProps) {
+function prefersReduced(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+type RevealProps = {
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "section" | "article";
+  id?: string;
+  ariaLabel?: string;
+  style?: CSSProperties;
+};
+
+export default function Reveal({
+  children,
+  className = "",
+  as = "div",
+  id,
+  ariaLabel,
+  style,
+}: RevealProps) {
   const ref = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-
-    const root = el.closest(".hb");
-    root?.classList.add("js-ready");
-
-    const io = getObserver();
-    if (!io) {
-      el.classList.add("is-in");
+    if (prefersReduced()) {
+      setInView(true);
       return;
     }
-
-    io.observe(el);
+    const io = getObserver();
+    if (!io) {
+      setInView(true);
+      return;
+    }
+    io.targets.set(el, () => setInView(true));
+    io.observer.observe(el);
     return () => {
-      io.unobserve(el);
+      io.targets.delete(el);
+      io.observer.unobserve(el);
     };
   }, []);
 
-  const classes = ["rv", className].filter(Boolean).join(" ");
-  const style: CSSProperties = { "--d": `${delay}ms` } as CSSProperties;
+  const Tag = as;
+  const cls = `rv${inView ? " is-in" : ""}${className ? ` ${className}` : ""}`;
 
-  return createElement(as, { ref, className: classes, style }, children);
+  return (
+    <Tag
+      // Ref compatible con los tres tags permitidos.
+      ref={ref as never}
+      id={id}
+      aria-label={ariaLabel}
+      className={cls}
+      style={style}
+    >
+      {children}
+    </Tag>
+  );
 }

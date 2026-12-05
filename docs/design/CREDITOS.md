@@ -1,18 +1,32 @@
-# Créditos y licencias — landing NV
+# Créditos y licencias — landing y app R2
 
-## Láminas (dominio público, Wikimedia Commons)
-- Coffea arabica — Franz Eugen Köhler, *Köhler's Medizinal-Pflanzen*, 1887. https://commons.wikimedia.org/wiki/File:Coffea_arabica_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-189.jpg — Public domain.
-- Coffea arabica — Francisco Manuel Blanco, *Flora de Filipinas*, 1880–1883. https://commons.wikimedia.org/wiki/File:Coffea_arabica_Blanco1.53.jpg — Public domain.
-- Hemileia vastatrix (roya) — M. J. Berkeley & C. E. Broome, 1874. https://commons.wikimedia.org/wiki/File:TempF11011_Hemileia-vastatria-fig10.jpg — Public domain.
-- Hoja de café con roya — Encyclopaedia Britannica 1911, "Coffee", fig. 2. https://commons.wikimedia.org/wiki/File:EB1911_Coffee_Fig._2.%E2%80%94Coffee-leaf_Disease,_Hemileia_vastatrix.jpg — Public domain.
+Todas las fotos de esta ronda son de licencia libre. Ninguna es de pago ni se usó material con derechos reservados.
 
-## Fotos
-Las de `public/photos/` ya estaban en el repo (Wikimedia Commons; ver `CREDITS.md`). Solo se convirtieron a WebP.
+## Fotos nuevas (`web/public/photos/r2/`)
 
-## Recursos UI (vistos en Reddit/X, ver /workspace/uiux-fuentes/notas.md)
-- Pattern Craft (https://github.com/megh-bari/pattern-craft, MIT): idea de la cuadrícula fina de fondo; el CSS se reescribió.
-- Motion Primitives (https://github.com/ibelick/motion-primitives, MIT): patrón "InView" (revelar una vez al entrar en pantalla); se reescribió sin librería en `components/landing/Reveal.tsx`.
-- Fuentes: Instrument Serif e IBM Plex Mono (SIL Open Font License, Google Fonts vía next/font).
+- **solola-*.webp** — Amanecer sobre volcanes en Sololá, Guatemala. Foto: Diego Girón. Licencia: [Pexels License](https://www.pexels.com/license/) (uso libre, atribución apreciada). Fuente: https://www.pexels.com/photo/sunrise-over-volcanoes-in-solola-guatemala-38984026/
+- **solola-ocaso-*.webp** — Recorte y grado de color (más oscuro y cálido) de la misma foto de Diego Girón, para el cierre. Misma licencia y fuente. No es una segunda toma.
+- **cafetal-ladera-*.webp** — Ladera con hileras de café en el valle de Orosí, Costa Rica. Foto: Dirk van der Made (DirkvdM). Licencia: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Fuente: https://commons.wikimedia.org/wiki/File:DirkvdM_orosi_hill_plantation.jpg
+- **cosecha-*.webp** — Caficultor cosechando en una ladera. Foto: 1500m Coffee. Licencia: [Pexels License](https://www.pexels.com/license/). Fuente: https://www.pexels.com/photo/coffee-farmer-harvesting-on-hill-plantation-30717831/
+- **hoja-roya-*.webp** — Hoja de café con roya (*Hemileia vastatrix*). Foto: Smartse. Licencia: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Fuente: https://commons.wikimedia.org/wiki/File:Hemileia_vastatrix_-_coffee_leaf_rust.jpg
+
+## Fotos que ya estaban en el repo (`web/public/photos/`)
+Wikimedia Commons; ver también créditos anteriores. Se convirtieron a WebP. Siguen usándose en la app de ejemplo.
+
+## Cifras (ninguna inventada)
+
+- **15% menos café oro**, cosecha 2012-13 vs 2011-12; producción 4,1 millones de qq oro. Fuente: Anacafé, *El Cafetal* n.º 37 (oct–dic 2013), carta del presidente Nils Leporowski. https://www.anacafe.org/uploads/file/d875d9979c4a4f438c8c2a2b9835911a/El-Cafetal-12.pdf — también La Hora, 19 oct 2013: https://hemeroteca.lahora.gt/cierra-con-exito-ano-cafetero-pese-a-impacto-de-roya-y-precios/
+- **70% del parque cafetalero** con presencia de roya en ese ciclo. Misma fuente Anacafé / La Hora.
+- **+500 000 empleos al año** y **125 000 familias productoras**. Fuente: Anacafé, “Café de Guatemala: resultados de la cosecha 2023-2024”, 5 dic 2024. https://www.anacafe.org/cierre-cosecha-2023-2024/
+
+## Icono y marca
+Ícono nuevo (grano + hoja), SVG propio de este proyecto, colores `--ink` / `--coffee` / `--leaf`.
+
+## UI (licencias libres, reescritos, no se copió código de terceros)
+- Patrón InView / Reveal: idea de Motion Primitives (MIT), reescrito sin librería.
+- Nav en píldora y botones con relleno: inspiración de 21st.dev y del video de referencia, CSS propio.
+- Transiciones tipo Deskathon: `clip-path` / máscara CSS propias. No se copian assets de deskathon.deska.dev.
+- Fuentes: Fraunces y Outfit, SIL Open Font License, via `next/font`.
 
 ## Modelo
 ConvNeXt — Multi-crop disease models, IXR (agritechixr), CC-BY-4.0.
