@@ -14,13 +14,6 @@ import { FULL_BYTES, LITE_BYTES, mbLabel, suggestTier, type Tier } from "../../l
 
 type Tab = "scan" | "cafe" | "history" | "more" | "settings" | "ask" | "named" | "mode" | "guide" | "place" | "result" | "model";
 
-const LIGHT_CLASS: Record<Light, string> = {
-  ok: "bg-ok",
-  watch: "bg-watch",
-  act: "bg-act",
-  wait: "bg-watch",
-};
-
 const DOT_CLASS: Record<Light, string> = {
   ok: "dot-ok",
   watch: "dot-watch",
@@ -82,29 +75,30 @@ function StepIcon({ index }: { index: number }) {
     strokeLinejoin: "round" as const,
   };
   if (index === 1) {
+    // Tijeras de poda
     return (
       <svg {...common}>
-        <circle cx="9" cy="23" r="3.5" />
-        <circle cx="23" cy="23" r="3.5" />
-        <path d="M12.2 20.2 23 6M19.8 20.2 9 6" />
+        <circle cx="9" cy="23" r="4" />
+        <circle cx="23" cy="23" r="4" />
+        <path d="M12 20 24 5M20 20 8 5M16 14l1.5 2" />
       </svg>
     );
   }
   if (index === 2) {
+    // Gota / frasco de fungicida
     return (
       <svg {...common}>
-        <path d="M13 8h6l1 3H12l1-3z" />
-        <path d="M12 11h8l1.2 14.2a2 2 0 0 1-2 2.2h-6.4a2 2 0 0 1-2-2.2L12 11z" />
-        <path d="M16 4v4M12.5 17h7" />
+        <path d="M16 4c4 6 8 9.5 8 14a8 8 0 0 1-16 0c0-4.5 4-8 8-14z" />
+        <path d="M12 19a4 4 0 0 0 4 4" />
       </svg>
     );
   }
+  // Regadera
   return (
     <svg {...common}>
-      <path d="M6 14h12l-1.4 11H7.4L6 14z" />
-      <path d="M18 15.5c2.2-1 4.4-1 6.2.2M20.2 13.2c1.6-.6 3.2-.5 4.6.4" />
-      <path d="M9 14V10a3.2 3.2 0 0 1 6.4 0" />
-      <path d="M6 16.5H3.8a2.4 2.4 0 0 0 0 4.8H6.4" />
+      <path d="M7 13h13l-1.5 12h-10L7 13z" />
+      <path d="M20 15l6-5M23 12l3-2M9 13V9a4 4 0 0 1 8 0" />
+      <path d="M7 16H4a3 3 0 0 0 0 6h3.5" />
     </svg>
   );
 }
@@ -148,7 +142,6 @@ export function AgroApp() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const leafTimer = useRef<number | null>(null);
-  const scanLock = useRef(false);
   const api = process.env.NEXT_PUBLIC_API_URL ?? "";
 
   const goTab = useCallback((next: Tab) => {
@@ -273,17 +266,10 @@ export function AgroApp() {
   }
 
   async function startScan(follow?: number) {
-    if (scanLock.current) return;
-    scanLock.current = true;
     setParentId(follow ?? null);
     setNote("");
     setBeanOn(true);
-    const reduce =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduce) {
-      await new Promise((resolve) => window.setTimeout(resolve, 420));
-    }
+    window.setTimeout(() => setBeanOn(false), 400);
     setTab("guide");
     setCam("unknown");
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -294,9 +280,6 @@ export function AgroApp() {
       if (videoRef.current) videoRef.current.srcObject = stream;
     } catch {
       setCam("no");
-    } finally {
-      setBeanOn(false);
-      scanLock.current = false;
     }
   }
 
@@ -304,7 +287,7 @@ export function AgroApp() {
     if (!reviewing) return;
     setStepTick(0);
     const a = window.setTimeout(() => setStepTick(1), 800);
-    const b = window.setTimeout(() => setStepTick(2), 1800);
+    const b = window.setTimeout(() => setStepTick(2), 1700);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
@@ -509,7 +492,7 @@ export function AgroApp() {
         </span>
       </header>
 
-      <main className="aa-main">
+      <main className={navHidden ? "aa-main aa-main-flush" : "aa-main"}>
         {tab === "ask" && (
           <section className="aa-screen">
             <div className="progress" aria-hidden="true"><span style={{ width: onStep === 1 ? "40%" : "100%" }} /></div>
@@ -630,24 +613,20 @@ export function AgroApp() {
                 type="button"
                 className={beanOn ? "bean-btn is-on" : "bean-btn"}
                 aria-label="Escanear una hoja con la cámara"
-                onClick={() => void startScan()}
+                onPointerDown={() => setBeanOn(true)}
+                onClick={() => startScan()}
               >
-                <span className="bean-glow" aria-hidden="true" />
-                <svg viewBox="0 0 96 96" aria-hidden="true">
+                <svg className="bean-svg" viewBox="0 0 80 112" aria-hidden="true">
                   <defs>
-                    <clipPath id="aa-bean-clip">
-                      <ellipse cx="48" cy="48" rx="27" ry="38" transform="rotate(-20 48 48)" />
+                    <clipPath id="aaBean">
+                      <ellipse cx="40" cy="56" rx="27" ry="46" />
                     </clipPath>
                   </defs>
-                  <g clipPath="url(#aa-bean-clip)">
-                    <rect width="96" height="96" fill="#FFFFFF" />
-                    <ellipse cx="40" cy="34" rx="10" ry="14" fill="#F7F3EC" transform="rotate(-20 48 48)" />
-                    <rect className="bean-rise" x="0" y="0" width="96" height="96" fill="#6B3F24" />
+                  <ellipse className="bean-shell" cx="40" cy="56" rx="27" ry="46" />
+                  <g clipPath="url(#aaBean)">
+                    <rect className="bean-ink" x="6" y="6" width="68" height="100" />
                   </g>
-                  <g transform="rotate(-20 48 48)" fill="none" strokeWidth="2.4">
-                    <ellipse className="bean-edge" cx="48" cy="48" rx="27" ry="38" />
-                    <path className="bean-cut" d="M48 13c-10 12 10 18 0 30s10 18 0 32" strokeLinecap="round" />
-                  </g>
+                  <path className="bean-cut" d="M40 16c-9 14 9 22 0 36s9 22 0 38" />
                 </svg>
               </button>
               <span className="aa-bean-label">Escanear</span>
@@ -851,7 +830,7 @@ export function AgroApp() {
 
             {cards.length === 0 ? <p className="aa-empty">Todavía no hay fincas. Escaneá la primera hoja o registrá tu lote.</p> : null}
             {cards.map((card) => (
-              <article key={card.farmId} className={`card ${LIGHT_CLASS[card.light]}`}>
+              <article key={card.farmId} className="card aa-softglass">
                 <div className="aa-row-between">
                   <h2 className="card-title">{card.name}</h2>
                   <i className={`dot ${DOT_CLASS[card.light]}`} aria-hidden="true" />
@@ -863,25 +842,28 @@ export function AgroApp() {
               </article>
             ))}
 
-            <div className="aa-block">
-              <h2 className="aa-h2">Este mes</h2>
-              {byLabel.length === 0 || maxLabel === 0 ? (
-                <p className="aa-empty">Todavía no hay hojas. Escaneá la primera.</p>
-              ) : (
-                <div className="aa-bars">
-                  {byLabel.map((row) => (
-                    <div key={row.label} className="aa-bar-row">
-                      <div className="aa-bar-head">
-                        <span>{row.label}</span>
-                        <strong className="aa-num">{row.count}</strong>
+            <div className="aa-month">
+              <img src="/photos/r3/sana-800.webp" alt="" width={800} height={800} className="aa-month-bg" />
+              <div className="aa-softglass">
+                <h2 className="aa-h2">Este mes</h2>
+                {byLabel.length === 0 || maxLabel === 0 ? (
+                  <p className="aa-empty">Todavía no hay hojas. Escaneá la primera.</p>
+                ) : (
+                  <div className="aa-bars">
+                    {byLabel.map((row) => (
+                      <div key={row.label} className="aa-bar-row">
+                        <div className="aa-bar-head">
+                          <span>{row.label}</span>
+                          <strong className="aa-num">{row.count}</strong>
+                        </div>
+                        <div className="aa-bar-track">
+                          <span className="aa-bar-fill" style={{ width: `${Math.max(4, Math.round((row.count / maxLabel) * 100))}%` }} />
+                        </div>
                       </div>
-                      <div className="aa-bar-track">
-                        <span className="aa-bar-fill" style={{ width: `${Math.max(4, Math.round((row.count / maxLabel) * 100))}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="aa-block">
@@ -897,7 +879,7 @@ export function AgroApp() {
               {shownHistory.length === 0 ? <p className="aa-empty">No hay hojas con este filtro.</p> : null}
               <div className="aa-history">
                 {shownHistory.map((scan) => (
-                  <button key={scan.id} type="button" className={`card aa-history-item ${LIGHT_CLASS[scan.light]}`} onClick={() => { setActive(scan); setTab("result"); }}>
+                  <button key={scan.id} type="button" className="card aa-history-item" onClick={() => { setActive(scan); setTab("result"); }}>
                     <span className="aa-row-between">
                       <strong>{scan.label}</strong>
                       <i className={`dot ${DOT_CLASS[scan.light]}`} aria-hidden="true" />
@@ -1010,7 +992,7 @@ export function AgroApp() {
               onClick={() => goTab(id)}
             >
               <NavGlyph name={id} />
-              {label}
+              <span>{label}</span>
             </button>
           ))}
         </nav>

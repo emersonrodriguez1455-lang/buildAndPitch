@@ -4,17 +4,11 @@ Todas las fotos de esta ronda son de licencia libre. Ninguna es de pago ni se us
 
 ## Fotos nuevas (`web/public/photos/r3/`)
 
-Hero de día (reemplaza el amanecer anaranjado de Sololá en el primer pantallazo). El ocaso de Sololá sigue en el cierre.
+- **cafetal-dia-*.webp** — Cafetal en ladera, de día, con hileras verdes y cielo despejado. Espírito Santo, Brasil (café al frente, eucaliptos al fondo). Foto: Jens Lallensack. Licencia: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffee_and_Eucalyptus_plantations_Esp%C3%ADrito_Santo.jpg — Recortes a 1920, 960 y 640 px, WebP.
+- **minador-800.webp** — Mina de *Leucoptera coffeella* en una hoja. Foto: B. Phalan (iNaturalist). Licencia: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Leucoptera_coffeella_-_B._Phalan_-_540148660.jpeg
+- **sana-800.webp** — Hojas de cafeto sin manchas visibles. Foto: Truehmer. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffee_leaves.jpg
 
-- **ladera-dia-*.webp** — Cafetal en ladera al sol, con hileras visibles y montañas, Camino de Costa Rica. Foto: Pigment-Ink. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffee_plantations_on_the_Camino_de_Costa_Rica.jpg
-- **ojo-pardo-800.webp** — Mancha de ojo pardo en hoja de café. Foto: Ernani Zimmermann. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Mancha_de_olho_pardo_03.jpg
-- **phoma-800.webp** — Daño de phoma en planta de café. Foto: Victor M. Vicente Selvas. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Phoma_a_cafet.jpg
-- **manchas-800.webp** — Manchas de baya (Cercospora) en cerezas de café. Foto: Scot Nelson. Licencia: [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Fuente: https://commons.wikimedia.org/wiki/File:Cercospora_Berry_Blotch.jpg
-- **minador-800.webp** — Mina de *Leucoptera coffeella*. Foto: B. Phalan. Licencia: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Leucoptera_coffeella_-_B._Phalan_-_540148660.jpeg
-- **acaro-800.webp** — Ácaro rojo *Oligonychus ilicis*. Foto: Tracy Wootten, University of Delaware, Bugwood.org. Licencia: [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/). La foto es de la especie sobre acebo, no sobre café; la página lo dice. Fuente: https://commons.wikimedia.org/wiki/File:Oligonychus_ilicis_on_Ilex_sp..jpg
-- **sana-800.webp** — Hojas de *Coffea arabica* sin manchas. Foto: Willow Coville. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffea_arabica_elliptic_leaves.jpg
-
-Recortes a WebP (1920 / 960 / 640 en el hero; cerca de 900 px en la galería). No se redibujó el logo.
+No hay foto libre clara de ácaro rojo *en café* en esta ronda. La ficha lo dice en la página; no se usó una imagen de otra planta.
 
 ## Fotos nuevas (`web/public/photos/r2/`)
 
@@ -38,8 +32,14 @@ Wikimedia Commons; ver también créditos anteriores. Se convirtieron a WebP. Si
 
 ## UI (licencias libres, reescritos, no se copió código de terceros)
 - Patrón InView / Reveal: idea de Motion Primitives (MIT), reescrito sin librería.
-- Nav en píldora y botones con relleno: inspiración de 21st.dev y del video de referencia, CSS propio.
+- Nav en píldora flotante y botones con relleno desde abajo: patrón visto en galerías públicas (21st.dev y bloques tipo marketing). CSS propio, sin copiar código.
+- Demo con pestañas dentro de un teléfono: lógica de producto tipo Mercury (una pieza, varias pantallas). Markup y CSS propios.
+- Esquinas de detección sobre la hoja: lógica visual tipo Scale (caja y etiqueta). CSS propio, sin assets de Scale.
+- Bloques foto + paso: ritmo de ficha de producto tipo Fable. Fotos propias del proyecto, no capturas de Fable.
+- Titular serif sobre foto de personas: ritmo editorial tipo Rox, con la foto de cosecha ya acreditada.
 - Transiciones tipo Deskathon: `clip-path` / máscara CSS propias. No se copian assets de deskathon.deska.dev.
+- Tarjetas de vidrio: `background` sólido de respaldo y `backdrop-filter` solo si el navegador lo soporta.
+- Contadores y barras: `transform` / `requestAnimationFrame`, sin librería de gráficas.
 - Fuentes: Fraunces y Outfit, SIL Open Font License, via `next/font`.
 
 ## Modelo
