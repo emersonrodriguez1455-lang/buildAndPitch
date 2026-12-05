@@ -36,10 +36,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/photos/r3/cafetal-dia-1920.webp",
+        url: "/photos/r3/ladera-dia-1920.webp",
         width: 1920,
-        height: 1104,
-        alt: "Cafetal verde al sol, con hileras en la ladera, en Espírito Santo, Brasil",
+        height: 1440,
+        alt: "Cafetal en ladera al sol, con hileras de café y montañas, en Costa Rica",
       },
     ],
   },
@@ -128,8 +128,8 @@ const CLASES: {
     name: "Ojo pardo",
     line: "Mancha redonda, a veces con centro claro.",
     tone: "act",
-    src: "/photos/ojo-pardo.webp",
-    alt: "Hoja de café con una mancha redonda, ejemplo de ojo pardo",
+    src: "/photos/r3/ojo-pardo-800.webp",
+    alt: "Hoja de café con una mancha redonda de ojo pardo",
     w: 800,
     h: 800,
   },
@@ -137,8 +137,8 @@ const CLASES: {
     name: "Phoma",
     line: "Se mira en los brotes nuevos.",
     tone: "act",
-    src: "/photos/phoma.webp",
-    alt: "Plántula de café con daño en la punta de una hoja",
+    src: "/photos/r3/phoma-800.webp",
+    alt: "Planta de café con daño de phoma en una hoja",
     w: 800,
     h: 800,
   },
@@ -146,8 +146,8 @@ const CLASES: {
     name: "Manchas",
     line: "En hojas y en cerezas cercanas.",
     tone: "act",
-    src: "/photos/manchas.webp",
-    alt: "Rama de café con cerezas y manchas en las hojas",
+    src: "/photos/r3/manchas-800.webp",
+    alt: "Cerezas de café con manchas de baya",
     w: 800,
     h: 800,
   },
@@ -159,6 +159,15 @@ const CLASES: {
     alt: "Mina de Leucoptera coffeella en una hoja",
     w: 800,
     h: 800,
+  },
+  {
+    name: "Ácaro rojo",
+    line: "Oligonychus ilicis. La foto es sobre acebo, no sobre café.",
+    tone: "watch",
+    src: "/photos/r3/acaro-800.webp",
+    alt: "Ácaro rojo sobre una hoja de acebo, no de café",
+    w: 800,
+    h: 600,
   },
   {
     name: "Sana",
@@ -231,15 +240,15 @@ export default function LandingPage() {
         <picture>
           <source
             type="image/webp"
-            srcSet="/photos/r3/cafetal-dia-640.webp 640w, /photos/r3/cafetal-dia-960.webp 960w, /photos/r3/cafetal-dia-1920.webp 1920w"
+            srcSet="/photos/r3/ladera-dia-640.webp 640w, /photos/r3/ladera-dia-960.webp 960w, /photos/r3/ladera-dia-1920.webp 1920w"
             sizes="100vw"
           />
           <img
             className="r2-hero-photo"
-            src="/photos/r3/cafetal-dia-1920.webp"
-            alt="Cafetal verde al sol, con hileras en la ladera, en Espírito Santo, Brasil"
+            src="/photos/r3/ladera-dia-1920.webp"
+            alt="Cafetal en ladera al sol, con hileras de café y montañas, en Costa Rica"
             width={1920}
-            height={1104}
+            height={1440}
             fetchPriority="high"
             decoding="async"
           />
@@ -472,13 +481,6 @@ export default function LandingPage() {
                 </div>
               </article>
             ))}
-            <article className="r2-clase r2-clase-note">
-              <div className="r2-clase-copy">
-                <p className="r2-clase-kicker">Sin foto de archivo</p>
-                <h3>Ácaro rojo</h3>
-                <p>El modelo lo busca en el envés bronceado. No publicamos una foto que no sea de café.</p>
-              </div>
-            </article>
           </div>
         </div>
       </section>
@@ -561,10 +563,10 @@ export default function LandingPage() {
         <div className="r2-senal-grid">
           <figure>
             <img
-              src="/photos/r3/cafetal-dia-960.webp"
-              alt="Hileras de café en la ladera, de día"
+              src="/photos/r3/ladera-dia-960.webp"
+              alt="Hileras de café en la ladera, de día, en Costa Rica"
               width={960}
-              height={552}
+              height={720}
               loading="lazy"
               decoding="async"
             />
@@ -634,9 +636,11 @@ export default function LandingPage() {
           </p>
           <footer className="r2-footer">
             <p>
-              Fotos: cafetal al sol, Jens Lallensack, CC BY 4.0 (Espírito Santo). Volcanes de Sololá, Diego
+              Fotos: cafetal al sol en Costa Rica, Pigment-Ink, CC BY-SA 4.0. Volcanes de Sololá, Diego
               Girón, Pexels. Ladera de Orosí, Dirk van der Made, CC BY-SA 3.0. Cosecha, 1500m Coffee, Pexels.
-              Roya, Smartse, CC BY-SA 3.0. Minador, B. Phalan, CC BY 4.0. Hojas sanas, Truehmer, CC BY-SA 4.0.
+              Roya, Smartse, CC BY-SA 3.0. Ojo pardo, Ernani Zimmermann, CC BY-SA 4.0. Phoma, Victor M. Vicente
+              Selvas, CC BY-SA 4.0. Manchas, Scot Nelson, CC0. Minador, B. Phalan, CC BY 4.0. Ácaro, Tracy
+              Wootten, CC BY 3.0 US (sobre acebo, no café). Hojas sanas, Truehmer, CC BY-SA 4.0.
             </p>
             <p>Modelo ConvNeXt de IXR, licencia CC-BY-4.0. Las cifras de Anacafé se citan con su fuente.</p>
             <nav className="r2-guias" aria-label="Guías de cultivo">
