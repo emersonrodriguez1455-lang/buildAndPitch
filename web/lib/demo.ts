@@ -42,16 +42,24 @@ export async function loadDemo(): Promise<void> {
     notes: "",
     createdAt: NOW,
   });
-  const samples: [number, number, keyof typeof CLASSES, string][] = [
-    [pines, lote, "Rust", "2026-10-12T15:00:00.000Z"],
-    [pines, lote, "Healthy", "2026-11-18T15:00:00.000Z"],
-    [nubes, bajo, "Leaf Miner", "2026-11-02T15:00:00.000Z"],
+  const samples: [number, number, keyof typeof CLASSES, string, string][] = [
+    [pines, lote, "Rust", "2026-10-12T15:00:00.000Z", "/photos/r2/hoja-roya-800.webp"],
+    [pines, lote, "Healthy", "2026-11-18T15:00:00.000Z", "/photos/r3/sana-800.webp"],
+    [nubes, bajo, "Leaf Miner", "2026-11-02T15:00:00.000Z", "/photos/r3/minador-800.webp"],
   ];
-  for (const [farmId, plotId, className, createdAt] of samples) {
+  for (const [farmId, plotId, className, createdAt, photo] of samples) {
     const info = CLASSES[className];
+    let blob: Blob | undefined;
+    try {
+      const res = await fetch(photo);
+      if (res.ok) blob = await res.blob();
+    } catch {
+      blob = undefined;
+    }
     await db.scans.add({
       farmId,
       plotId,
+      blob,
       status: "listo",
       className,
       label: info.label,
@@ -63,7 +71,7 @@ export async function loadDemo(): Promise<void> {
       reminderAt: null,
       example: true,
       parentId: null,
-      note: "Dibujo de ejemplo, no una foto real.",
+      note: "Foto de ejemplo. No es de tu finca.",
     });
   }
   await db.meta.put({ key: "demo", value: "1" });

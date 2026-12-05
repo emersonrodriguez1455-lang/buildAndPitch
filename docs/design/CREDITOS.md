@@ -2,6 +2,20 @@
 
 Todas las fotos de esta ronda son de licencia libre. Ninguna es de pago ni se usó material con derechos reservados.
 
+## Fotos nuevas (`web/public/photos/r3/`)
+
+Hero de día (reemplaza el amanecer anaranjado de Sololá en el primer pantallazo). El ocaso de Sololá sigue en el cierre.
+
+- **ladera-dia-*.webp** — Cafetal en ladera al sol, con hileras visibles y montañas, Camino de Costa Rica. Foto: Pigment-Ink. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffee_plantations_on_the_Camino_de_Costa_Rica.jpg
+- **ojo-pardo-800.webp** — Mancha de ojo pardo en hoja de café. Foto: Ernani Zimmermann. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Mancha_de_olho_pardo_03.jpg
+- **phoma-800.webp** — Daño de phoma en planta de café. Foto: Victor M. Vicente Selvas. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Phoma_a_cafet.jpg
+- **manchas-800.webp** — Manchas de baya (Cercospora) en cerezas de café. Foto: Scot Nelson. Licencia: [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Fuente: https://commons.wikimedia.org/wiki/File:Cercospora_Berry_Blotch.jpg
+- **minador-800.webp** — Mina de *Leucoptera coffeella*. Foto: B. Phalan. Licencia: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Leucoptera_coffeella_-_B._Phalan_-_540148660.jpeg
+- **acaro-800.webp** — Ácaro rojo *Oligonychus ilicis*. Foto: Tracy Wootten, University of Delaware, Bugwood.org. Licencia: [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/). La foto es de la especie sobre acebo, no sobre café; la página lo dice. Fuente: https://commons.wikimedia.org/wiki/File:Oligonychus_ilicis_on_Ilex_sp..jpg
+- **sana-800.webp** — Hojas de *Coffea arabica* sin manchas. Foto: Willow Coville. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffea_arabica_elliptic_leaves.jpg
+
+Recortes a WebP (1920 / 960 / 640 en el hero; cerca de 900 px en la galería). No se redibujó el logo.
+
 ## Fotos nuevas (`web/public/photos/r2/`)
 
 - **solola-*.webp** — Amanecer sobre volcanes en Sololá, Guatemala. Foto: Diego Girón. Licencia: [Pexels License](https://www.pexels.com/license/) (uso libre, atribución apreciada). Fuente: https://www.pexels.com/photo/sunrise-over-volcanoes-in-solola-guatemala-38984026/

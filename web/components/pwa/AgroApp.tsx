@@ -82,30 +82,29 @@ function StepIcon({ index }: { index: number }) {
     strokeLinejoin: "round" as const,
   };
   if (index === 1) {
-    // Tijeras de poda
     return (
       <svg {...common}>
-        <circle cx="9" cy="23" r="4" />
-        <circle cx="23" cy="23" r="4" />
-        <path d="M12 20 24 5M20 20 8 5M16 14l1.5 2" />
+        <circle cx="9" cy="23" r="3.5" />
+        <circle cx="23" cy="23" r="3.5" />
+        <path d="M12.2 20.2 23 6M19.8 20.2 9 6" />
       </svg>
     );
   }
   if (index === 2) {
-    // Gota / frasco de fungicida
     return (
       <svg {...common}>
-        <path d="M16 4c4 6 8 9.5 8 14a8 8 0 0 1-16 0c0-4.5 4-8 8-14z" />
-        <path d="M12 19a4 4 0 0 0 4 4" />
+        <path d="M13 8h6l1 3H12l1-3z" />
+        <path d="M12 11h8l1.2 14.2a2 2 0 0 1-2 2.2h-6.4a2 2 0 0 1-2-2.2L12 11z" />
+        <path d="M16 4v4M12.5 17h7" />
       </svg>
     );
   }
-  // Regadera
   return (
     <svg {...common}>
-      <path d="M7 13h13l-1.5 12h-10L7 13z" />
-      <path d="M20 15l6-5M23 12l3-2M9 13V9a4 4 0 0 1 8 0" />
-      <path d="M7 16H4a3 3 0 0 0 0 6h3.5" />
+      <path d="M6 14h12l-1.4 11H7.4L6 14z" />
+      <path d="M18 15.5c2.2-1 4.4-1 6.2.2M20.2 13.2c1.6-.6 3.2-.5 4.6.4" />
+      <path d="M9 14V10a3.2 3.2 0 0 1 6.4 0" />
+      <path d="M6 16.5H3.8a2.4 2.4 0 0 0 0 4.8H6.4" />
     </svg>
   );
 }
@@ -149,6 +148,7 @@ export function AgroApp() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const leafTimer = useRef<number | null>(null);
+  const scanLock = useRef(false);
   const api = process.env.NEXT_PUBLIC_API_URL ?? "";
 
   const goTab = useCallback((next: Tab) => {
@@ -273,10 +273,17 @@ export function AgroApp() {
   }
 
   async function startScan(follow?: number) {
+    if (scanLock.current) return;
+    scanLock.current = true;
     setParentId(follow ?? null);
     setNote("");
     setBeanOn(true);
-    window.setTimeout(() => setBeanOn(false), 400);
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) {
+      await new Promise((resolve) => window.setTimeout(resolve, 420));
+    }
     setTab("guide");
     setCam("unknown");
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -287,14 +294,17 @@ export function AgroApp() {
       if (videoRef.current) videoRef.current.srcObject = stream;
     } catch {
       setCam("no");
+    } finally {
+      setBeanOn(false);
+      scanLock.current = false;
     }
   }
 
   useEffect(() => {
     if (!reviewing) return;
     setStepTick(0);
-    const a = window.setTimeout(() => setStepTick(1), 450);
-    const b = window.setTimeout(() => setStepTick(2), 900);
+    const a = window.setTimeout(() => setStepTick(1), 800);
+    const b = window.setTimeout(() => setStepTick(2), 1800);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
@@ -404,7 +414,7 @@ export function AgroApp() {
     const again = await db.scans.get(id);
     if (again) setActive(again);
     const waited = Date.now() - startedAt;
-    if (waited < 1100) await new Promise((resolve) => setTimeout(resolve, 1100 - waited));
+    if (waited < 2500) await new Promise((resolve) => setTimeout(resolve, 2500 - waited));
     setReviewing(false);
   }
 
@@ -620,11 +630,24 @@ export function AgroApp() {
                 type="button"
                 className={beanOn ? "bean-btn is-on" : "bean-btn"}
                 aria-label="Escanear una hoja con la cámara"
-                onClick={() => startScan()}
+                onClick={() => void startScan()}
               >
+                <span className="bean-glow" aria-hidden="true" />
                 <svg viewBox="0 0 96 96" aria-hidden="true">
-                  <ellipse className="bean-body" cx="48" cy="48" rx="26" ry="38" />
-                  <path className="bean-cut" d="M48 14c-12 14 12 22 0 34s12 22 0 34" />
+                  <defs>
+                    <clipPath id="aa-bean-clip">
+                      <ellipse cx="48" cy="48" rx="27" ry="38" transform="rotate(-20 48 48)" />
+                    </clipPath>
+                  </defs>
+                  <g clipPath="url(#aa-bean-clip)">
+                    <rect width="96" height="96" fill="#FFFFFF" />
+                    <ellipse cx="40" cy="34" rx="10" ry="14" fill="#F7F3EC" transform="rotate(-20 48 48)" />
+                    <rect className="bean-rise" x="0" y="0" width="96" height="96" fill="#6B3F24" />
+                  </g>
+                  <g transform="rotate(-20 48 48)" fill="none" strokeWidth="2.4">
+                    <ellipse className="bean-edge" cx="48" cy="48" rx="27" ry="38" />
+                    <path className="bean-cut" d="M48 13c-10 12 10 18 0 30s10 18 0 32" strokeLinecap="round" />
+                  </g>
                 </svg>
               </button>
               <span className="aa-bean-label">Escanear</span>
