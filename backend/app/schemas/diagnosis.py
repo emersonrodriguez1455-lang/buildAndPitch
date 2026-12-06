@@ -50,6 +50,11 @@ class DiagnosisBaseInfo(BaseModel):
     parent_diagnosis_id: int | None = None
     root_diagnosis_id: int | None = None
     follow_up_count: int = 0
+    lat: float | None = None
+    lon: float | None = None
+    accuracy_m: float | None = None
+    captured_at: datetime | None = None
+    has_location: bool = False
     care_plan: CarePlan | None = None
     trend: TrendInfo | None = None
 
@@ -94,3 +99,25 @@ class DiagnosisTimelineResponse(BaseModel):
     items: list[DiagnosisTimelineItem]
     overall_trend: TrendInfo
     care_plan: CarePlan
+
+
+class DiagnosisLocationPoint(BaseModel):
+    id: int
+    farm_id: int
+    plot_id: int
+    farm_name: str
+    plot_name: str
+    lat: float
+    lon: float
+    accuracy_m: float | None = None
+    captured_at: datetime | None = None
+    created_at: datetime
+    predicted_class: str
+    predicted_class_label: str
+    is_healthy: bool
+
+
+class DiagnosisLocationsResponse(BaseModel):
+    items: list[DiagnosisLocationPoint]
+    total: int
+    without_location: int

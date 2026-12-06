@@ -42,12 +42,14 @@ export async function loadDemo(): Promise<void> {
     notes: "",
     createdAt: NOW,
   });
-  const samples: [number, number, keyof typeof CLASSES, string, string][] = [
-    [pines, lote, "Rust", "2026-10-12T15:00:00.000Z", "/photos/r2/hoja-roya-800.webp"],
-    [pines, lote, "Healthy", "2026-11-18T15:00:00.000Z", "/photos/r3/sana-800.webp"],
-    [nubes, bajo, "Leaf Miner", "2026-11-02T15:00:00.000Z", "/photos/r3/minador-800.webp"],
+  // Coordenadas inventadas (aproximadas a la zona, no son fincas reales). La tercera va sin
+  // ubicación para mostrar que la app funciona igual si la persona no la comparte.
+  const samples: [number, number, keyof typeof CLASSES, string, string, [number, number, number] | null][] = [
+    [pines, lote, "Rust", "2026-10-12T15:00:00.000Z", "/photos/r2/hoja-roya-800.webp", [14.7801, -90.7905, 9]],
+    [pines, lote, "Healthy", "2026-11-18T15:00:00.000Z", "/photos/r3/sana-800.webp", [14.7806, -90.7899, 14]],
+    [nubes, bajo, "Leaf Miner", "2026-11-02T15:00:00.000Z", "/photos/r3/minador-800.webp", null],
   ];
-  for (const [farmId, plotId, className, createdAt, photo] of samples) {
+  for (const [farmId, plotId, className, createdAt, photo, where] of samples) {
     const info = CLASSES[className];
     let blob: Blob | undefined;
     try {
@@ -72,6 +74,10 @@ export async function loadDemo(): Promise<void> {
       example: true,
       parentId: null,
       note: "Foto de ejemplo. No es de tu finca.",
+      lat: where ? where[0] : null,
+      lon: where ? where[1] : null,
+      accuracyM: where ? where[2] : null,
+      capturedAt: where ? createdAt : null,
     });
   }
   await db.meta.put({ key: "demo", value: "1" });

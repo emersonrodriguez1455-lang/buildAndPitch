@@ -23,12 +23,15 @@ from app.schemas.diagnosis import (
     DiagnosisDetail,
     DiagnosisListItem,
     DiagnosisListResponse,
+    DiagnosisLocationPoint,
+    DiagnosisLocationsResponse,
     DiagnosisTimelineItem,
     DiagnosisTimelineResponse,
     TrendInfo,
 )
 from app.services.care_service import build_care_plan, compute_trend
 from app.services.image_service import ImageService
+from app.services.location_service import PhotoLocation, parse_location
 from app.services.model_service import model_service
 
 router = APIRouter(tags=["diagnosis"])
@@ -92,6 +95,11 @@ def _serialize_detail(item: Diagnosis, db: Session) -> DiagnosisDetail:
         parent_diagnosis_id=item.parent_diagnosis_id,
         root_diagnosis_id=item.root_diagnosis_id or item.id,
         follow_up_count=_follow_up_count(db, item),
+        lat=item.lat,
+        lon=item.lon,
+        accuracy_m=item.accuracy_m,
+        captured_at=item.captured_at,
+        has_location=item.lat is not None and item.lon is not None,
         care_plan=CarePlan(**care),
         trend=TrendInfo(**trend),
     )
@@ -123,7 +131,9 @@ async def _run_and_store_diagnosis(
     plot_id: int,
     observations: str | None,
     parent: Diagnosis | None = None,
+    location: PhotoLocation | None = None,
 ) -> Diagnosis:
+    location = location or PhotoLocation()
     farm = db.get(Farm, farm_id)
     if not farm:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Finca no encontrada.")
@@ -174,6 +184,10 @@ async def _run_and_store_diagnosis(
         observations=observations,
         model_name=prediction.model_name,
         model_version=prediction.model_version,
+        lat=location.lat,
+        lon=location.lon,
+        accuracy_m=location.accuracy_m,
+        captured_at=location.captured_at,
     )
     db.add(diagnosis)
     db.commit()
@@ -198,8 +212,13 @@ async def create_diagnosis(
     farm_id: int = Form(...),
     plot_id: int = Form(...),
     observations: str | None = Form(default=None),
+    lat: float | None = Form(default=None),
+    lon: float | None = Form(default=None),
+    accuracy_m: float | None = Form(default=None),
+    captured_at: datetime | None = Form(default=None),
     db: Session = Depends(get_db),
 ) -> DiagnosisCreateResponse:
+    location = parse_location(lat, lon, accuracy_m, captured_at)
     await _ensure_model_ready()
     diagnosis = await _run_and_store_diagnosis(
         db=db,
@@ -208,6 +227,7 @@ async def create_diagnosis(
         plot_id=plot_id,
         observations=observations,
         parent=None,
+        location=location,
     )
     return _serialize_detail(diagnosis, db)
 
@@ -221,8 +241,13 @@ async def create_follow_up(
     diagnosis_id: int,
     image: UploadFile = File(...),
     observations: str | None = Form(default=None),
+    lat: float | None = Form(default=None),
+    lon: float | None = Form(default=None),
+    accuracy_m: float | None = Form(default=None),
+    captured_at: datetime | None = Form(default=None),
     db: Session = Depends(get_db),
 ) -> DiagnosisCreateResponse:
+    location = parse_location(lat, lon, accuracy_m, captured_at)
     await _ensure_model_ready()
     parent = (
         db.query(Diagnosis)
@@ -240,6 +265,7 @@ async def create_follow_up(
         plot_id=parent.plot_id,
         observations=observations,
         parent=parent,
+        location=location,
     )
     return _serialize_detail(diagnosis, db)
 
@@ -248,6 +274,8 @@ async def create_follow_up(
 def list_diagnoses(
     q: str | None = Query(default=None),
     farm_id: int | None = Query(default=None),
+    plot_id: int | None = Query(default=None),
+    has_location: bool | None = Query(default=None),
     predicted_class: str | None = Query(default=None),
     date_from: datetime | None = Query(default=None),
     date_to: datetime | None = Query(default=None),
@@ -260,6 +288,12 @@ def list_diagnoses(
     filters = []
     if farm_id is not None:
         filters.append(Diagnosis.farm_id == farm_id)
+    if plot_id is not None:
+        filters.append(Diagnosis.plot_id == plot_id)
+    if has_location is True:
+        filters.append(Diagnosis.lat.is_not(None) & Diagnosis.lon.is_not(None))
+    elif has_location is False:
+        filters.append(Diagnosis.lat.is_(None) | Diagnosis.lon.is_(None))
     if predicted_class:
         filters.append(Diagnosis.predicted_class == predicted_class)
     if date_from is not None:
@@ -293,6 +327,44 @@ def list_diagnoses(
         page_size=page_size,
         total_pages=total_pages,
     )
+
+
+@router.get("/diagnosis/locations", response_model=DiagnosisLocationsResponse)
+def list_diagnosis_locations(
+    farm_id: int | None = Query(default=None),
+    plot_id: int | None = Query(default=None),
+    only_problems: bool = Query(default=False),
+    db: Session = Depends(get_db),
+) -> DiagnosisLocationsResponse:
+    """Diagnósticos con ubicación, para ver en un mapa dónde salió cada foto."""
+    query = db.query(Diagnosis).options(joinedload(Diagnosis.farm), joinedload(Diagnosis.plot))
+    if farm_id is not None:
+        query = query.filter(Diagnosis.farm_id == farm_id)
+    if plot_id is not None:
+        query = query.filter(Diagnosis.plot_id == plot_id)
+    rows = query.order_by(Diagnosis.created_at.desc()).all()
+    if only_problems:
+        rows = [r for r in rows if not is_healthy_class(r.predicted_class)]
+    with_point = [r for r in rows if r.lat is not None and r.lon is not None]
+    items = [
+        DiagnosisLocationPoint(
+            id=r.id,
+            farm_id=r.farm_id,
+            plot_id=r.plot_id,
+            farm_name=r.farm.name if r.farm else "",
+            plot_name=r.plot.name if r.plot else "",
+            lat=r.lat,
+            lon=r.lon,
+            accuracy_m=r.accuracy_m,
+            captured_at=r.captured_at,
+            created_at=r.created_at,
+            predicted_class=r.predicted_class,
+            predicted_class_label=r.predicted_class_label,
+            is_healthy=is_healthy_class(r.predicted_class),
+        )
+        for r in with_point
+    ]
+    return DiagnosisLocationsResponse(items=items, total=len(items), without_location=len(rows) - len(with_point))
 
 
 @router.get("/media/{filename}")

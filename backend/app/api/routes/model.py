@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.core.class_catalog import CLASS_CATALOG, get_class_info
+from app.core.phone_models import PHONE_MODELS, by_tier
 from app.services.model_service import model_service
 
 router = APIRouter(prefix="/model", tags=["model"])
@@ -38,17 +39,29 @@ def model_metrics() -> dict:
 
 @router.get("/latest")
 def model_latest() -> dict:
+    """Qué modelo bajar al teléfono (versión, URL, hash) y si hay 2ª opinión en el servidor."""
     status_payload = model_service.status()
+    full = by_tier("full")
+    lite = by_tier("lite")
     return {
-        "version": status_payload["model_version"],
-        "repo": status_payload["model_repo"],
-        "url": None,
-        "sha256": None,
+        "version": full["version"] if full else None,
+        "url": full["url"] if full else None,
+        "sha256": full["sha256"] if full else None,
+        "bytes": full["bytes"] if full else None,
+        "on_device_model": bool(PHONE_MODELS),
+        "phone_models": PHONE_MODELS,
+        "lite_available": lite is not None,
+        "server_second_opinion": {
+            "available": status_payload["available"],
+            "runtime": status_payload.get("runtime") or "unavailable",
+        },
+        # compatibilidad con la versión anterior del endpoint
         "available": status_payload["available"],
-        "runtime": "pytorch-timm" if status_payload["available"] else "unavailable",
-        "on_device_model": False,
+        "runtime": status_payload.get("runtime") or "unavailable",
         "note": (
-            "Segunda opinión ConvNeXt en el servidor. "
-            "No hay modelo chico en el teléfono: la app guarda la foto y la envía si hay señal."
+            "El teléfono baja el modelo y diagnostica sin internet. "
+            + ("Hay modelo liviano para teléfonos con poca memoria. " if lite else
+               "Todavía no hay modelo liviano: en teléfonos con poca memoria la foto se guarda y se manda al servidor con señal. ")
+            + "La segunda opinión del servidor solo responde si tiene un modelo cargado; si no, 503 y no se inventa nada."
         ),
     }

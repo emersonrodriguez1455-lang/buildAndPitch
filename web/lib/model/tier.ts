@@ -47,3 +47,24 @@ export async function suggestTier(): Promise<Tier> {
     ms,
   });
 }
+
+export type Runner = "full" | "lite" | "queue";
+
+/**
+ * Qué hacer con la foto según el teléfono:
+ * - "full"/"lite": diagnosticar en el teléfono con ese modelo (ya bajado).
+ * - "queue": guardar la foto y mandarla al servidor cuando haya señal (2ª opinión).
+ * Un teléfono "lite" sin modelo liviano publicado NO cae al completo (50 MB, se puede trabar):
+ * va a la cola. El completo solo se usa si el teléfono ya lo tiene bajado y se lo eligió.
+ */
+export function chooseRunner(input: {
+  tier: Tier;
+  liteAvailable: boolean;
+  fullCached: boolean;
+  liteCached: boolean;
+}): Runner {
+  const { tier, liteAvailable, fullCached, liteCached } = input;
+  if (tier === "full") return fullCached ? "full" : "queue";
+  if (liteAvailable && liteCached) return "lite";
+  return "queue";
+}

@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     model_name: str = "Coffee Disease Classifier"
     model_version: str = "convnext_small"
     auto_load_model: bool = True
+    # Segunda opinión sin PyTorch: si hay un ONNX (local o URL) se usa onnxruntime.
+    # Si no, en desarrollo se intenta timm/PyTorch (requirements.txt completo).
+    model_onnx_path: str = ""
+    model_onnx_url: str = ""
+    model_onnx_sha256: str = ""
     host: str = "0.0.0.0"
     port: int = 8000
 

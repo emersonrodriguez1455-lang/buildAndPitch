@@ -42,6 +42,11 @@ export type Scan = {
   note: string;
   secondLabel?: string | null;
   alts?: { label: string; pct: number }[];
+  // Ubicación opcional (solo con consentimiento). Sin índice: no cambia la versión de la base.
+  lat?: number | null;
+  lon?: number | null;
+  accuracyM?: number | null;
+  capturedAt?: string | null;
 };
 
 export type Meta = { key: string; value: string };

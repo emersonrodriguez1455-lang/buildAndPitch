@@ -148,12 +148,15 @@ def test_diagnose_does_not_invent_result(client: TestClient, sample_image_bytes:
     assert "segunda opinión" in response.json()["detail"].lower()
 
 
-def test_model_latest_reports_no_phone_model(client: TestClient):
+def test_model_latest_reports_phone_model_and_no_server(client: TestClient):
     response = client.get("/api/model/latest")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["on_device_model"] is False
+    assert payload["on_device_model"] is True
+    assert payload["url"] == "/models/convnext-small-int8.onnx"
+    assert len(payload["sha256"]) == 64
     assert payload["available"] is False
+    assert payload["server_second_opinion"]["available"] is False
 
 
 def test_model_metrics_disclaimer(client: TestClient):

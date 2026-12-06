@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func
@@ -32,7 +32,7 @@ def statistics_summary(db: Session = Depends(get_db)) -> StatisticsSummary:
     possible_issues = total_diagnoses - healthy
     healthy_percentage = round((healthy / total_diagnoses) * 100, 1) if total_diagnoses else 0.0
 
-    week_ago = datetime.utcnow() - timedelta(days=7)
+    week_ago = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=7)
     recent_activity_count = (
         db.query(func.count(Diagnosis.id)).filter(Diagnosis.created_at >= week_ago).scalar() or 0
     )
