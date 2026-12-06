@@ -1,9 +1,9 @@
 export type Tier = "full" | "lite";
 
 export const FULL_URL = "/models/convnext-small-int8.onnx";
-export const LITE_URL = "/models/convnext-atto-int8.onnx";
+export const LITE_URL = "/models/mobilenetv3-large-w8.onnx";
 export const FULL_BYTES = 50223438;
-export const LITE_BYTES = 5 * 1024 * 1024;
+export const LITE_BYTES = 4400384;
 
 export function mbLabel(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;

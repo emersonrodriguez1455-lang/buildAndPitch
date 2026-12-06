@@ -1,0 +1,322 @@
+{
+  "teacher": {
+    "file": "convnext-small-int8.onnx",
+    "bytes": 50223438,
+    "latency_ms_1thread_box": 189.5,
+    "accuracy": 0.9780473714615829,
+    "agreement_with_teacher": 1.0,
+    "n": 1731,
+    "per_class": {
+      "Berry Blotch": {
+        "n": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0
+      },
+      "Cercospora Brown Eye Spot": {
+        "n": 300,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "Healthy": {
+        "n": 411,
+        "recall": 0.9854,
+        "precision": 0.9783,
+        "f1": 0.9818
+      },
+      "Leaf Miner": {
+        "n": 300,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "Phoma": {
+        "n": 300,
+        "recall": 0.9867,
+        "precision": 0.9966,
+        "f1": 0.9916
+      },
+      "Red Spider Mite": {
+        "n": 27,
+        "recall": 0.9259,
+        "precision": 0.4902,
+        "f1": 0.641
+      },
+      "Rust": {
+        "n": 393,
+        "recall": 0.9338,
+        "precision": 0.9946,
+        "f1": 0.9633
+      }
+    },
+    "per_source": {
+      "JMuBEN": {
+        "n": 1500,
+        "accuracy": 0.9967
+      },
+      "RoCoLe": {
+        "n": 231,
+        "accuracy": 0.8571
+      }
+    },
+    "macro_f1_present_classes": 0.9296
+  },
+  "train_log": [
+    {
+      "epoch": 1,
+      "loss": 0.9640292209863561,
+      "val_acc": 0.9411290322580645,
+      "seconds": 178.4989492893219
+    },
+    {
+      "epoch": 2,
+      "loss": 0.3767222431671604,
+      "val_acc": 0.9637096774193549,
+      "seconds": 104.3565924167633
+    },
+    {
+      "epoch": 3,
+      "loss": 0.20334225106342738,
+      "val_acc": 0.9766129032258064,
+      "seconds": 100.89126658439636
+    },
+    {
+      "epoch": 4,
+      "loss": 0.13844055183928647,
+      "val_acc": 0.9629032258064516,
+      "seconds": 83.17890119552612
+    },
+    {
+      "epoch": 5,
+      "loss": 0.11337303724321228,
+      "val_acc": 0.975,
+      "seconds": 95.71119523048401
+    },
+    {
+      "epoch": 6,
+      "loss": 0.08212999669717522,
+      "val_acc": 0.9741935483870968,
+      "seconds": 82.00765442848206
+    },
+    {
+      "epoch": 7,
+      "loss": 0.07007358182210616,
+      "val_acc": 0.9709677419354839,
+      "seconds": 95.74823904037476
+    },
+    {
+      "epoch": 8,
+      "loss": 0.06515241041937168,
+      "val_acc": 0.9758064516129032,
+      "seconds": 99.93399620056152
+    }
+  ],
+  "args": {
+    "work": "work",
+    "teacher": "/workspace/agroalerta-backend/web/public/models/convnext-small-int8.onnx",
+    "student": "mobilenetv3_large_100",
+    "epochs": 8,
+    "batch": 48,
+    "lr": 0.002,
+    "temp": 3.0,
+    "alpha": 0.7,
+    "out": "out-mnv3l"
+  },
+  "dataset_sizes": {
+    "train": 7089,
+    "val": 1240,
+    "test": 1731
+  },
+  "student_fp32": {
+    "file": "mobilenetv3_large_100-fp32.onnx",
+    "bytes": 16831152,
+    "latency_ms_1thread_box": 3.7,
+    "accuracy": 0.9780473714615829,
+    "agreement_with_teacher": 0.9774696707105719,
+    "n": 1731,
+    "per_class": {
+      "Berry Blotch": {
+        "n": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0
+      },
+      "Cercospora Brown Eye Spot": {
+        "n": 300,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "Healthy": {
+        "n": 411,
+        "recall": 0.9854,
+        "precision": 0.9712,
+        "f1": 0.9783
+      },
+      "Leaf Miner": {
+        "n": 300,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "Phoma": {
+        "n": 300,
+        "recall": 0.9867,
+        "precision": 0.9966,
+        "f1": 0.9916
+      },
+      "Red Spider Mite": {
+        "n": 27,
+        "recall": 0.5926,
+        "precision": 0.5714,
+        "f1": 0.5818
+      },
+      "Rust": {
+        "n": 393,
+        "recall": 0.9567,
+        "precision": 0.9666,
+        "f1": 0.9616
+      }
+    },
+    "per_source": {
+      "JMuBEN": {
+        "n": 1500,
+        "accuracy": 0.9967
+      },
+      "RoCoLe": {
+        "n": 231,
+        "accuracy": 0.8571
+      }
+    },
+    "macro_f1_present_classes": 0.9189
+  },
+  "student_int8": {
+    "file": "mobilenetv3_large_100-int8.onnx",
+    "bytes": 4700745,
+    "latency_ms_1thread_box": 4.2,
+    "accuracy": 0.9145002888503755,
+    "agreement_with_teacher": 0.9168110918544194,
+    "n": 1731,
+    "per_class": {
+      "Berry Blotch": {
+        "n": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0
+      },
+      "Cercospora Brown Eye Spot": {
+        "n": 300,
+        "recall": 0.7567,
+        "precision": 1.0,
+        "f1": 0.8615
+      },
+      "Healthy": {
+        "n": 411,
+        "recall": 0.9732,
+        "precision": 0.9259,
+        "f1": 0.949
+      },
+      "Leaf Miner": {
+        "n": 300,
+        "recall": 0.9333,
+        "precision": 1.0,
+        "f1": 0.9655
+      },
+      "Phoma": {
+        "n": 300,
+        "recall": 0.9833,
+        "precision": 0.9021,
+        "f1": 0.941
+      },
+      "Red Spider Mite": {
+        "n": 27,
+        "recall": 0.6667,
+        "precision": 0.375,
+        "f1": 0.48
+      },
+      "Rust": {
+        "n": 393,
+        "recall": 0.9237,
+        "precision": 0.8705,
+        "f1": 0.8963
+      }
+    },
+    "per_source": {
+      "JMuBEN": {
+        "n": 1500,
+        "accuracy": 0.9347
+      },
+      "RoCoLe": {
+        "n": 231,
+        "accuracy": 0.7835
+      }
+    },
+    "macro_f1_present_classes": 0.8489
+  },
+  "student_w8": {
+    "file": "mobilenetv3_large_100-w8.onnx",
+    "bytes": 4400384,
+    "latency_ms_1thread_box": 11.1,
+    "agreement_with_fp32_student": 0.998844598497978,
+    "quantized_tensors": 59,
+    "accuracy": 0.9780473714615829,
+    "agreement_with_teacher": 0.9774696707105719,
+    "n": 1731,
+    "per_class": {
+      "Berry Blotch": {
+        "n": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0
+      },
+      "Cercospora Brown Eye Spot": {
+        "n": 300,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "Healthy": {
+        "n": 411,
+        "recall": 0.9878,
+        "precision": 0.969,
+        "f1": 0.9783
+      },
+      "Leaf Miner": {
+        "n": 300,
+        "recall": 1.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "Phoma": {
+        "n": 300,
+        "recall": 0.9867,
+        "precision": 0.9966,
+        "f1": 0.9916
+      },
+      "Red Spider Mite": {
+        "n": 27,
+        "recall": 0.5926,
+        "precision": 0.5714,
+        "f1": 0.5818
+      },
+      "Rust": {
+        "n": 393,
+        "recall": 0.9542,
+        "precision": 0.969,
+        "f1": 0.9615
+      }
+    },
+    "per_source": {
+      "JMuBEN": {
+        "n": 1500,
+        "accuracy": 0.9967
+      },
+      "RoCoLe": {
+        "n": 231,
+        "accuracy": 0.8571
+      }
+    },
+    "macro_f1_present_classes": 0.9189
+  }
+}

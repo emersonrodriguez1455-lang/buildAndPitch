@@ -16,6 +16,16 @@ PHONE_MODELS: list[dict] = [
         "classes": 7,
         "input": [1, 3, 224, 224],
     },
+    {
+        "tier": "lite",
+        "name": "MobileNetV3-Large destilado (pesos int8)",
+        "version": "mnv3l-kd-w8-2026.12",
+        "url": "/models/mobilenetv3-large-w8.onnx",
+        "bytes": 4400384,
+        "sha256": "bc3e2ade9e3cebaf91934986fc32144133dfc48d7ffba8e1465cb5cbe3058de2",
+        "classes": 7,
+        "input": [1, 3, 224, 224],
+    },
 ]
 
 

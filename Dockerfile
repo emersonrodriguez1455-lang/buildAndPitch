@@ -1,5 +1,6 @@
-# API liviana. La web vive en Vercel. Sin PyTorch: la 2ª opinión
-# solo arranca si en el futuro se monta un ONNX (ver docs/model-report.md).
+# API liviana. La web vive en Vercel. Sin PyTorch: la 2ª opinión usa onnxruntime
+# si se configura MODEL_ONNX_URL o MODEL_ONNX_PATH (el ONNX no va dentro de la imagen).
+# sympy/mpmath llegan con onnxruntime pero no se usan para inferir: se quitan (~75 MB).
 FROM python:3.11-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -12,7 +13,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     CORS_ORIGINS=*
 WORKDIR /app
 COPY backend/requirements-slim.txt /tmp/requirements.txt
-RUN pip install --upgrade pip && pip install -r /tmp/requirements.txt && pip uninstall -y pytest pytest-asyncio || true
+RUN pip install --upgrade pip && pip install -r /tmp/requirements.txt && pip uninstall -y pytest pytest-asyncio sympy mpmath || true
 COPY backend/ /app/
 RUN mkdir -p /app/data /app/uploads && chmod -R a+rwX /app/data /app/uploads
 EXPOSE 8000
