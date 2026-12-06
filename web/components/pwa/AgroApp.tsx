@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
-  Camera,
-  Check,
+    Check,
   Cloud,
   CloudDownload,
   Database,
@@ -16,7 +15,6 @@ import {
   MapPinned,
   Plus,
   ShieldCheck,
-  Sprout,
   Trash2,
   Upload,
   Volume2,
@@ -26,6 +24,7 @@ import { buildBackup, replaceWithBackup, type BackupFile } from "../../lib/backu
 import { GEO_PREF_KEY, mapsLink, parseGeoPref, shouldAskConsent, validGeo, type GeoPref } from "../../lib/location";
 import { captureGeoForScan, setGeoPref } from "../../lib/location-store";
 import { Logo } from "../brand/Logo";
+import { AaIcon } from "../brand/AaIcon";
 import { getDb, type Farm, type Plot, type Scan } from "../../lib/db";
 import { clearDemo, loadDemo } from "../../lib/demo";
 import { countsByLabel, farmCards } from "../../lib/stats";
@@ -241,13 +240,15 @@ export function AgroApp() {
     (async () => {
       const map = await reload();
       if (!live) return;
+      const liteThere = await liteFileExists().catch(() => false);
       if (map.modelTier !== "full" && map.modelTier !== "lite") {
-        const suggested = await suggestTier();
+        // Con el modelo liviano publicado (≈4 MB) es el que se ofrece por defecto; el completo (≈48 MB) se elige en Ajustes.
+        const suggested = liteThere ? "lite" : await suggestTier();
         await getDb().meta.put({ key: "modelTier", value: suggested });
         setTier(suggested);
       }
       setTab("scan");
-      setLiteReady(await liteFileExists().catch(() => false));
+      setLiteReady(liteThere);
       setReady(true);
       setOnline(navigator.onLine);
       const forced = readVista();
@@ -638,7 +639,7 @@ export function AgroApp() {
     if (!hasGeo(scan)) return null;
     return (
       <div className="aa4-geo-row">
-        <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
+        <MapPin size={16} strokeWidth={1.9} aria-hidden="true" />
         <span>Ubicación guardada{scan.accuracyM != null ? ` · ±${Math.round(scan.accuracyM)} m` : ""}</span>
         {online ? (
           <a href={mapUrl(scan)} target="_blank" rel="noreferrer">Ver en el mapa</a>
@@ -660,7 +661,7 @@ export function AgroApp() {
         <span className="aa4-agenda-copy">
           <strong>{scan.label}</strong>
           <small>{[confidenceText(scan), `${scan.today.length} consejos`].filter(Boolean).join(" · ")}</small>
-          {hasGeo(scan) ? <small className="aa4-agenda-geo"><MapPin size={14} strokeWidth={1.75} aria-hidden="true" />Con ubicación</small> : null}
+          {hasGeo(scan) ? <small className="aa4-agenda-geo"><MapPin size={14} strokeWidth={1.9} aria-hidden="true" />Con ubicación</small> : null}
         </span>
         <Chip tone={scan.light === "wait" ? "neutral" : scan.light}>{lightWord(scan.light)}</Chip>
       </button>
@@ -714,8 +715,8 @@ export function AgroApp() {
                   <h1>¿Cómo es tu cafetal?</h1>
                 </div>
                 <div className="aa4-options">
-                  <OptionCard name="cafetal" value="parcela" checked={pick === "no"} onChange={() => setPick("no")} icon={<Sprout size={24} strokeWidth={1.75} />} title="Una parcela" subtitle="Tengo un terreno pequeño" />
-                  <OptionCard name="cafetal" value="fincas" checked={pick === "si"} onChange={() => setPick("si")} icon={<MapPinned size={24} strokeWidth={1.75} />} title="Una finca con parcelas" subtitle="Quiero ordenarlo por partes" />
+                  <OptionCard name="cafetal" value="parcela" checked={pick === "no"} onChange={() => setPick("no")} icon={<AaIcon name="cosechas" size={26} />} title="Una parcela" subtitle="Tengo un terreno pequeño" />
+                  <OptionCard name="cafetal" value="fincas" checked={pick === "si"} onChange={() => setPick("si")} icon={<MapPinned size={24} strokeWidth={1.9} />} title="Una finca con parcelas" subtitle="Quiero ordenarlo por partes" />
                 </div>
                 <NextButton disabled={!pick} onClick={() => setOnStep(3)}>Seguir</NextButton>
               </>
@@ -777,8 +778,8 @@ export function AgroApp() {
           <section className="aa4-screen">
             <h1>¿Una parcela o varias fincas?</h1>
             <div className="aa4-options">
-              <OptionCard name="mode" value="parcela" checked={mode === "parcela"} onChange={() => void chooseMode("parcela")} icon={<Sprout size={24} strokeWidth={1.75} />} title="Tengo mi parcela" subtitle="Una sola hoja de ruta. Menos botones." />
-              <OptionCard name="mode" value="fincas" checked={mode === "fincas"} onChange={() => void chooseMode("fincas")} icon={<MapPinned size={24} strokeWidth={1.75} />} title="Manejo varias fincas" subtitle="Elegís de qué finca es la hoja." />
+              <OptionCard name="mode" value="parcela" checked={mode === "parcela"} onChange={() => void chooseMode("parcela")} icon={<AaIcon name="cosechas" size={26} />} title="Tengo mi parcela" subtitle="Una sola hoja de ruta. Menos botones." />
+              <OptionCard name="mode" value="fincas" checked={mode === "fincas"} onChange={() => void chooseMode("fincas")} icon={<MapPinned size={24} strokeWidth={1.9} />} title="Manejo varias fincas" subtitle="Elegís de qué finca es la hoja." />
             </div>
             <button type="button" className="aa4-text-btn" onClick={() => goTab("scan")}>Volver</button>
           </section>
@@ -830,7 +831,7 @@ export function AgroApp() {
               <h1>{name ? `Hola, ${name}` : "Hola"}</h1>
             </div>
             <button type="button" className={beanOn ? "aa4-scan-card is-on" : "aa4-scan-card"} onClick={() => requestCapture(() => void startScan())}>
-              <span className="aa4-scan-icon"><Camera size={32} strokeWidth={1.75} aria-hidden="true" /></span>
+              <span className="aa4-scan-icon"><AaIcon name="escanear" size={34} /></span>
               <strong>Escanear una hoja</strong>
               <span>Funciona sin señal</span>
             </button>
@@ -858,7 +859,7 @@ export function AgroApp() {
                   title={scan.label}
                   meta={[ago(scan.createdAt), confidenceText(scan), scan.example ? "EJEMPLO" : ""].filter(Boolean).join(" · ")}
                   thumb={scan.example ? DEMO_PHOTO : undefined}
-                  icon={!scan.example ? <Images size={20} strokeWidth={1.75} /> : undefined}
+                  icon={!scan.example ? <Images size={20} strokeWidth={1.9} /> : undefined}
                   trailing={<Chip tone={scan.light === "wait" ? "neutral" : scan.light}>{lightWord(scan.light)}</Chip>}
                   onClick={() => openScan(scan)}
                 />
@@ -876,7 +877,7 @@ export function AgroApp() {
                     label={farms.find((farm) => farm.id === plot.farmId)?.name ?? "MI CAFETAL"}
                     title={plot.name}
                     meta={last ? `Última revisión: ${shortDate(last.createdAt)}` : "Sin revisiones"}
-                    icon={<MapPinned size={20} strokeWidth={1.75} />}
+                    icon={<MapPinned size={20} strokeWidth={1.9} />}
                     onClick={() => plot.id && openPlot(plot.id)}
                   />
                 );
@@ -894,7 +895,7 @@ export function AgroApp() {
 
         {tab === "guide" && cam === "no" && vista !== "camara" && (
           <section className="aa4-screen">
-            <Cloud size={48} strokeWidth={1.75} />
+            <Cloud size={48} strokeWidth={1.9} />
             <h1>No hay cámara ahora</h1>
             <p className="aa4-sub">Podés subir una foto de la galería. Una hoja, de cerca, con luz.</p>
             <button type="button" className="aa4-btn aa4-btn-ink" onClick={() => galleryRef.current?.click()}>Subir foto de la galería</button>
@@ -922,7 +923,7 @@ export function AgroApp() {
               {plots.map((plot) => (
                 <ListRow
                   key={plot.id}
-                  icon={<MapPinned size={20} strokeWidth={1.75} />}
+                  icon={<MapPinned size={20} strokeWidth={1.9} />}
                   label={farms.find((f) => f.id === plot.farmId)?.name}
                   title={plot.name}
                   onClick={() => {
@@ -952,7 +953,7 @@ export function AgroApp() {
         {tab === "result" && active && !reviewing && active.light === "wait" && (
           <section className="aa4-screen">
             <div className="aa4-result-photo"><Photo blob={active.blob} src={active.example ? DEMO_PHOTO : undefined} /></div>
-            <Cloud size={36} strokeWidth={1.75} />
+            <Cloud size={36} strokeWidth={1.9} />
             <h1>En espera</h1>
             <p className="aa4-sub">La foto quedó guardada. La miramos cuando haya señal.</p>
             <p className="aa4-foot">{online ? "Hay señal: estamos pidiendo una segunda opinión." : "No hay señal en este momento."}</p>
@@ -995,7 +996,7 @@ export function AgroApp() {
             {geoRow(active)}
             <div className="aa4-result-actions">
               <button type="button" className="aa4-btn aa4-btn-save" onClick={() => goTab(farms.length ? "cafe" : "place")}>Guardar en mi parcela</button>
-              <button type="button" className="aa4-listen" onClick={() => speak(active)}><Volume2 size={20} strokeWidth={1.75} aria-hidden="true" />Escuchar consejos</button>
+              <button type="button" className="aa4-listen" onClick={() => speak(active)}><Volume2 size={20} strokeWidth={1.9} aria-hidden="true" />Escuchar consejos</button>
             </div>
             <p className="aa4-foot">No reemplaza al técnico.</p>
           </section>
@@ -1023,7 +1024,7 @@ export function AgroApp() {
                           <ListRow
                             key={plot.id}
                             thumb={last ? DEMO_PHOTO : undefined}
-                            icon={!last ? <MapPinned size={20} strokeWidth={1.75} /> : undefined}
+                            icon={!last ? <MapPinned size={20} strokeWidth={1.9} /> : undefined}
                             label={(plot.variety || "SIN VARIEDAD").toUpperCase()}
                             title={plot.name}
                             meta={last ? `Última revisión: ${shortDate(last.createdAt)} · ${last.label}` : "Sin revisiones"}
@@ -1036,7 +1037,7 @@ export function AgroApp() {
                   );
                 })}
                 {cards.length === 0 ? <p className="aa4-empty">Todavía no hay fincas. Escaneá la primera hoja o registrá tu lote.</p> : null}
-                <button type="button" className="aa4-btn aa4-btn-cafe" onClick={() => setTab(farms.length ? "named" : "ask")}><Plus size={20} strokeWidth={1.75} aria-hidden="true" />Nueva parcela</button>
+                <button type="button" className="aa4-btn aa4-btn-cafe" onClick={() => setTab(farms.length ? "named" : "ask")}><Plus size={20} strokeWidth={1.9} aria-hidden="true" />Nueva parcela</button>
               </>
             ) : (
               <>
@@ -1069,7 +1070,7 @@ export function AgroApp() {
             <button type="button" className="aa4-btn aa4-btn-cafe" onClick={() => {
               setPlotId(detail.id ?? null);
               requestCapture(() => void startScan());
-            }}><Camera size={20} strokeWidth={1.75} aria-hidden="true" />Escanear esta parcela</button>
+            }}><AaIcon name="escanear" size={22} />Escanear esta parcela</button>
             <Eyebrow as="h2">REVISIONES POR MES</Eyebrow>
             <div className="aa4-month-chart" aria-label="Revisiones por mes">
               {monthBars.map((bar) => (
@@ -1108,7 +1109,7 @@ export function AgroApp() {
                   setProgress(0);
                   setTab("model");
                 })();
-              }} icon={<CloudDownload size={24} strokeWidth={1.75} />} title={`Completo · ${mbLabel(FULL_BYTES)}`} subtitle={modelReady && tier === "full" ? "Listo en el teléfono" : "Se baja una vez"} />
+              }} icon={<CloudDownload size={24} strokeWidth={1.9} />} title={`Completo · ${mbLabel(FULL_BYTES)}`} subtitle={modelReady && tier === "full" ? "Listo en el teléfono" : "Se baja una vez"} />
               <OptionCard name="tier" value="lite" checked={tier === "lite"} onChange={() => {
                 setTier("lite");
                 void (async () => {
@@ -1119,7 +1120,7 @@ export function AgroApp() {
                   setProgress(0);
                   setTab("model");
                 })();
-              }} icon={<Download size={24} strokeWidth={1.75} />} title={`Ligero · ${mbLabel(LITE_BYTES)}`} subtitle={liteReady ? "Más chico y un poco menos fino" : "El modelo ligero todavía no está"} />
+              }} icon={<Download size={24} strokeWidth={1.9} />} title={`Ligero · ${mbLabel(LITE_BYTES)}`} subtitle={liteReady ? "Más chico y un poco menos fino" : "El modelo ligero todavía no está"} />
             </div>
 
             <Eyebrow as="h2">UBICACIÓN</Eyebrow>
@@ -1143,11 +1144,11 @@ export function AgroApp() {
 
             <Eyebrow as="h2">DATOS</Eyebrow>
             <div className="aa4-list">
-              <ListRow icon={<Upload size={20} strokeWidth={1.75} />} title="Exportar copia" meta="Guardá un respaldo en tu teléfono" onClick={() => void exportFile()} />
-              <ListRow icon={<Download size={20} strokeWidth={1.75} />} title="Meter respaldo" meta="Restaurá una copia guardada" onClick={() => document.getElementById("aa4-backup")?.click()} />
+              <ListRow icon={<Upload size={20} strokeWidth={1.9} />} title="Exportar copia" meta="Guardá un respaldo en tu teléfono" onClick={() => void exportFile()} />
+              <ListRow icon={<Download size={20} strokeWidth={1.9} />} title="Meter respaldo" meta="Restaurá una copia guardada" onClick={() => document.getElementById("aa4-backup")?.click()} />
               <input id="aa4-backup" className="aa4-sr-only" type="file" accept=".agroalerta,application/json" onChange={(e) => importFile(e.target.files?.[0])} />
-              <ListRow icon={<Database size={20} strokeWidth={1.75} />} title="Cargar ejemplo" meta="Datos inventados rotulados EJEMPLO" onClick={() => loadDemo().then(() => reload())} />
-              <ListRow icon={<Trash2 size={20} strokeWidth={1.75} />} title="Quitar ejemplo" meta="Borra solo los datos de muestra" onClick={() => clearDemo().then(() => reload())} />
+              <ListRow icon={<Database size={20} strokeWidth={1.9} />} title="Cargar ejemplo" meta="Datos inventados rotulados EJEMPLO" onClick={() => loadDemo().then(() => reload())} />
+              <ListRow icon={<Trash2 size={20} strokeWidth={1.9} />} title="Quitar ejemplo" meta="Borra solo los datos de muestra" onClick={() => clearDemo().then(() => reload())} />
             </div>
 
             <Eyebrow as="h2">VOZ</Eyebrow>
@@ -1192,9 +1193,9 @@ export function AgroApp() {
 
             <Eyebrow as="h2">ACERCA</Eyebrow>
             <div className="aa4-list">
-              <ListRow icon={<ShieldCheck size={20} strokeWidth={1.75} />} title="Términos y privacidad" href="/terminos" />
-              <ListRow icon={<FileText size={20} strokeWidth={1.75} />} title="Informe del modelo" href="/docs/model-report.md" />
-              <ListRow icon={<Info size={20} strokeWidth={1.75} />} title="Versión" meta="AgroAlerta R4" />
+              <ListRow icon={<ShieldCheck size={20} strokeWidth={1.9} />} title="Términos y privacidad" href="/terminos" />
+              <ListRow icon={<FileText size={20} strokeWidth={1.9} />} title="Informe del modelo" href="/docs/model-report.md" />
+              <ListRow icon={<Info size={20} strokeWidth={1.9} />} title="Versión" meta="AgroAlerta R4" />
             </div>
             <p className="aa4-foot">Hecho con ayuda de herramientas de IA. Equipo del Hackathon Build and Pitch 2026, UVG. Emerson Sontay y HoE18adk.</p>
           </section>

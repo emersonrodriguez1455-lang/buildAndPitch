@@ -29,7 +29,7 @@ export function ListRow({
         <span className="aa4-row-title">{title}</span>
         {meta ? <span className="aa4-row-meta">{meta}</span> : null}
       </span>
-      <span className="aa4-row-trailing">{trailing ?? <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />}</span>
+      <span className="aa4-row-trailing">{trailing ?? <ChevronRight size={18} strokeWidth={1.9} aria-hidden="true" />}</span>
     </>
   );
   if (href) {

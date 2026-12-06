@@ -3,43 +3,42 @@ import {
   Cherry,
   ClipboardList,
   Clock,
-  CloudRain,
-  Droplets,
-  Flag,
   Images,
   Leaf,
   Route,
   ScanSearch,
-  Scissors,
   Sprout,
   Sun,
-  SunMedium,
-  Thermometer,
-  Trash2,
   Trees,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
+import type { AaIconName } from "../components/brand/icons";
 import { WAIT_COPY } from "./catalog";
 
-export type Tip = { icon: LucideIcon; text: string };
+export type Tip = { icon: LucideIcon | AaIconName; text: string };
+
+export function isAaIcon(i: Tip["icon"]): i is AaIconName {
+  return typeof i === "string";
+}
 
 export const TIPS: Record<string, Tip[]> = {
   Rust: [
-    { icon: ScanSearch, text: "Volteá la hoja y buscá polvo anaranjado." },
-    { icon: Flag, text: "Marcá la mata para volver a verla." },
+    { icon: "voltear-hoja", text: "Volteá la hoja y buscá polvo anaranjado." },
+    { icon: "marcar-mata", text: "Marcá la mata para volver a verla." },
     { icon: Trees, text: "Revisá 10 matas alrededor y contá cuántas tienen manchas." },
-    { icon: SunMedium, text: "Si hay mucha sombra y humedad, pedí consejo para regularla." },
+    { icon: "clima", text: "Si hay mucha sombra y humedad, pedí consejo para regularla." },
     { icon: CalendarClock, text: "Volvé a revisar en 7 días." },
   ],
   "Cercospora Brown Eye Spot": [
     { icon: ScanSearch, text: "Buscá manchas redondas con centro claro." },
     { icon: Sprout, text: "Las matas débiles se enferman más: revisá su abono." },
     { icon: Trees, text: "Mirá las matas de al lado." },
-    { icon: CloudRain, text: "Sacá otra foto después de la lluvia." },
+    { icon: "clima", text: "Sacá otra foto después de la lluvia." },
   ],
   Phoma: [
-    { icon: Thermometer, text: "Aparece con frío y viento: fijate en las partes altas y expuestas." },
-    { icon: Scissors, text: "Anotá si los brotes nuevos se están secando." },
+    { icon: "clima", text: "Aparece con frío y viento: fijate en las partes altas y expuestas." },
+    { icon: "poda", text: "Anotá si los brotes nuevos se están secando." },
     { icon: CalendarClock, text: "Volvé a revisar en 5 días." },
   ],
   "Berry Blotch": [
@@ -54,11 +53,11 @@ export const TIPS: Record<string, Tip[]> = {
   ],
   "Red Spider Mite": [
     { icon: Sun, text: "Mirá el envés con buena luz." },
-    { icon: Droplets, text: "Aparece más en época seca: fijate en hojas bronceadas." },
+    { icon: "clima", text: "Aparece más en época seca: fijate en hojas bronceadas." },
     { icon: CalendarClock, text: "Volvé en unos días al mismo lugar." },
   ],
   Healthy: [
-    { icon: ScanSearch, text: "Mirá el envés de otras tres hojas." },
+    { icon: "voltear-hoja", text: "Mirá el envés de otras tres hojas." },
     { icon: Route, text: "Seguí el recorrido de la parcela." },
     { icon: Images, text: "Guardá esta foto para comparar después." },
   ],

@@ -1,6 +1,22 @@
 import Link from "next/link";
 import { CoffeeButton } from "./CoffeeButton";
 
+const PHOTO_CREDITS = [
+  "Hero y fotos de roya: Daniel Case, CC BY-SA 4.0",
+  "Cafetal al sol, Costa Rica: Pigment-Ink, CC BY-SA 4.0",
+  "Volcanes de Sololá: Diego Girón, Pexels",
+  "Ladera de Orosí: Dirk van der Made, CC BY-SA 3.0",
+  "Cosecha: 1500m Coffee, Pexels",
+  "Roya: Smartse, CC BY-SA 3.0",
+  "Ojo pardo: Ernani Zimmermann, CC BY-SA 4.0",
+  "Phoma: Victor M. Vicente Selvas, CC BY-SA 4.0",
+  "Manchas: Scot Nelson, CC0",
+  "Minador: B. Phalan, CC BY 4.0",
+  "Ácaro: Tracy Wootten, CC BY 3.0 US (sobre acebo, no café)",
+  "Hojas sanas: Truehmer, CC BY-SA 4.0",
+  "Hojas de la cortina: Vinayaraj (CC BY-SA 4.0) y Dinesh Valke (CC BY-SA 2.0)",
+];
+
 export function FinalCta() {
   return (
     <section className="r4-final" aria-labelledby="r4-final-title">
@@ -25,23 +41,16 @@ export function FinalCta() {
       </div>
       <footer className="r4-footer">
         <div className="r4-wrap r4-footer-in">
-          <p>
-            Fotos: Daniel Case, CC BY-SA 4.0 (roya en Kiambu). Cafetal al sol en Costa Rica, Pigment-Ink, CC
-            BY-SA 4.0. Volcanes de Sololá, Diego Girón, Pexels. Ladera de Orosí, Dirk van der Made, CC BY-SA
-            3.0. Cosecha, 1500m Coffee, Pexels. Roya, Smartse, CC BY-SA 3.0. Ojo pardo, Ernani Zimmermann, CC
-            BY-SA 4.0. Phoma, Victor M. Vicente Selvas, CC BY-SA 4.0. Manchas, Scot Nelson, CC0. Minador, B.
-            Phalan, CC BY 4.0. Ácaro, Tracy Wootten, CC BY 3.0 US (sobre acebo, no café). Hojas sanas,
-            Truehmer, CC BY-SA 4.0.
-          </p>
-          <p>Modelo ConvNeXt de IXR, licencia CC-BY-4.0. Las cifras se citan con su fuente y su link.</p>
+          <details className="r4-credits">
+            <summary>Créditos de las fotos</summary>
+            <ul>
+              {PHOTO_CREDITS.map((credit) => (
+                <li key={credit}>{credit}</li>
+              ))}
+            </ul>
+          </details>
+          <p>Modelo ConvNeXt de IXR, CC-BY-4.0. Cada cifra lleva su fuente.</p>
           <nav aria-label="Enlaces del pie">
-            <a
-              href="https://github.com/emersonrodriguez1455-lang/buildAndPitch/blob/landing-nv/docs/design/CREDITOS.md"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Créditos de fotos
-            </a>
             <Link href="/terminos">Términos y privacidad</Link>
             <a
               href="https://github.com/emersonrodriguez1455-lang/buildAndPitch"
@@ -57,3 +66,4 @@ export function FinalCta() {
     </section>
   );
 }
+

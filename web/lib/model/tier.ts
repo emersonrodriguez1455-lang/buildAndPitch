@@ -6,7 +6,7 @@ export const FULL_BYTES = 50223438;
 export const LITE_BYTES = 4400384;
 
 export function mbLabel(bytes: number): string {
-  return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
+  return `${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
 }
 
 export function tierFromSignals(input: {

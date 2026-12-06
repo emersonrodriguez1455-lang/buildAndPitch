@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import "../app.css";
+import "../app-r5.css";
 
 const archivo = Archivo({
   variable: "--font-archivo",

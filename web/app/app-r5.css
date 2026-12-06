@@ -1,0 +1,82 @@
+/* R5 — destello de captura, línea de escaneo y ajustes de íconos aprobados. Importar después de app.css. */
+
+/* Destello de captura */
+.aa4 .aa4-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.aa4 .aa4-flash.is-on {
+  opacity: 0.85;
+}
+
+/* Línea de escaneo: más visible, pero fina */
+.aa4 .aa4-scanline {
+  position: relative;
+  overflow: hidden;
+  --scan-h: min(72vw, 320px);
+}
+
+.aa4 .aa4-scanline-band {
+  height: 64px;
+  background: linear-gradient(transparent, rgb(255 255 255 / 0.28) 70%, rgb(255 255 255 / 0.5));
+}
+
+.aa4 .aa4-scanline-band::after {
+  top: auto;
+  bottom: 0;
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 14px 2px rgb(255 255 255 / 0.75);
+}
+
+.aa4 .aa4-scanline-glow {
+  display: none;
+}
+
+/* La última revisión no queda tapada por la barra flotante */
+.aa4 .aa4-screen {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+
+/* Íconos aprobados: sus SVG ya traen sus propios rellenos */
+.aa4 .aa4-tip-icon svg {
+  display: block;
+}
+
+.aa4 .aa4-nav-item {
+  color: var(--ink-subtle);
+}
+
+.aa4 .aa4-nav-item.is-on {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aa4 .aa4-flash {
+    transition: opacity 140ms var(--ease-out);
+  }
+
+  .aa4 .aa4-scanline-band {
+    animation: aa4-scan-r5 1.8s var(--ease-swing) alternate infinite;
+  }
+
+  @keyframes aa4-scan-r5 {
+    from {
+      transform: translateY(-64px);
+    }
+    to {
+      transform: translateY(calc(var(--scan-h, 320px)));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa4 .aa4-flash.is-on {
+    opacity: 0.35;
+  }
+}

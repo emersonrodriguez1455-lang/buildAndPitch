@@ -5,7 +5,9 @@ import { MaskReveal } from "./MaskReveal";
 import { useInView } from "./useInView";
 
 const ICO = "https://ico.org/documents/cy2012-13/ed-2157e-report-clr.pdf";
-const FAO = "https://www.fao.org/plant-production-protection/about/en/";
+const ANACAFE =
+  "https://www.anacafe.org/uploads/file/994322fc9be142579b05ddaea4c84e43/El-Cafetal-14.pdf";
+const AVELINO = "https://link.springer.com/article/10.1007/s12571-015-0446-9";
 const UFV = "https://locus.ufv.br/handle/123456789/1017";
 
 const BARS = [
@@ -23,6 +25,18 @@ const MAX = 105500;
 
 function format(n: number): string {
   return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+function DotGrid({ hits }: { hits: number }) {
+  return (
+    <div className="r4-dotgrid" aria-hidden="true">
+      {Array.from({ length: 100 }, (_, i) => {
+        const hit = i < hits;
+        const style = hit ? ({ "--i": i } as CSSProperties) : undefined;
+        return <span key={i} className={`r4-dot${hit ? " is-hit" : ""}`} style={style} />;
+      })}
+    </div>
+  );
 }
 
 export function Stats() {
@@ -82,54 +96,53 @@ export function Stats() {
           </article>
 
           <article className="glass r4-stat-card r4-stat-b">
-            <p className="r4-stat-big">Hasta 40 %</p>
-            <p>de la producción agrícola del mundo se pierde cada año por plagas y enfermedades.</p>
-            <a className="r4-src r4-src-light" href={FAO} target="_blank" rel="noopener noreferrer">
-              Fuente: FAO
+            <p className="r4-stat-big r4-stat-big--sm">US$ 372 millones</p>
+            <p>que Guatemala dejó de percibir por la roya en 2012-13 (estimación de Anacafé).</p>
+            <a
+              className="r4-src r4-src-light"
+              href={ANACAFE}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Fuente: Anacafé, El Cafetal n.º 35
             </a>
           </article>
 
           <article className="glass r4-stat-card r4-stat-c">
             <div className="r4-stat-c-copy">
-              <h3>Actuar a tiempo</h3>
-              <p className="r4-illustrative">ILUSTRATIVO, NO SON DATOS</p>
-              <p>Empezar el control al 5 % de incidencia funcionó mejor que esperar al 10 %.</p>
+              <h3>Cuándo actuar</h3>
+              <p>
+                Cada punto es una hoja. Empezar el control al 5 % de hojas con manchas funcionó
+                mejor que esperar al 10 %.
+              </p>
+              <a
+                className="r4-src r4-src-light"
+                href={AVELINO}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Fuente: Avelino et al. 2015
+              </a>
               <a className="r4-src r4-src-light" href={UFV} target="_blank" rel="noopener noreferrer">
                 Fuente: UFV/LOCUS
               </a>
             </div>
             <div className="r4-stat-c-chart">
-              <svg
-                className="r4-area"
-                viewBox="0 0 320 140"
-                preserveAspectRatio="none"
-                role="img"
-                aria-label="Curvas ilustrativas: actuar al 5 % de hojas baja el daño; esperar lo sube"
-              >
-                <path
-                  className="r4-area-line r4-area-draw"
-                  d="M8 34 C 70 44, 120 74, 180 96 S 280 118, 312 122"
-                />
-                <path
-                  className="r4-area-line r4-area-line-late r4-area-draw"
-                  d="M8 118 C 70 112, 120 96, 180 70 S 280 30, 312 18"
-                />
-              </svg>
-              <div className="r4-area-legend">
-                <span>
-                  <i className="r4-key r4-key-solid" />
-                  Si se actúa al 5 % de hojas
-                </span>
-                <span>
-                  <i className="r4-key r4-key-dash" />
-                  Si se espera
-                </span>
+              <div className="r4-thresholds">
+                <figure className="r4-threshold">
+                  <figcaption>Actuar con 5 hojas manchadas de cada 100</figcaption>
+                  <DotGrid hits={5} />
+                </figure>
+                <figure className="r4-threshold">
+                  <figcaption>Esperar a 10 de cada 100</figcaption>
+                  <DotGrid hits={10} />
+                </figure>
               </div>
             </div>
           </article>
 
           <article className="glass r4-stat-card r4-stat-d">
-            <p className="r4-stat-big">+32 % a +38 %</p>
+            <p className="r4-stat-big r4-stat-big--sm">+32 a +38 %</p>
             <p>más producción con control de la roya frente a no controlarla (ensayo de campo, Brasil).</p>
             <a className="r4-src r4-src-light" href={UFV} target="_blank" rel="noopener noreferrer">
               Fuente: UFV
@@ -140,3 +153,4 @@ export function Stats() {
     </section>
   );
 }
+

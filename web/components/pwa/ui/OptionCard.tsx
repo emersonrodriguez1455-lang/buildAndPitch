@@ -32,7 +32,7 @@ export function OptionCard({
         <span className="aa4-option-title">{title}</span>
         {subtitle ? <span className="aa4-option-sub">{subtitle}</span> : null}
       </span>
-      {checked ? <CheckCircle2 className="aa4-option-check" size={20} strokeWidth={1.75} aria-hidden="true" /> : null}
+      {checked ? <CheckCircle2 className="aa4-option-check" size={20} strokeWidth={1.9} aria-hidden="true" /> : null}
     </label>
   );
 }

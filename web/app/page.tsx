@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Fraunces } from "next/font/google";
 import "./landing.css";
 import "./landing-how.css";
+import "./landing-r5.css";
 import { LeafIntro } from "../components/landing/r4/LeafIntro";
 import { Nav } from "../components/landing/r4/Nav";
 import { Hero } from "../components/landing/r4/Hero";
@@ -98,7 +99,6 @@ const JSON_LD = {
       name: "AgroAlerta",
       applicationCategory: "LifestyleApplication",
       operatingSystem: "Web, Android, iOS (navegador)",
-      url: "https://agroalerta.example/",
       inLanguage: "es-GT",
       description:
         "App web para revisar hojas de café con el teléfono, también sin internet, y recibir pasos de manejo para roya y otras señales.",
@@ -145,3 +145,4 @@ export default function LandingPage() {
     </main>
   );
 }
+

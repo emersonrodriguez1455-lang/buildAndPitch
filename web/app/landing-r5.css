@@ -1,0 +1,158 @@
+/* R5 · Stats honestas + créditos cortos. Se carga después de landing.css. */
+
+.r4 .r4-stat-big--sm {
+  font-size: clamp(2rem, 6.5vw, 3.5rem);
+  white-space: nowrap;
+}
+
+/* Tarjeta C: umbrales literales, 100 puntos por rejilla (5 × 20). */
+.r4 .r4-dotgrid {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 4px;
+  max-width: 360px;
+}
+
+.r4 .r4-dot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.r4 .r4-dot.is-hit {
+  background: #fff;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.25);
+}
+
+.r4 .r4-thresholds {
+  display: grid;
+  gap: 20px;
+}
+
+.r4 .r4-threshold {
+  margin: 0;
+}
+
+.r4 .r4-threshold figcaption {
+  font-size: var(--type-meta);
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.r4 .r4-stat-c-copy .r4-src {
+  display: block;
+}
+
+/* Créditos del pie, plegados por defecto. */
+.r4 .r4-credits summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+  border-radius: 8px;
+}
+
+.r4 .r4-credits summary::-webkit-details-marker {
+  display: none;
+}
+
+.r4 .r4-credits summary::marker {
+  content: "";
+}
+
+.r4 .r4-credits summary::after {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  font-weight: 400;
+  line-height: 1;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+  transition: transform 240ms var(--ease-out);
+}
+
+.r4 .r4-credits[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.r4 .r4-credits summary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.r4 .r4-credits ul {
+  columns: 2 14rem;
+  column-gap: 24px;
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-note);
+  color: rgb(255 255 255 / 0.75);
+}
+
+.r4 .r4-credits li {
+  break-inside: avoid;
+  padding: 3px 0;
+}
+
+.r4 .r4-footer-in p {
+  max-width: 70ch;
+}
+
+@media (min-width: 1024px) {
+  .r4 .r4-stat-c-chart {
+    max-width: 420px;
+    justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .r4 .r4-stats .r4-dot.is-hit {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  .r4 .r4-stats.is-in .r4-dot.is-hit {
+    animation: r4-dot-in 420ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 200ms);
+  }
+
+  @keyframes r4-dot-in {
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r4 .r4-stats .r4-dot.is-hit {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .r4 .r4-credits summary::after {
+    transition: none;
+  }
+}
+
+
+/* R5: "Detectar a tiempo" ya no queda gris al llegar a la sección: la revelación termina mientras la línea aún entra. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .r4 .r4-text-reveal span {
+      animation-range: entry var(--word-start, 0%) entry calc(var(--word-end, 40%) + 35%);
+    }
+  }
+}
+
+/* Pulido: los puntos "con mancha" se leen de un vistazo frente al resto. */
+.r4 .r4-dot { background: rgb(255 255 255 / 0.14); }
+.r4 .r4-dot.is-hit { background: #fff; transform: scale(1.35); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.3); }

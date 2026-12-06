@@ -15,7 +15,7 @@ export function NextButton({
     <button type={type ?? "button"} className="aa4-next" onClick={onClick} disabled={disabled}>
       <span className="aa4-next-text">{children}</span>
       <span className="aa4-next-circle">
-        <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+        <ArrowRight size={18} strokeWidth={1.9} aria-hidden="true" />
       </span>
     </button>
   );
