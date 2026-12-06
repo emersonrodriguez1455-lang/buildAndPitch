@@ -85,6 +85,14 @@ def _migrate_sqlite_columns(engine: Engine) -> None:
             )
         if "root_diagnosis_id" not in existing:
             connection.exec_driver_sql("ALTER TABLE diagnoses ADD COLUMN root_diagnosis_id INTEGER")
+        for column, ddl in (
+            ("lat", "REAL"),
+            ("lon", "REAL"),
+            ("accuracy_m", "REAL"),
+            ("captured_at", "DATETIME"),
+        ):
+            if column not in existing:
+                connection.exec_driver_sql(f"ALTER TABLE diagnoses ADD COLUMN {column} {ddl}")
         connection.exec_driver_sql(
             "UPDATE diagnoses SET root_diagnosis_id = id WHERE root_diagnosis_id IS NULL"
         )

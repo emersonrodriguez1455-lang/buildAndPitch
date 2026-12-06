@@ -148,12 +148,16 @@ def test_diagnose_does_not_invent_result(client: TestClient, sample_image_bytes:
     assert "segunda opinión" in response.json()["detail"].lower()
 
 
-def test_model_latest_reports_no_phone_model(client: TestClient):
+def test_model_latest_reports_phone_model_and_no_server(client: TestClient):
     response = client.get("/api/model/latest")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["on_device_model"] is False
+    assert payload["on_device_model"] is True
+    assert payload["url"] == "/models/convnext-small-int8.onnx"
+    assert len(payload["sha256"]) == 64
     assert payload["available"] is False
+    assert payload["server_second_opinion"]["available"] is False
+    assert payload["lite_available"] is True
 
 
 def test_model_metrics_disclaimer(client: TestClient):
@@ -162,3 +166,22 @@ def test_model_metrics_disclaimer(client: TestClient):
     payload = response.json()
     assert payload["verification_status"] == "reported_by_authors_not_independently_verified"
     assert payload["local_evaluation"]["status"] == "pending"
+
+
+def test_phone_models_match_files_on_disk():
+    """Bytes y sha256 publicados en /model/latest son los de los archivos reales."""
+    import hashlib
+    from pathlib import Path
+
+    from app.core.phone_models import PHONE_MODELS
+
+    public = Path(__file__).resolve().parents[2] / "web" / "public"
+    assert {m["tier"] for m in PHONE_MODELS} == {"full", "lite"}
+    for m in PHONE_MODELS:
+        f = public / m["url"].lstrip("/")
+        if not f.exists():  # en la imagen Docker no va la web
+            continue
+        assert f.stat().st_size == m["bytes"]
+        assert hashlib.sha256(f.read_bytes()).hexdigest() == m["sha256"]
+    lite = next(m for m in PHONE_MODELS if m["tier"] == "lite")
+    assert lite["bytes"] <= 15 * 1024 * 1024

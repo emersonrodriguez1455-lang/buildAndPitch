@@ -8,7 +8,7 @@
   - Clases, en orden: Berry Blotch, Cercospora Brown Eye Spot, Healthy, Leaf Miner, Phoma, Red Spider Mite, Rust.
   - No se publica el fp32 (el ONNX sin cuantizar pesaba 198 MB y se borró).
   - Comprobación de exportación, no de exactitud: un tensor al azar dio el mismo argmax en PyTorch y en el ONNX int8. La diferencia máxima de logits fue 0.09. No es una prueba de campo.
-- **Ligero:** no está. Hace falta destilar ConvNeXt-Atto o Femto. Sin ese archivo, el teléfono justo guarda la foto y espera al servidor.
+- **Ligero:** MobileNetV3-Large destilado del ConvNeXt, pesos int8, 4,4 MB (`web/public/models/mobilenetv3-large-w8.onnx`). Números reales y límites en `research/MODELO-LIVIANO.md`. Si no está bajado, la foto queda en cola para el servidor.
 - El runtime (`onnxruntime-web`) y el modelo se cargan solo en `/app`.
 
 ## Cómo elige el teléfono
