@@ -1,0 +1,27 @@
+.r4-step-photo {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-xl);
+  margin-top: var(--space-sm);
+  border: 1px solid var(--line);
+}
+
+.r4-step-photo--result {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (min-width: 1024px) {
+  .r4-step-photo {
+    display: none;
+  }
+
+  .r4 .r4-step {
+    min-height: 56vh;
+    align-content: center;
+  }
+}

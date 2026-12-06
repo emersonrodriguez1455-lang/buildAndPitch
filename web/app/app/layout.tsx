@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
 import "../app.css";
+
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Tu café",
@@ -7,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function AppSectionLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <div className={archivo.variable}>{children}</div>;
 }

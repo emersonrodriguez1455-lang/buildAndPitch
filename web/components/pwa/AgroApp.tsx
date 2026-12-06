@@ -1,106 +1,78 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Check, Cloud, Sprout } from "lucide-react";
-import { Logo } from "../brand/Logo";
+import {
+  ArrowLeft,
+  Camera,
+  Check,
+  Cloud,
+  CloudDownload,
+  Database,
+  Download,
+  FileText,
+  Images,
+  Info,
+  MapPin,
+  MapPinned,
+  Plus,
+  ShieldCheck,
+  Sprout,
+  Trash2,
+  Upload,
+  Volume2,
+} from "lucide-react";
 import { infoFor, voiceLine, type Light } from "../../lib/catalog";
 import { buildBackup, replaceWithBackup, type BackupFile } from "../../lib/backup";
+import { GEO_PREF_KEY, mapsLink, parseGeoPref, shouldAskConsent, validGeo, type GeoPref } from "../../lib/location";
+import { captureGeoForScan, setGeoPref } from "../../lib/location-store";
+import { Logo } from "../brand/Logo";
 import { getDb, type Farm, type Plot, type Scan } from "../../lib/db";
 import { clearDemo, loadDemo } from "../../lib/demo";
 import { countsByLabel, farmCards } from "../../lib/stats";
 import { flushQueue } from "../../lib/sync";
 import { classifyLeaf, cachedModel, downloadModel, liteFileExists } from "../../lib/model/run";
 import { FULL_BYTES, LITE_BYTES, mbLabel, suggestTier, type Tier } from "../../lib/model/tier";
+import { tipsFor } from "../../lib/tips";
+import { BeanLoader } from "./ui/BeanLoader";
+import { BottomNav } from "./ui/BottomNav";
+import { Chip } from "./ui/Chip";
+import { ConfidenceRing } from "./ui/ConfidenceRing";
+import { ExpertNote } from "./ui/ExpertNote";
+import { Eyebrow } from "./ui/Eyebrow";
+import { ListRow } from "./ui/ListRow";
+import { LocationConsent } from "./ui/LocationConsent";
+import { NextButton } from "./ui/NextButton";
+import { OptionCard } from "./ui/OptionCard";
+import { ScanLine } from "./ui/ScanLine";
+import { Segmented } from "./ui/Segmented";
+import { Semaforo } from "./ui/Semaforo";
+import { StepBar } from "./ui/StepBar";
+import { TipList } from "./ui/TipList";
+import { Viewfinder } from "./ui/Viewfinder";
 
 type Tab = "scan" | "cafe" | "history" | "more" | "settings" | "ask" | "named" | "mode" | "guide" | "place" | "result" | "model";
+type GeoConsent = GeoPref;
+type Vista = "inicio" | "camara" | "analizando" | "resultado" | "resultado-sana" | "resultado-dudoso" | "cosechas" | "parcela" | "ubicacion" | "ajustes" | "bienvenida" | "analizando-1" | "analizando-3";
 
-const DOT_CLASS: Record<Light, string> = {
-  ok: "dot-ok",
-  watch: "dot-watch",
-  act: "dot-act",
-  wait: "dot-watch",
-};
+const DEMO_PHOTO = "/photos/r2/hoja-roya-800.webp";
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MONTHS_LONG = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const DAYS = ["DOMINGO", "LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO"];
 
-function Photo({ blob, fill = false }: { blob?: Blob; fill?: boolean }) {
+function Photo({ blob, fill = false, src }: { blob?: Blob; fill?: boolean; src?: string }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
-    if (!blob) return;
+    if (!blob) {
+      setUrl("");
+      return;
+    }
     const next = URL.createObjectURL(blob);
     setUrl(next);
     return () => URL.revokeObjectURL(next);
   }, [blob]);
-  if (!url) return null;
-  return <img alt="Hoja que acabás de tomar" className={fill ? "fill-photo" : "aa-photo"} src={url} />;
-}
-
-function NavGlyph({ name }: { name: "scan" | "cafe" | "settings" }) {
-  if (name === "cafe") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 20V10M12 20V4M20 20v-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (name === "settings") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path
-          d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"
-          fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <g transform="rotate(-20 12 12)">
-        <ellipse cx="12" cy="12" rx="6" ry="9" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path d="M12 4c-3 4 3 6 0 9s3 5 0 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
-
-function StepIcon({ index }: { index: number }) {
-  const common = {
-    width: 32,
-    height: 32,
-    viewBox: "0 0 32 32",
-    "aria-hidden": true as const,
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-  if (index === 1) {
-    // Tijeras de poda
-    return (
-      <svg {...common}>
-        <circle cx="9" cy="23" r="4" />
-        <circle cx="23" cy="23" r="4" />
-        <path d="M12 20 24 5M20 20 8 5M16 14l1.5 2" />
-      </svg>
-    );
-  }
-  if (index === 2) {
-    // Gota / frasco de fungicida
-    return (
-      <svg {...common}>
-        <path d="M16 4c4 6 8 9.5 8 14a8 8 0 0 1-16 0c0-4.5 4-8 8-14z" />
-        <path d="M12 19a4 4 0 0 0 4 4" />
-      </svg>
-    );
-  }
-  // Regadera
-  return (
-    <svg {...common}>
-      <path d="M7 13h13l-1.5 12h-10L7 13z" />
-      <path d="M20 15l6-5M23 12l3-2M9 13V9a4 4 0 0 1 8 0" />
-      <path d="M7 16H4a3 3 0 0 0 0 6h3.5" />
-    </svg>
-  );
+  const source = url || src || "";
+  if (!source) return null;
+  return <img alt="Hoja que acabás de tomar" className={fill ? "aa4-fill-photo" : "aa4-photo"} src={source} loading="lazy" decoding="async" />;
 }
 
 function ago(iso: string): string {
@@ -108,6 +80,72 @@ function ago(iso: string): string {
   if (days <= 0) return "hoy";
   if (days === 1) return "ayer";
   return `hace ${days} días`;
+}
+
+function shortDate(iso: string): string {
+  const date = new Date(iso);
+  return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+}
+
+function percent(scan: Scan): number {
+  return Math.round((scan.confidence ?? 0) * 100);
+}
+
+function confidenceText(scan: Scan): string {
+  return scan.confidence === null ? "" : `${percent(scan)} %`;
+}
+
+function lightWord(light: Light): string {
+  if (light === "ok") return "SANA";
+  if (light === "watch") return "VIGILAR";
+  if (light === "act") return "ACTUAR";
+  return "EN ESPERA";
+}
+
+function geoLabel(pref: GeoPref): string {
+  return pref === "allow" ? "Permitido por vos" : pref === "deny" ? "No se guarda" : "Sin decidir";
+}
+
+function hasGeo(scan: Scan): boolean {
+  return validGeo({ lat: scan.lat ?? undefined, lon: scan.lon ?? undefined });
+}
+
+function mapUrl(scan: Scan): string {
+  if (!hasGeo(scan)) return "";
+  return mapsLink({ lat: scan.lat as number, lon: scan.lon as number });
+}
+
+function readVista(): Vista | null {
+  if (typeof window === "undefined") return null;
+  const value = new URLSearchParams(window.location.search).get("vista");
+  const allowed: Vista[] = ["inicio", "camara", "analizando", "analizando-1", "analizando-3", "resultado", "resultado-sana", "resultado-dudoso", "cosechas", "parcela", "ubicacion", "ajustes", "bienvenida"];
+  return allowed.includes(value as Vista) ? (value as Vista) : null;
+}
+
+function demoScan(kind: "resultado" | "resultado-sana" | "resultado-dudoso"): Scan {
+  const roya = kind !== "resultado-sana";
+  return {
+    id: -1,
+    farmId: -1,
+    plotId: -1,
+    status: "listo",
+    className: roya ? "Rust" : "Healthy",
+    label: roya ? "Roya" : "Sana",
+    light: roya ? "act" : "ok",
+    confidence: kind === "resultado" ? 0.82 : kind === "resultado-sana" ? 0.91 : 0.48,
+    today: infoFor(roya ? "Rust" : "Healthy").today,
+    days: roya ? 7 : 14,
+    createdAt: "2026-12-03T15:00:00.000Z",
+    reminderAt: null,
+    example: true,
+    parentId: null,
+    note: "EJEMPLO",
+    alts: roya ? [{ label: "Ojo pardo", pct: 11 }] : [],
+    lat: 14.657,
+    lon: -90.819,
+    accuracyM: 12,
+    capturedAt: "2026-12-03T15:00:00.000Z",
+  };
 }
 
 export function AgroApp() {
@@ -137,11 +175,25 @@ export function AgroApp() {
   const [hintOff, setHintOff] = useState(false);
   const [cam, setCam] = useState<"unknown" | "ok" | "no">("unknown");
   const [stepTick, setStepTick] = useState(0);
+  const [slow, setSlow] = useState(false);
   const [beanOn, setBeanOn] = useState(false);
   const [leafKey, setLeafKey] = useState(0);
+  const [name, setName] = useState("");
+  const [nameDraft, setNameDraft] = useState("");
+  const [geoConsent, setGeoConsent] = useState<GeoConsent>("ask");
+  const [geoOpen, setGeoOpen] = useState(false);
+  const [geoState, setGeoState] = useState("Sin decidir");
+  const [pendingCapture, setPendingCapture] = useState<(() => void) | null>(null);
+  const [cosechasView, setCosechasView] = useState<"parcelas" | "historial">("parcelas");
+  const [historyView, setHistoryView] = useState<"semana" | "antes">("semana");
+  const [detailPlot, setDetailPlot] = useState<number | null>(null);
+  const [vista, setVista] = useState<Vista | null>(null);
+  const [vistaDemoReady, setVistaDemoReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const leafTimer = useRef<number | null>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const shutterRef = useRef<HTMLInputElement>(null);
   const api = process.env.NEXT_PUBLIC_API_URL ?? "";
 
   const goTab = useCallback((next: Tab) => {
@@ -157,6 +209,7 @@ export function AgroApp() {
 
   useEffect(() => () => {
     if (leafTimer.current) window.clearTimeout(leafTimer.current);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
   }, []);
 
   const reload = useCallback(async () => {
@@ -176,6 +229,10 @@ export function AgroApp() {
     if (map.modelTier === "lite" || map.modelTier === "full") setTier(map.modelTier);
     setModelReady(map.modelReady === "1");
     setHintOff(map.modelHint === "0");
+    setName(map.name ?? "");
+    const pref = parseGeoPref(map[GEO_PREF_KEY]);
+    setGeoConsent(pref);
+    setGeoState(geoLabel(pref));
     return map;
   }, []);
 
@@ -189,11 +246,46 @@ export function AgroApp() {
         await getDb().meta.put({ key: "modelTier", value: suggested });
         setTier(suggested);
       }
-      // Siempre abre en Escanear, haya o no registro previo.
       setTab("scan");
       setLiteReady(await liteFileExists().catch(() => false));
       setReady(true);
       setOnline(navigator.onLine);
+      const forced = readVista();
+      if (forced) {
+        setVista(forced);
+        if (forced !== "bienvenida" && forced !== "camara" && forced !== "ubicacion") {
+          await loadDemo();
+          const demoMap = await reload();
+          if (!live) return;
+          if (!demoMap.name) setName("Emerson");
+        }
+        if (forced === "camara") setTab("guide");
+        if (forced === "cosechas") setTab("cafe");
+        if (forced === "ajustes") setTab("settings");
+        if (forced === "bienvenida") {
+          setOnStep(1);
+          setTab("ask");
+        }
+        if (forced === "ubicacion") setGeoOpen(true);
+        if (forced === "resultado" || forced === "resultado-sana" || forced === "resultado-dudoso") {
+          setActive(demoScan(forced));
+          setReviewing(false);
+          setTab("result");
+        }
+        if (forced === "analizando" || forced === "analizando-1" || forced === "analizando-3") {
+          setActive(demoScan("resultado"));
+          setReviewing(true);
+          setStepTick(forced === "analizando-1" ? 0 : forced === "analizando-3" ? 4 : 1);
+          setTab("result");
+        }
+        if (forced === "parcela") {
+          const db = getDb();
+          const first = await db.plots.toArray();
+          setDetailPlot(first[0]?.id ?? null);
+          setTab("more");
+        }
+        setVistaDemoReady(true);
+      }
     })();
     const on = () => setOnline(true);
     const off = () => setOnline(false);
@@ -212,6 +304,11 @@ export function AgroApp() {
       if (n) void reload();
     });
   }, [api, online, ready, reload]);
+
+  useEffect(() => {
+    if (tab !== "guide" || cam !== "ok") return;
+    if (videoRef.current && streamRef.current) videoRef.current.srcObject = streamRef.current;
+  }, [cam, tab]);
 
   const cards = useMemo(
     () =>
@@ -265,6 +362,25 @@ export function AgroApp() {
     goTab("scan");
   }
 
+  function requestCapture(action: () => void) {
+    if (!shouldAskConsent(geoConsent)) {
+      action();
+      return;
+    }
+    setPendingCapture(() => action);
+    setGeoOpen(true);
+  }
+
+  async function decideGeo(decision: Exclude<GeoConsent, "ask">) {
+    await setGeoPref(decision);
+    setGeoConsent(decision);
+    setGeoState(geoLabel(decision));
+    setGeoOpen(false);
+    const action = pendingCapture;
+    setPendingCapture(null);
+    action?.();
+  }
+
   async function startScan(follow?: number) {
     setParentId(follow ?? null);
     setNote("");
@@ -284,15 +400,19 @@ export function AgroApp() {
   }
 
   useEffect(() => {
-    if (!reviewing) return;
+    if (!reviewing || vista?.startsWith("analizando")) return;
+    // Fases del grano (SPEC §A3): 1 preparar (500 ms) → 2 modelo → 3 consejos → maduro. Las fases 3 y 4 las marca analyze().
     setStepTick(0);
-    const a = window.setTimeout(() => setStepTick(1), 800);
-    const b = window.setTimeout(() => setStepTick(2), 1700);
+    setSlow(false);
+    const a = window.setTimeout(() => setStepTick((t) => Math.max(t, 1)), 500);
+    const b = window.setTimeout(() => setSlow(true), 6000);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
     };
-  }, [reviewing]);
+  }, [reviewing, vista]);
+
+
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -322,6 +442,8 @@ export function AgroApp() {
     const db = getDb();
     const plot = await db.plots.get(chosenPlot);
     if (!plot) return;
+    // Ubicación (lib/location-store): nunca bloquea; la foto se guarda ya y las coordenadas llegan después.
+    const geoPending = captureGeoForScan();
     const id = await db.scans.add({
       farmId: plot.farmId,
       plotId: chosenPlot,
@@ -339,6 +461,7 @@ export function AgroApp() {
       parentId,
       note,
     });
+    void geoPending.then((fields) => (fields.lat !== null ? db.scans.update(id, fields).then(() => undefined) : undefined)).catch(() => undefined);
     const saved = await db.scans.get(id);
     setActive(saved ?? null);
     setTab("result");
@@ -354,6 +477,7 @@ export function AgroApp() {
           className: hit.className,
           label: hit.label,
           light: hit.light,
+          confidence: hit.top[0] ? hit.top[0].pct / 100 : null,
           today: hit.clear ? hit.today : ["Hay duda. Sacá otra foto con más luz.", ...hit.today.slice(0, 2)],
           days: hit.days,
           reminderAt: when.toISOString(),
@@ -397,7 +521,11 @@ export function AgroApp() {
     const again = await db.scans.get(id);
     if (again) setActive(again);
     const waited = Date.now() - startedAt;
-    if (waited < 2500) await new Promise((resolve) => setTimeout(resolve, 2500 - waited));
+    if (waited < 1800) await new Promise((resolve) => setTimeout(resolve, 1800 - waited));
+    setStepTick(3); // 75 → 100 % en 400 ms
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    setStepTick(4); // madura: café → cereza
+    await new Promise((resolve) => setTimeout(resolve, 750));
     setReviewing(false);
   }
 
@@ -409,10 +537,10 @@ export function AgroApp() {
     window.speechSynthesis.speak(utter);
   }
 
-  async function addPlace(name: string) {
+  async function addPlace(nameValue: string) {
     const db = getDb();
     const farmId = await db.farms.add({
-      name,
+      name: nameValue,
       department: "Por anotar",
       municipality: "",
       location: "",
@@ -422,7 +550,7 @@ export function AgroApp() {
     });
     const id = await db.plots.add({
       farmId,
-      name,
+      name: nameValue,
       variety: "",
       areaHa: null,
       altitude: null,
@@ -472,61 +600,159 @@ export function AgroApp() {
   );
   const maxLabel = byLabel.reduce((max, row) => Math.max(max, row.count), 0);
   const navHidden = tab === "guide" || tab === "place" || reviewing || tab === "ask" || tab === "named" || tab === "mode" || tab === "model" || tab === "result";
-  const activeNav: "scan" | "cafe" | "settings" = tab === "cafe" || tab === "history" || tab === "more" ? "cafe" : tab === "settings" ? "settings" : "scan";
+  const activeNav: "inicio" | "cosechas" | "ajustes" = tab === "cafe" || tab === "history" || tab === "more" ? "cosechas" : tab === "settings" ? "ajustes" : "inicio";
+  const activePlot = plots.find((plot) => plot.id === active?.plotId);
+  const activeFarm = farms.find((farm) => farm.id === active?.farmId);
+  const detail = plots.find((plot) => plot.id === detailPlot) ?? null;
+  const detailFarm = farms.find((farm) => farm.id === detail?.farmId);
+  const detailScans = detail ? scans.filter((scan) => scan.plotId === detail.id) : [];
+  const activeTips = active ? tipsFor(active.className ?? (active.light === "wait" ? "wait" : null)) : [];
+  const shownTips = active?.light === "wait" ? activeTips : activeTips.slice(0, 3);
+  const lowConfidence = active?.confidence !== null && active?.confidence !== undefined && active.confidence < 0.6;
+  const expertDelay = 400 + shownTips.length * 160 + 200;
+  const now = new Date();
+  const dateLine = `${DAYS[now.getDay()]} ${now.getDate()} DE ${MONTHS_LONG[now.getMonth()].toUpperCase()}`;
+  const selectedPlotLabel = plots.find((plot) => plot.id === plotId)?.name ?? plots[0]?.name;
+  const monthBars = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    return { label: MONTHS[date.getMonth()], count: detailScans.filter((scan) => scan.createdAt.startsWith(key)).length };
+  });
+  const maxMonth = Math.max(1, ...monthBars.map((bar) => bar.count));
+  const weekAgo = Date.now() - 7 * 86400000;
+  const agendaScans = shownHistory.filter((scan) => historyView === "semana" ? new Date(scan.createdAt).getTime() >= weekAgo || scan.example : new Date(scan.createdAt).getTime() < weekAgo || scan.example);
 
-  if (!ready) {
+  function openScan(scan: Scan) {
+    setActive(scan);
+    setReviewing(false);
+    setTab("result");
+  }
+
+  function openPlot(id: number) {
+    setDetailPlot(id);
+    setPlotId(id);
+    setTab("more");
+  }
+
+  function geoRow(scan: Scan) {
+    if (!hasGeo(scan)) return null;
     return (
-      <div className="aa">
-        <p className="aa-loading">Cargando tu café…</p>
+      <div className="aa4-geo-row">
+        <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
+        <span>Ubicación guardada{scan.accuracyM != null ? ` · ±${Math.round(scan.accuracyM)} m` : ""}</span>
+        {online ? (
+          <a href={mapUrl(scan)} target="_blank" rel="noreferrer">Ver en el mapa</a>
+        ) : (
+          <span className="aa4-geo-off">Se ve cuando haya señal</span>
+        )}
+      </div>
+    );
+  }
+
+  function agenda(scan: Scan) {
+    const date = new Date(scan.createdAt);
+    return (
+      <button type="button" className="aa4-agenda" key={scan.id} onClick={() => openScan(scan)}>
+        <span className="aa4-agenda-date">
+          <strong>{date.getDate()}</strong>
+          <small>{MONTHS[date.getMonth()]}</small>
+        </span>
+        <span className="aa4-agenda-copy">
+          <strong>{scan.label}</strong>
+          <small>{[confidenceText(scan), `${scan.today.length} consejos`].filter(Boolean).join(" · ")}</small>
+          {hasGeo(scan) ? <small className="aa4-agenda-geo"><MapPin size={14} strokeWidth={1.75} aria-hidden="true" />Con ubicación</small> : null}
+        </span>
+        <Chip tone={scan.light === "wait" ? "neutral" : scan.light}>{lightWord(scan.light)}</Chip>
+      </button>
+    );
+  }
+
+  if (!ready || (vista && !vistaDemoReady && vista !== "bienvenida" && vista !== "camara" && vista !== "ubicacion")) {
+    return (
+      <div className="aa4">
+        <p className="aa4-loading">Cargando tu café…</p>
       </div>
     );
   }
 
   return (
-    <div id="app-root" className="aa">
-      <header className="aa-head">
-        <span className="aa-brand"><Logo size={28} word /></span>
-        <span className={online ? "aa-online" : "aa-online is-off"}>
-          <i aria-hidden="true" />
-          {online ? "Con señal" : "Sin señal"}
-        </span>
-      </header>
+    <div id="app-root" className="aa4">
+      <input ref={galleryRef} className="aa4-sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
+      <input ref={shutterRef} className="aa4-sr-only" type="file" accept="image/*" capture="environment" onChange={(e) => onPhoto(e.target.files?.[0])} />
 
-      <main className={navHidden ? "aa-main aa-main-flush" : "aa-main"}>
+      {tab !== "guide" && tab !== "ask" && tab !== "named" && tab !== "mode" ? (
+        <header className="aa4-head">
+          <span className="aa4-brand"><Logo compact size={24} priority /></span>
+          <span className={online ? "aa4-online" : "aa4-online is-off"}>
+            <i aria-hidden="true" />
+            {online ? "Con señal" : "Sin señal"}
+          </span>
+        </header>
+      ) : null}
+
+      <main className={navHidden ? "aa4-main aa4-main-flush" : "aa4-main"}>
         {tab === "ask" && (
-          <section className="aa-screen">
-            <div className="progress" aria-hidden="true"><span style={{ width: onStep === 1 ? "40%" : "100%" }} /></div>
-            <div className="aa-block">
-              <h1 className="aa-title">¿Tenés fincas o parcelas?</h1>
-              <p className="aa-sub">Así guardamos cada hoja en su lugar. Es opcional.</p>
-            </div>
-            <button type="button" className={pick === "si" ? "choice on" : "choice"} onClick={() => { setPick("si"); setOnStep(1); }}>
-              <span className="icon-bubble"><Sprout size={28} /></span>
-              <span className="choice-copy"><strong>Sí</strong><span>Tengo dónde guardar las hojas.</span></span>
-              {pick === "si" ? <span className="mark"><Check size={14} /></span> : <span className="ring" />}
-            </button>
-            <button type="button" className={pick === "no" ? "choice on" : "choice"} onClick={() => setPick("no")}>
-              <span className="icon-bubble"><Camera size={28} /></span>
-              <span className="choice-copy"><strong>No, solo quiero escanear</strong><span>Sin armar fincas ahora.</span></span>
-              {pick === "no" ? <span className="mark"><Check size={14} /></span> : <span className="ring" />}
-            </button>
-            <button type="button" className="btn-solid" disabled={!pick} onClick={() => (pick === "si" ? setTab("named") : chooseMode("parcela"))}>Seguir</button>
-            <button type="button" className="text-link" onClick={() => chooseMode("parcela")}>Saltar</button>
-            <button type="button" className="text-link text-link-quiet" onClick={() => goTab("scan")}>Volver a escanear</button>
+          <section className="aa4-screen aa4-onboarding">
+            <StepBar step={onStep} total={3} />
+            {onStep === 1 ? (
+              <>
+                <figure className="aa4-onboarding-photo">
+                  <img src="/photos/r4/hero-roya-kiambu-768.webp" alt="Hoja de café con manchas de roya" width={768} height={512} decoding="async" />
+                  <span className="aa4-onboarding-logo"><Logo compact size={22} tone="dark" priority /></span>
+                </figure>
+                <div className="aa4-onboarding-copy is-top">
+                  <h1>Hola. Revisemos tu café.</h1>
+                  <p>Con una foto de la hoja te decimos qué puede tener y qué hacer hoy.</p>
+                </div>
+                <NextButton onClick={() => setOnStep(2)}>Seguir</NextButton>
+              </>
+            ) : null}
+            {onStep === 2 ? (
+              <>
+                <button type="button" className="aa4-back" onClick={() => setOnStep(1)}><ArrowLeft size={18} aria-hidden="true" />Atrás</button>
+                <div className="aa4-onboarding-copy">
+                  <h1>¿Cómo es tu cafetal?</h1>
+                </div>
+                <div className="aa4-options">
+                  <OptionCard name="cafetal" value="parcela" checked={pick === "no"} onChange={() => setPick("no")} icon={<Sprout size={24} strokeWidth={1.75} />} title="Una parcela" subtitle="Tengo un terreno pequeño" />
+                  <OptionCard name="cafetal" value="fincas" checked={pick === "si"} onChange={() => setPick("si")} icon={<MapPinned size={24} strokeWidth={1.75} />} title="Una finca con parcelas" subtitle="Quiero ordenarlo por partes" />
+                </div>
+                <NextButton disabled={!pick} onClick={() => setOnStep(3)}>Seguir</NextButton>
+              </>
+            ) : null}
+            {onStep === 3 ? (
+              <>
+                <div className="aa4-row-between">
+                  <button type="button" className="aa4-back" onClick={() => setOnStep(2)}><ArrowLeft size={18} aria-hidden="true" />Atrás</button>
+                  <button type="button" className="aa4-text-btn" onClick={() => chooseMode(pick === "si" ? "fincas" : "parcela")}>Saltar</button>
+                </div>
+                <div className="aa4-onboarding-copy">
+                  <h1>¿Cómo te llamamos?</h1>
+                  <label className="aa4-field-label">
+                    Tu nombre
+                    <input className="aa4-field" value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} placeholder="Escribí tu nombre" autoComplete="name" />
+                  </label>
+                </div>
+                <NextButton onClick={async () => {
+                  const clean = nameDraft.trim();
+                  if (clean) {
+                    await getDb().meta.put({ key: "name", value: clean });
+                    setName(clean);
+                  }
+                  await chooseMode(pick === "si" ? "fincas" : "parcela");
+                }}>Empezar</NextButton>
+              </>
+            ) : null}
           </section>
         )}
 
         {tab === "named" && (
-          <section className="aa-screen">
-            <div className="progress" aria-hidden="true"><span style={{ width: "100%" }} /></div>
-            <h1 className="aa-title">¿Cómo se llama?</h1>
-            <input className="field" value={farmName} onChange={(e) => setFarmName(e.target.value)} placeholder="Nombre de tu finca o parcela" />
-            <div className="aa-row">
-              {["Chica", "Mediana", "Grande"].map((size) => (
-                <button key={size} type="button" className={farmSize === size ? "chip is-on" : "chip"} onClick={() => setFarmSize(size)}>{size}</button>
-              ))}
-            </div>
-            <button type="button" className="btn-solid" disabled={!farmName.trim()} onClick={async () => {
+          <section className="aa4-screen">
+            <StepBar step={3} total={3} />
+            <h1>¿Cómo se llama?</h1>
+            <input className="aa4-field" value={farmName} onChange={(e) => setFarmName(e.target.value)} placeholder="Nombre de tu finca o parcela" />
+            <Segmented value={farmSize} label="Tamaño de la finca" options={[{ value: "Chica", label: "Chica" }, { value: "Mediana", label: "Mediana" }, { value: "Grande", label: "Grande" }]} onChange={setFarmSize} />
+            <NextButton disabled={!farmName.trim()} onClick={async () => {
               const db = getDb();
               const farmId = await db.farms.add({
                 name: farmName.trim(),
@@ -542,31 +768,27 @@ export function AgroApp() {
               await db.meta.put({ key: "onboarded", value: "1" });
               await reload();
               goTab("scan");
-            }}>Guardar mi lote</button>
-            <button type="button" className="text-link" onClick={() => chooseMode("parcela")}>Saltar</button>
+            }}>Guardar mi lote</NextButton>
+            <button type="button" className="aa4-text-btn" onClick={() => chooseMode("parcela")}>Saltar</button>
           </section>
         )}
 
         {tab === "mode" && (
-          <section className="aa-screen">
-            <h1 className="aa-title">¿Una parcela o varias fincas?</h1>
-            <button type="button" className="card" onClick={() => chooseMode("parcela")}>
-              <strong className="card-title">Tengo mi parcela</strong>
-              <span>Una sola hoja de ruta. Menos botones.</span>
-            </button>
-            <button type="button" className="card" onClick={() => chooseMode("fincas")}>
-              <strong className="card-title">Manejo varias fincas</strong>
-              <span>Elegís de qué finca es la hoja.</span>
-            </button>
-            <button type="button" className="text-link text-link-quiet" onClick={() => goTab("scan")}>Volver</button>
+          <section className="aa4-screen">
+            <h1>¿Una parcela o varias fincas?</h1>
+            <div className="aa4-options">
+              <OptionCard name="mode" value="parcela" checked={mode === "parcela"} onChange={() => void chooseMode("parcela")} icon={<Sprout size={24} strokeWidth={1.75} />} title="Tengo mi parcela" subtitle="Una sola hoja de ruta. Menos botones." />
+              <OptionCard name="mode" value="fincas" checked={mode === "fincas"} onChange={() => void chooseMode("fincas")} icon={<MapPinned size={24} strokeWidth={1.75} />} title="Manejo varias fincas" subtitle="Elegís de qué finca es la hoja." />
+            </div>
+            <button type="button" className="aa4-text-btn" onClick={() => goTab("scan")}>Volver</button>
           </section>
         )}
 
         {tab === "model" && (
-          <section className="aa-screen">
-            <p className="aa-eyebrow">Modelo en el teléfono</p>
-            <h1 className="aa-title">{tier === "full" ? "Modelo completo" : "Modelo ligero"}</h1>
-            <p className="aa-sub">
+          <section className="aa4-screen">
+            <Eyebrow>MODELO EN EL TELÉFONO</Eyebrow>
+            <h1>{tier === "full" ? "Modelo completo" : "Modelo ligero"}</h1>
+            <p className="aa4-sub">
               {tier === "full"
                 ? `Pesa ${mbLabel(FULL_BYTES)}. Se baja una vez. Después la hoja se mira sin señal.`
                 : liteReady
@@ -574,13 +796,13 @@ export function AgroApp() {
                   : "El modelo ligero todavía no está. La foto espera y el servidor la mira cuando hay señal."}
             </p>
             {progress > 0 && progress < 1 ? (
-              <div className="aa-block">
+              <div className="aa4-block">
                 <p>Bajando… {Math.round(progress * (tier === "full" ? FULL_BYTES : LITE_BYTES) / (1024 * 1024))} MB</p>
-                <div className="track"><div className="track-fill" style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+                <div className="aa4-track"><div style={{ transform: `scaleX(${progress})` }} /></div>
               </div>
             ) : null}
             {tier === "full" || liteReady ? (
-              <button type="button" className="btn-solid" onClick={() => {
+              <NextButton onClick={() => {
                 setProgress(0.01);
                 downloadModel(tier, setProgress).then(async () => {
                   await getDb().meta.put({ key: "modelReady", value: "1" });
@@ -588,428 +810,421 @@ export function AgroApp() {
                   setModelReady(true);
                   goTab("settings");
                 }).catch(() => setProgress(0));
-              }}>Bajar {tier === "full" ? mbLabel(FULL_BYTES) : mbLabel(LITE_BYTES)}</button>
+              }}>Bajar {tier === "full" ? mbLabel(FULL_BYTES) : mbLabel(LITE_BYTES)}</NextButton>
             ) : (
-              <button type="button" className="btn-solid" onClick={async () => {
+              <NextButton onClick={async () => {
                 await getDb().meta.put({ key: "modelReady", value: "1" });
                 await getDb().meta.put({ key: "modelTier", value: "lite" });
                 setModelReady(true);
                 goTab("settings");
-              }}>Seguir sin bajar nada</button>
+              }}>Seguir sin bajar nada</NextButton>
             )}
-            <button type="button" className="text-link text-link-quiet" onClick={() => goTab("settings")}>Volver a Ajustes</button>
+            <button type="button" className="aa4-text-btn" onClick={() => goTab("settings")}>Volver a Ajustes</button>
           </section>
         )}
 
         {tab === "scan" && (
-          <section className="aa-screen">
-            <div className="aa-block">
-              <h1 className="aa-title">Escanear</h1>
-              <p className="aa-sub">Una hoja, de cerca, con luz.</p>
+          <section className="aa4-screen aa4-home">
+            <div className="aa4-greeting">
+              <p>{dateLine}</p>
+              <h1>{name ? `Hola, ${name}` : "Hola"}</h1>
             </div>
-
-            <div className="aa-bean-zone">
-              <button
-                type="button"
-                className={beanOn ? "bean-btn is-on" : "bean-btn"}
-                aria-label="Escanear una hoja con la cámara"
-                onPointerDown={() => setBeanOn(true)}
-                onClick={() => startScan()}
-              >
-                <svg className="bean-svg" viewBox="0 0 80 112" aria-hidden="true">
-                  <defs>
-                    <clipPath id="aaBean">
-                      <ellipse cx="40" cy="56" rx="27" ry="46" />
-                    </clipPath>
-                  </defs>
-                  <ellipse className="bean-shell" cx="40" cy="56" rx="27" ry="46" />
-                  <g clipPath="url(#aaBean)">
-                    <rect className="bean-ink" x="6" y="6" width="68" height="100" />
-                  </g>
-                  <path className="bean-cut" d="M40 16c-9 14 9 22 0 36s9 22 0 38" />
-                </svg>
-              </button>
-              <span className="aa-bean-label">Escanear</span>
-            </div>
-
-            <label className="text-link">
-              Subir de la galería
-              <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            </label>
-
-            {farms.length === 0 ? (
-              <p className="aa-empty">
-                Si querés guardar cada hoja en su lugar,{" "}
-                <button type="button" className="text-link" onClick={() => setTab("ask")}>Registrá tu lote (opcional)</button>
-              </p>
-            ) : null}
-
-            {latest ? (
-              <button
-                type="button"
-                className="card"
-                onClick={() => { setActive(latest); setTab("result"); }}
-              >
-                <span className="aa-eyebrow">Última hoja</span>
-                <span className="card-line">
-                  <i className={`dot ${DOT_CLASS[latest.light]}`} aria-hidden="true" />
-                  <strong>{latest.label}</strong>
-                </span>
-                <span className="aa-foot">{ago(latest.createdAt)}{latest.example ? " · ejemplo" : ""}</span>
-              </button>
-            ) : (
-              <p className="aa-empty">Todavía no hay hojas. Escaneá la primera.</p>
-            )}
+            <button type="button" className={beanOn ? "aa4-scan-card is-on" : "aa4-scan-card"} onClick={() => requestCapture(() => void startScan())}>
+              <span className="aa4-scan-icon"><Camera size={32} strokeWidth={1.75} aria-hidden="true" /></span>
+              <strong>Escanear una hoja</strong>
+              <span>Funciona sin señal</span>
+            </button>
+            <button type="button" className="aa4-gallery-link" onClick={() => requestCapture(() => galleryRef.current?.click())}>Subir una foto de la galería</button>
 
             {!modelReady && !hintOff ? (
-              <article className="card card-soft">
+              <div className="aa4-model-hint">
                 <p>Para revisar sin señal, bajá el revisor ({mbLabel(tier === "full" ? FULL_BYTES : LITE_BYTES)}, una vez).</p>
-                <div className="aa-row">
-                  <button type="button" className="btn-line btn-small" onClick={() => setTab("model")}>Bajar</button>
-                  <button type="button" className="text-link" onClick={async () => {
+                <div>
+                  <button type="button" className="aa4-btn aa4-btn-line" onClick={() => setTab("model")}>Bajar</button>
+                  <button type="button" className="aa4-text-btn" onClick={async () => {
                     setHintOff(true);
                     await getDb().meta.put({ key: "modelHint", value: "0" });
                   }}>Ahora no</button>
                 </div>
-              </article>
+              </div>
             ) : null}
 
-            <article className="card card-soft">
-              <p className="aa-eyebrow">Aviso de ejemplo</p>
-              <p className="aa-h3">Roya cerca de Chimaltenango</p>
-              <p className="aa-foot">Revisá el envés de las hojas de abajo.</p>
-            </article>
-          </section>
-        )}
-
-        {tab === "guide" && cam === "unknown" && (
-          <p className="aa-loading">Abriendo la cámara…</p>
-        )}
-
-        {tab === "guide" && cam === "no" && (
-          <section className="aa-screen">
-            <Cloud size={48} />
-            <h1 className="aa-title">No hay cámara ahora</h1>
-            <p className="aa-sub">Podés subir una foto de la galería. Una hoja, de cerca, con luz.</p>
-            <label className="btn-solid">
-              Subir foto de la galería
-              <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            </label>
-            <button type="button" className="text-link" onClick={() => goTab("scan")}>Volver</button>
-          </section>
-        )}
-
-        {tab === "guide" && cam === "ok" && (
-          <section className="finder">
-            <video ref={videoRef} className="fill-photo" autoPlay playsInline muted />
-            <p className="finder-tip">Una hoja, de cerca, con luz</p>
-            <div className="leaf-frame" aria-hidden="true" />
-            <div className="finder-bar">
-              <label className="text-link">
-                Galería
-                <input className="sr-only" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-              </label>
-              <label className="finder-go" aria-label="Tomar foto">
-                <input className="sr-only" type="file" accept="image/*" capture="environment" onChange={(e) => onPhoto(e.target.files?.[0])} />
-              </label>
-              <button type="button" className="text-link" onClick={() => goTab("scan")}>Cerrar</button>
+            <Eyebrow as="h2">ÚLTIMAS REVISIONES</Eyebrow>
+            <div className="aa4-list">
+              {scans.slice(0, 3).map((scan) => (
+                <ListRow
+                  key={scan.id}
+                  label={plots.find((plot) => plot.id === scan.plotId)?.name ?? "SIN PARCELA"}
+                  title={scan.label}
+                  meta={[ago(scan.createdAt), confidenceText(scan), scan.example ? "EJEMPLO" : ""].filter(Boolean).join(" · ")}
+                  thumb={scan.example ? DEMO_PHOTO : undefined}
+                  icon={!scan.example ? <Images size={20} strokeWidth={1.75} /> : undefined}
+                  trailing={<Chip tone={scan.light === "wait" ? "neutral" : scan.light}>{lightWord(scan.light)}</Chip>}
+                  onClick={() => openScan(scan)}
+                />
+              ))}
             </div>
+            {!latest ? <p className="aa4-empty">Todavía no revisaste ninguna hoja.</p> : null}
+
+            <Eyebrow as="h2" count={plots.length}>TUS PARCELAS</Eyebrow>
+            <div className="aa4-list">
+              {plots.slice(0, 3).map((plot) => {
+                const last = scans.find((scan) => scan.plotId === plot.id);
+                return (
+                  <ListRow
+                    key={plot.id}
+                    label={farms.find((farm) => farm.id === plot.farmId)?.name ?? "MI CAFETAL"}
+                    title={plot.name}
+                    meta={last ? `Última revisión: ${shortDate(last.createdAt)}` : "Sin revisiones"}
+                    icon={<MapPinned size={20} strokeWidth={1.75} />}
+                    onClick={() => plot.id && openPlot(plot.id)}
+                  />
+                );
+              })}
+            </div>
+            {farms.length === 0 ? (
+              <button type="button" className="aa4-text-btn aa4-register" onClick={() => { setOnStep(1); setTab("ask"); }}>Registrá tu lote (opcional)</button>
+            ) : null}
           </section>
+        )}
+
+        {tab === "guide" && cam === "unknown" && vista !== "camara" && (
+          <p className="aa4-loading aa4-loading-dark">Abriendo la cámara…</p>
+        )}
+
+        {tab === "guide" && cam === "no" && vista !== "camara" && (
+          <section className="aa4-screen">
+            <Cloud size={48} strokeWidth={1.75} />
+            <h1>No hay cámara ahora</h1>
+            <p className="aa4-sub">Podés subir una foto de la galería. Una hoja, de cerca, con luz.</p>
+            <button type="button" className="aa4-btn aa4-btn-ink" onClick={() => galleryRef.current?.click()}>Subir foto de la galería</button>
+            <button type="button" className="aa4-text-btn" onClick={() => goTab("scan")}>Volver</button>
+          </section>
+        )}
+
+        {tab === "guide" && (cam === "ok" || vista === "camara") && (
+          <Viewfinder
+            videoRef={videoRef}
+            plotLabel={selectedPlotLabel}
+            onClose={() => {
+              streamRef.current?.getTracks().forEach((track) => track.stop());
+              goTab("scan");
+            }}
+            onGallery={() => galleryRef.current?.click()}
+            onShutter={() => requestCapture(() => shutterRef.current?.click())}
+          />
         )}
 
         {tab === "place" && (
-          <section className="aa-screen aa-screen-tight">
-            <h1 className="aa-title">¿De dónde es la hoja?</h1>
-            <div className="aa-row">
+          <section className="aa4-screen">
+            <h1>¿De dónde es la hoja?</h1>
+            <div className="aa4-list">
               {plots.map((plot) => (
-                <button
+                <ListRow
                   key={plot.id}
-                  type="button"
-                  className="chip"
+                  icon={<MapPinned size={20} strokeWidth={1.75} />}
+                  label={farms.find((f) => f.id === plot.farmId)?.name}
+                  title={plot.name}
                   onClick={() => {
                     const photo = (window as Window & { __photo?: Blob }).__photo;
                     if (photo && plot.id) void saveScan(plot.id, photo);
                   }}
-                >
-                  {farms.find((f) => f.id === plot.farmId)?.name} · {plot.name}
-                </button>
+                />
               ))}
             </div>
-            <label className="field-label">
+            <label className="aa4-field-label">
               Otra
-              <input className="field" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre" />
+              <input className="aa4-field" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre" />
             </label>
-            <button type="button" className="btn-solid" disabled={!newName.trim()} onClick={() => addPlace(newName.trim())}>
-              Guardar y seguir
-            </button>
-            <button type="button" className="text-link text-link-quiet" onClick={() => goTab("scan")}>Volver</button>
+            <NextButton disabled={!newName.trim()} onClick={() => addPlace(newName.trim())}>Guardar y seguir</NextButton>
+            <button type="button" className="aa4-text-btn" onClick={() => goTab("scan")}>Volver</button>
           </section>
         )}
 
         {tab === "result" && active && reviewing && (
-          <section className="aa-review" aria-live="polite">
-            <h1 className="aa-title">Revisando tu hoja</h1>
-            <div className="aa-review-stage">
-              <Photo blob={active.blob} />
-              {stepTick === 0 ? (
-                <svg className="aa-review-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                  <rect x="2" y="2" width="96" height="96" rx="6" pathLength={100} />
-                </svg>
-              ) : null}
-              {stepTick === 1 ? <div className="aa-sweep" aria-hidden="true" /> : null}
-              {stepTick === 2 ? (
-                <div className="aa-review-icon" aria-hidden="true"><StepIcon index={0} /></div>
-              ) : null}
-            </div>
-            <p className="aa-review-text">
-              {stepTick === 0 ? "Subiendo la foto" : stepTick === 1 ? "Buscando manchas en el envés." : "Preparando lo que podés hacer hoy."}
-            </p>
-            <div className="aa-review-steps" aria-hidden="true">
-              {[0, 1, 2].map((step) => <i key={step} className={step <= stepTick ? "is-on" : ""} />)}
-            </div>
+          <section className="aa4-screen aa4-analyzing" aria-live="polite">
+            <h1 className="aa4-sr-only">Revisando tu hoja</h1>
+            <ScanLinePhoto scan={active} />
+            <BeanLoader phase={stepTick === 0 ? 1 : stepTick < 3 ? 2 : 3} done={stepTick >= 4} slow={slow && stepTick < 3} />
           </section>
         )}
 
         {tab === "result" && active && !reviewing && active.light === "wait" && (
-          <section className="aa-screen">
-            <div className="aa-result-photo"><Photo blob={active.blob} /></div>
-            <Cloud size={36} />
-            <h1 className="aa-title">En espera</h1>
-            <p className="aa-sub">La foto quedó guardada. La miramos cuando haya señal.</p>
-            <p className="aa-foot">{online ? "Hay señal: estamos pidiendo una segunda opinión." : "No hay señal en este momento."}</p>
-            <button type="button" className="btn-fill" onClick={() => startScan()}>Escanear otra</button>
-            <button type="button" className="text-link" onClick={() => goTab("cafe")}>Ver mis cosechas</button>
-            <p className="aa-foot">No reemplaza al técnico.</p>
+          <section className="aa4-screen">
+            <div className="aa4-result-photo"><Photo blob={active.blob} src={active.example ? DEMO_PHOTO : undefined} /></div>
+            <Cloud size={36} strokeWidth={1.75} />
+            <h1>En espera</h1>
+            <p className="aa4-sub">La foto quedó guardada. La miramos cuando haya señal.</p>
+            <p className="aa4-foot">{online ? "Hay señal: estamos pidiendo una segunda opinión." : "No hay señal en este momento."}</p>
+            <TipList tips={tipsFor("wait")} baseDelay={0} />
+            <button type="button" className="aa4-btn aa4-btn-ink" onClick={() => requestCapture(() => void startScan())}>Escanear otra</button>
+            <button type="button" className="aa4-text-btn" onClick={() => goTab("cafe")}>Ver mis cosechas</button>
+            <p className="aa4-foot">No reemplaza al técnico.</p>
           </section>
         )}
 
         {tab === "result" && active && !reviewing && active.light !== "wait" && (
-          <section className="aa-screen">
-            <div className="aa-result-photo"><Photo blob={active.blob} /></div>
-            <div className="aa-block">
-              <div className="aa-row">
-                <span className="traffic" aria-hidden="true">
-                  <i className={active.light === "ok" ? "dot dot-ok is-on" : "dot dot-ok"} />
-                  <i className={active.light === "watch" ? "dot dot-watch is-on" : "dot dot-watch"} />
-                  <i className={active.light === "act" ? "dot dot-act is-on" : "dot dot-act"} />
-                </span>
-                <span className={`status-pill status-${active.light}`}>
-                  {active.light === "ok" ? "Sano" : active.light === "watch" ? "Atención" : "Urgente"}
-                </span>
+          <section className="aa4-screen aa4-result">
+            <div className="aa4-result-photo aa4-reveal" style={{ animationDelay: "0ms" }}>
+              <Photo blob={active.blob} src={active.example || !active.blob ? DEMO_PHOTO : undefined} />
+              <span className="aa4-photo-chip">{activePlot?.name ?? "Lote de arriba"}{active.example ? " · EJEMPLO" : ""}</span>
+            </div>
+            <div className="aa4-diagnosis aa4-reveal" style={{ animationDelay: "200ms" }}>
+              <Eyebrow>RESULTADO</Eyebrow>
+              <div className="aa4-diagnosis-head">
+                <h1>{active.label}</h1>
+                <ConfidenceRing value={percent(active)} />
               </div>
-              <h1 className="aa-title">{active.label}</h1>
-              {active.example ? <p className="aa-foot">Ejemplo</p> : null}
+              {lowConfidence ? <p className="aa4-low">No estamos tan seguros. Sacá otra foto con más luz.</p> : null}
+              <div className="aa4-semaforo-line">
+                <Semaforo light={active.light} />
+                <span>Revisá de nuevo en {active.days} días</span>
+              </div>
+              {active.alts && active.alts.length > 0 ? (
+                <p className="aa4-alts">También podría ser: {active.alts.slice(0, 2).map((alt) => `${alt.label} ${alt.pct} %`).join(" · ")}</p>
+              ) : null}
+              {lowConfidence ? <button type="button" className="aa4-btn aa4-btn-line" onClick={() => requestCapture(() => void startScan(active.id))}>Sacar otra foto</button> : null}
             </div>
-            <div className="aa-block">
-              <h2 className="aa-h2">Qué hacer hoy</h2>
-              <ol className="aa-steps">
-                {active.today.slice(0, 3).map((step, index) => (
-                  <li key={step}>
-                    <span className="aa-step-icon"><StepIcon index={index} /></span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
+            <div className="aa4-result-tips">
+              <div className="aa4-reveal" style={{ animationDelay: "400ms" }}>
+                <Eyebrow as="h2" count={shownTips.length}>QUÉ HACER HOY</Eyebrow>
+              </div>
+              <TipList tips={shownTips} baseDelay={400} />
             </div>
-            <button type="button" className="btn-fill" onClick={() => startScan()}>Escanear otra</button>
-            <button type="button" className="btn-line" onClick={() => goTab(farms.length ? "cafe" : "place")}>Guardar en mi finca</button>
-            <div className="aa-row">
-              <button type="button" className="text-link text-link-quiet" onClick={() => startScan(active.id)}>Creo que está mal</button>
-              <button type="button" className="text-link" onClick={() => speak(active)}>Escuchar</button>
+            {active.light === "act" && (active.confidence ?? 0) >= 0.7 ? <ExpertNote delay={expertDelay} /> : null}
+            {geoRow(active)}
+            <div className="aa4-result-actions">
+              <button type="button" className="aa4-btn aa4-btn-save" onClick={() => goTab(farms.length ? "cafe" : "place")}>Guardar en mi parcela</button>
+              <button type="button" className="aa4-listen" onClick={() => speak(active)}><Volume2 size={20} strokeWidth={1.75} aria-hidden="true" />Escuchar consejos</button>
             </div>
-            <p className="aa-foot">No reemplaza al técnico.</p>
+            <p className="aa4-foot">No reemplaza al técnico.</p>
           </section>
         )}
 
-        {(tab === "cafe" || tab === "history" || tab === "more") && (
-          <section className="aa-screen">
-            <div className="aa-row-between">
-              <h1 className="aa-title">Mis cosechas</h1>
-              <button type="button" className="text-link" onClick={() => setTab(farms.length ? "mode" : "ask")}>Registrá tu lote</button>
-            </div>
-
-            {cards.length === 0 ? <p className="aa-empty">Todavía no hay fincas. Escaneá la primera hoja o registrá tu lote.</p> : null}
-            {cards.map((card) => (
-              <article key={card.farmId} className="card aa-softglass">
-                <div className="aa-row-between">
-                  <h2 className="card-title">{card.name}</h2>
-                  <i className={`dot ${DOT_CLASS[card.light]}`} aria-hidden="true" />
+        {(tab === "cafe" || tab === "history") && (
+          <section className="aa4-screen">
+            <h1>Mis cosechas</h1>
+            <Segmented
+              value={cosechasView}
+              label="Vista de mis cosechas"
+              options={[{ value: "parcelas", label: "Parcelas" }, { value: "historial", label: "Historial" }]}
+              onChange={setCosechasView}
+            />
+            {cosechasView === "parcelas" ? (
+              <>
+                {farms.map((farm) => {
+                  const ownPlots = plots.filter((plot) => plot.farmId === farm.id);
+                  return (
+                    <section className="aa4-farm-group" key={farm.id}>
+                      <Eyebrow as="h2">{`${farm.name} · ${ownPlots.length} PARCELAS`.toUpperCase()}</Eyebrow>
+                      {ownPlots.map((plot) => {
+                        const last = scans.find((scan) => scan.plotId === plot.id);
+                        return (
+                          <ListRow
+                            key={plot.id}
+                            thumb={last ? DEMO_PHOTO : undefined}
+                            icon={!last ? <MapPinned size={20} strokeWidth={1.75} /> : undefined}
+                            label={(plot.variety || "SIN VARIEDAD").toUpperCase()}
+                            title={plot.name}
+                            meta={last ? `Última revisión: ${shortDate(last.createdAt)} · ${last.label}` : "Sin revisiones"}
+                            trailing={last ? <i className={`aa4-plot-dot aa4-plot-dot-${last.light}`} aria-label={lightWord(last.light)} /> : undefined}
+                            onClick={() => plot.id && openPlot(plot.id)}
+                          />
+                        );
+                      })}
+                    </section>
+                  );
+                })}
+                {cards.length === 0 ? <p className="aa4-empty">Todavía no hay fincas. Escaneá la primera hoja o registrá tu lote.</p> : null}
+                <button type="button" className="aa4-btn aa4-btn-cafe" onClick={() => setTab(farms.length ? "named" : "ask")}><Plus size={20} strokeWidth={1.75} aria-hidden="true" />Nueva parcela</button>
+              </>
+            ) : (
+              <>
+                <Segmented value={historyView} label="Periodo del historial" options={[{ value: "semana", label: "Esta semana" }, { value: "antes", label: "Antes" }]} onChange={setHistoryView} />
+                <div className="aa4-filter-row">
+                  <button type="button" className={farmFilter === "all" ? "aa4-filter is-on" : "aa4-filter"} onClick={() => setFarmFilter("all")}>Todas</button>
+                  {farms.map((farm) => (
+                    <button key={farm.id} type="button" className={farmFilter === farm.id ? "aa4-filter is-on" : "aa4-filter"} onClick={() => setFarmFilter(farm.id!)}>{farm.name}</button>
+                  ))}
                 </div>
-                <p className="aa-foot">{card.place}</p>
-                <p className="aa-h3">{card.light === "ok" ? "Se ve bien" : card.light === "wait" ? "Hay fotos en espera" : card.light === "watch" ? "Hay que vigilar" : "Hay que actuar"}</p>
-                <p>{card.monthCount} hojas este mes · {card.arrowText}</p>
-                {card.alerts > 0 ? <p className="aa-foot">{card.alerts} revisiones pendientes</p> : null}
-              </article>
-            ))}
+                <div className="aa4-agenda-list">
+                  {agendaScans.map(agenda)}
+                </div>
+                {agendaScans.length === 0 ? <p className="aa4-empty">No hay hojas con este filtro.</p> : null}
+              </>
+            )}
+          </section>
+        )}
 
-            <div className="aa-month">
-              <img src="/photos/r3/sana-800.webp" alt="" width={800} height={800} className="aa-month-bg" />
-              <div className="aa-softglass">
-                <h2 className="aa-h2">Este mes</h2>
-                {byLabel.length === 0 || maxLabel === 0 ? (
-                  <p className="aa-empty">Todavía no hay hojas. Escaneá la primera.</p>
-                ) : (
-                  <div className="aa-bars">
-                    {byLabel.map((row) => (
-                      <div key={row.label} className="aa-bar-row">
-                        <div className="aa-bar-head">
-                          <span>{row.label}</span>
-                          <strong className="aa-num">{row.count}</strong>
-                        </div>
-                        <div className="aa-bar-track">
-                          <span className="aa-bar-fill" style={{ width: `${Math.max(4, Math.round((row.count / maxLabel) * 100))}%` }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+        {tab === "more" && detail && (
+          <section className="aa4-screen aa4-plot-detail">
+            <button type="button" className="aa4-back" onClick={() => goTab("cafe")}><ArrowLeft size={18} aria-hidden="true" />Atrás</button>
+            <Eyebrow>{detailFarm?.name.toUpperCase() ?? "MI FINCA"}</Eyebrow>
+            <h1>{detail.name}</h1>
+            <p className="aa4-plot-meta">
+              {detail.areaHa ? `${String(detail.areaHa).replace(".", ",")} ha` : "Área por anotar"}
+              {detail.altitude ? ` · ${detail.altitude.toLocaleString("es-GT")} m` : ""}
+              {detail.variety ? ` · ${detail.variety}` : ""}
+            </p>
+            <button type="button" className="aa4-btn aa4-btn-cafe" onClick={() => {
+              setPlotId(detail.id ?? null);
+              requestCapture(() => void startScan());
+            }}><Camera size={20} strokeWidth={1.75} aria-hidden="true" />Escanear esta parcela</button>
+            <Eyebrow as="h2">REVISIONES POR MES</Eyebrow>
+            <div className="aa4-month-chart" aria-label="Revisiones por mes">
+              {monthBars.map((bar) => (
+                <div className="aa4-month-col" key={bar.label}>
+                  <span className="aa4-month-value">{bar.count || ""}</span>
+                  <span className="aa4-month-track">
+                    <i className={bar.count ? "has-value" : ""} style={{ transform: `scaleY(${bar.count ? Math.max(0.08, bar.count / maxMonth) : 0.04})` }} />
+                  </span>
+                  <small>{bar.label}</small>
+                </div>
+              ))}
             </div>
-
-            <div className="aa-block">
-              <h2 className="aa-h2">Historial</h2>
-              <div className="aa-row">
-                <button type="button" className={farmFilter === "all" ? "chip is-on" : "chip"} onClick={() => setFarmFilter("all")}>Todas</button>
-                {farms.map((farm) => (
-                  <button key={farm.id} type="button" className={farmFilter === farm.id ? "chip is-on" : "chip"} onClick={() => setFarmFilter(farm.id!)}>
-                    {farm.name}
-                  </button>
-                ))}
-              </div>
-              {shownHistory.length === 0 ? <p className="aa-empty">No hay hojas con este filtro.</p> : null}
-              <div className="aa-history">
-                {shownHistory.map((scan) => (
-                  <button key={scan.id} type="button" className="card aa-history-item" onClick={() => { setActive(scan); setTab("result"); }}>
-                    <span className="aa-row-between">
-                      <strong>{scan.label}</strong>
-                      <i className={`dot ${DOT_CLASS[scan.light]}`} aria-hidden="true" />
-                    </span>
-                    <span className="aa-foot">
-                      {ago(scan.createdAt)} · {farms.find((f) => f.id === scan.farmId)?.name ?? "Sin finca"}{scan.example ? " · ejemplo" : ""}
-                    </span>
-                  </button>
-                ))}
-              </div>
+            <div className="aa4-legend">
+              <span><i className="aa4-plot-dot aa4-plot-dot-ok" />Sana</span>
+              <span><i className="aa4-plot-dot aa4-plot-dot-watch" />Vigilar</span>
+              <span><i className="aa4-plot-dot aa4-plot-dot-act" />Actuar</span>
             </div>
+            <Eyebrow as="h2" count={detailScans.length}>REVISIONES</Eyebrow>
+            <div className="aa4-agenda-list">{detailScans.map(agenda)}</div>
+            {detailScans.length === 0 ? <p className="aa4-empty">Todavía no revisaste esta parcela.</p> : null}
           </section>
         )}
 
         {tab === "settings" && (
-          <section className="aa-screen">
-            <h1 className="aa-title">Ajustes</h1>
-
-            <label className="card aa-row-between">
-              Voz al escuchar
-              <input className="switch" type="checkbox" checked={voice} onChange={async (e) => {
-                setVoice(e.target.checked);
-                await getDb().meta.put({ key: "voice", value: e.target.checked ? "1" : "0" });
-              }} />
-            </label>
-
-            <fieldset className="card">
-              <legend className="aa-h3">Modelo: completo / ligero</legend>
-              <p className="aa-foot">Ahora: {tier === "full" ? `completo, ${mbLabel(FULL_BYTES)}` : `ligero, cerca de ${mbLabel(LITE_BYTES)}`}. {modelReady ? "Listo en el teléfono." : "Todavía no bajó."} Con señal, el servidor da una segunda opinión.</p>
-              {(["full", "lite"] as const).map((option) => (
-                <button key={option} type="button" className={tier === option ? "btn-line is-on" : "btn-line"} onClick={async () => {
-                  setTier(option);
-                  await getDb().meta.put({ key: "modelTier", value: option });
+          <section className="aa4-screen aa4-settings">
+            <h1>Ajustes</h1>
+            <Eyebrow as="h2">MODELO</Eyebrow>
+            <div className="aa4-options">
+              <OptionCard name="tier" value="full" checked={tier === "full"} onChange={() => {
+                setTier("full");
+                void (async () => {
+                  await getDb().meta.put({ key: "modelTier", value: "full" });
                   await getDb().meta.put({ key: "modelTierManual", value: "1" });
                   await getDb().meta.put({ key: "modelReady", value: "0" });
                   setModelReady(false);
                   setProgress(0);
                   setTab("model");
-                }}>{option === "full" ? `Completo · ${mbLabel(FULL_BYTES)}` : `Ligero · ${mbLabel(LITE_BYTES)}`}</button>
-              ))}
-            </fieldset>
-
-            <div className="card">
-              <p className="aa-h3">Tus datos</p>
-              <p className="aa-foot">El ejemplo son datos de muestra, no de tu finca.</p>
-              <button type="button" className="btn-line" onClick={() => loadDemo().then(() => reload())}>Cargar ejemplo</button>
-              <button type="button" className="text-link" onClick={() => clearDemo().then(() => reload())}>Quitar ejemplo</button>
-              <button type="button" className="btn-fill" onClick={() => exportFile()}>Sacar respaldo</button>
-              <label className="btn-line">
-                Meter respaldo
-                <input className="sr-only" type="file" accept=".agroalerta,application/json" onChange={(e) => importFile(e.target.files?.[0])} />
-              </label>
+                })();
+              }} icon={<CloudDownload size={24} strokeWidth={1.75} />} title={`Completo · ${mbLabel(FULL_BYTES)}`} subtitle={modelReady && tier === "full" ? "Listo en el teléfono" : "Se baja una vez"} />
+              <OptionCard name="tier" value="lite" checked={tier === "lite"} onChange={() => {
+                setTier("lite");
+                void (async () => {
+                  await getDb().meta.put({ key: "modelTier", value: "lite" });
+                  await getDb().meta.put({ key: "modelTierManual", value: "1" });
+                  await getDb().meta.put({ key: "modelReady", value: "0" });
+                  setModelReady(false);
+                  setProgress(0);
+                  setTab("model");
+                })();
+              }} icon={<Download size={24} strokeWidth={1.75} />} title={`Ligero · ${mbLabel(LITE_BYTES)}`} subtitle={liteReady ? "Más chico y un poco menos fino" : "El modelo ligero todavía no está"} />
             </div>
 
-            <div className="aa-block">
-              <div className="aa-row-between">
-                <h2 className="aa-h2">Fincas</h2>
-                <button type="button" className="text-link" onClick={() => setTab(farms.length ? "mode" : "ask")}>Registrá tu lote</button>
-              </div>
-              {farms.length === 0 ? <p className="aa-empty">Todavía no hay fincas registradas.</p> : null}
-              {farms.map((farm) => (
-                <article key={farm.id} className="card">
-                  <strong className="aa-h3">{farm.name}</strong>
-                  <p className="aa-foot">{farm.department} {farm.municipality}</p>
-                  <label className="field-label">
-                    Cambiar nombre
-                    <input className="field" defaultValue={farm.name} onBlur={async (e) => {
-                      const name = e.target.value.trim();
-                      if (!name || name === farm.name || !farm.id) return;
-                      await getDb().farms.update(farm.id, { name });
-                      await reload();
-                    }} />
-                  </label>
-                  <ul className="aa-foot">
-                    {plots.filter((p) => p.farmId === farm.id).map((plot) => (
-                      <li key={plot.id}>{plot.name}{plot.variety ? ` · ${plot.variety}` : ""}</li>
-                    ))}
-                  </ul>
-                  <button type="button" className="text-link text-link-quiet" onClick={async () => {
-                    if (!farm.id) return;
-                    const db = getDb();
-                    await db.scans.where("farmId").equals(farm.id).delete();
-                    await db.plots.where("farmId").equals(farm.id).delete();
-                    await db.farms.delete(farm.id);
+            <Eyebrow as="h2">UBICACIÓN</Eyebrow>
+            <label className="aa4-switch-row">
+              <span>
+                <strong>Guardar dónde tomo cada foto</strong>
+                <small>{geoState}</small>
+              </span>
+              <input className="aa4-switch" type="checkbox" checked={geoConsent === "allow"} onChange={async (event) => {
+                if (shouldAskConsent(geoConsent)) {
+                  setGeoOpen(true); // primera vez: explicamos antes de pedir el permiso del navegador
+                  return;
+                }
+                const decision: Exclude<GeoConsent, "ask"> = event.target.checked ? "allow" : "deny";
+                await setGeoPref(decision);
+                setGeoConsent(decision);
+                setGeoState(geoLabel(decision));
+              }} />
+            </label>
+            <button type="button" className="aa4-text-btn aa4-align-left" onClick={() => setGeoOpen(true)}>Por qué la pedimos</button>
+
+            <Eyebrow as="h2">DATOS</Eyebrow>
+            <div className="aa4-list">
+              <ListRow icon={<Upload size={20} strokeWidth={1.75} />} title="Exportar copia" meta="Guardá un respaldo en tu teléfono" onClick={() => void exportFile()} />
+              <ListRow icon={<Download size={20} strokeWidth={1.75} />} title="Meter respaldo" meta="Restaurá una copia guardada" onClick={() => document.getElementById("aa4-backup")?.click()} />
+              <input id="aa4-backup" className="aa4-sr-only" type="file" accept=".agroalerta,application/json" onChange={(e) => importFile(e.target.files?.[0])} />
+              <ListRow icon={<Database size={20} strokeWidth={1.75} />} title="Cargar ejemplo" meta="Datos inventados rotulados EJEMPLO" onClick={() => loadDemo().then(() => reload())} />
+              <ListRow icon={<Trash2 size={20} strokeWidth={1.75} />} title="Quitar ejemplo" meta="Borra solo los datos de muestra" onClick={() => clearDemo().then(() => reload())} />
+            </div>
+
+            <Eyebrow as="h2">VOZ</Eyebrow>
+            <label className="aa4-switch-row">
+              <span><strong>Voz al escuchar</strong><small>Leé los consejos en voz alta</small></span>
+              <input className="aa4-switch" type="checkbox" checked={voice} onChange={async (e) => {
+                setVoice(e.target.checked);
+                await getDb().meta.put({ key: "voice", value: e.target.checked ? "1" : "0" });
+              }} />
+            </label>
+
+            <Eyebrow as="h2">FINCAS</Eyebrow>
+            {farms.map((farm) => (
+              <article className="aa4-farm-settings" key={farm.id}>
+                <strong>{farm.name}</strong>
+                <p>{farm.department} {farm.municipality}</p>
+                <label className="aa4-field-label">
+                  Cambiar nombre
+                  <input className="aa4-field" defaultValue={farm.name} onBlur={async (e) => {
+                    const nextName = e.target.value.trim();
+                    if (!nextName || nextName === farm.name || !farm.id) return;
+                    await getDb().farms.update(farm.id, { name: nextName });
                     await reload();
-                  }}>Quitar finca</button>
-                </article>
-              ))}
-            </div>
+                  }} />
+                </label>
+                <ul>
+                  {plots.filter((p) => p.farmId === farm.id).map((plot) => (
+                    <li key={plot.id}>{plot.name}{plot.variety ? ` · ${plot.variety}` : ""}</li>
+                  ))}
+                </ul>
+                <button type="button" className="aa4-text-btn aa4-align-left" onClick={async () => {
+                  if (!farm.id) return;
+                  const db = getDb();
+                  await db.scans.where("farmId").equals(farm.id).delete();
+                  await db.plots.where("farmId").equals(farm.id).delete();
+                  await db.farms.delete(farm.id);
+                  await reload();
+                }}>Quitar finca</button>
+              </article>
+            ))}
+            {farms.length === 0 ? <p className="aa4-empty">Todavía no hay fincas registradas.</p> : null}
 
-            <p className="aa-foot">Hecho con ayuda de herramientas de IA. Equipo del Hackathon Build and Pitch 2026, UVG. Emerson Sontay y HoE18adk.</p>
+            <Eyebrow as="h2">ACERCA</Eyebrow>
+            <div className="aa4-list">
+              <ListRow icon={<ShieldCheck size={20} strokeWidth={1.75} />} title="Términos y privacidad" href="/terminos" />
+              <ListRow icon={<FileText size={20} strokeWidth={1.75} />} title="Informe del modelo" href="/docs/model-report.md" />
+              <ListRow icon={<Info size={20} strokeWidth={1.75} />} title="Versión" meta="AgroAlerta R4" />
+            </div>
+            <p className="aa4-foot">Hecho con ayuda de herramientas de IA. Equipo del Hackathon Build and Pitch 2026, UVG. Emerson Sontay y HoE18adk.</p>
           </section>
         )}
       </main>
 
       {!navHidden ? (
-        <nav className="aa-nav" aria-label="Secciones">
-          {(
-            [
-              ["scan", "Escanear"],
-              ["cafe", "Mis cosechas"],
-              ["settings", "Ajustes"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={activeNav === id ? "aa-nav-btn is-on" : "aa-nav-btn"}
-              aria-current={activeNav === id ? "page" : undefined}
-              onClick={() => goTab(id)}
-            >
-              <NavGlyph name={id} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+        <BottomNav
+          active={activeNav}
+          onNav={(next) => goTab(next === "inicio" ? "scan" : next === "cosechas" ? "cafe" : "settings")}
+          onScan={() => requestCapture(() => void startScan())}
+        />
       ) : null}
 
-      {leafKey > 0 ? (
-        <div className="aa-leaves" key={leafKey} aria-hidden="true">
-          <svg viewBox="0 0 64 64">
-            <path d="M32 4C14 16 8 34 14 52c18 4 34-6 38-26C40 20 34 12 32 4z" fill="currentColor" opacity=".9" />
-            <path d="M18 50C26 38 36 28 48 24" fill="none" stroke="var(--cream)" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <svg viewBox="0 0 64 64">
-            <path d="M32 4C14 16 8 34 14 52c18 4 34-6 38-26C40 20 34 12 32 4z" fill="currentColor" opacity=".9" />
-            <path d="M18 50C26 38 36 28 48 24" fill="none" stroke="var(--cream)" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </div>
-      ) : null}
+      <LocationConsent open={geoOpen} onAccept={() => void decideGeo("allow")} onDecline={() => void decideGeo("deny")} />
+
+      {leafKey > 0 ? <span className="aa4-sr-only" key={leafKey} aria-hidden="true" /> : null}
+      {maxLabel > 0 ? <span className="aa4-sr-only">{byLabel.length} tipos de resultado guardados</span> : null}
+      <span className="aa4-sr-only"><Check size={1} aria-hidden="true" /></span>
     </div>
   );
+}
+
+function ScanLinePhoto({ scan }: { scan: Scan }) {
+  const [src, setSrc] = useState(scan.example || !scan.blob ? DEMO_PHOTO : "");
+  useEffect(() => {
+    if (!scan.blob) return;
+    const url = URL.createObjectURL(scan.blob);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [scan.blob]);
+  return <ScanLine src={src} active />;
 }
