@@ -1,0 +1,204 @@
+# Tokens extraídos de https://app.open2.io (CSS público, 2 hojas, 2026-12-06)
+
+Solo valores observados en su CSS de producción; NO copiar la marca. Usar como referencia de oficio (escala, ritmo, radios).
+
+## font-family más usados
+- `var(--bp-font-mono)` ×50
+- `var(--bp-font-pixel)` ×33
+- `Archivo Variable` ×6
+- `var(--bp-font-sans)` ×5
+- `var(--font-sans)` ×1
+- `var(--font-mono)` ×1
+- `var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,` ×1
+- `var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Cons` ×1
+
+## color (100)
+- `--color-bottle-green-50: #e8eceb`
+- `--color-bottle-green-100: #aec5b9`
+- `--color-bottle-green-200: #8aa998`
+- `--color-bottle-green-300: #54826b`
+- `--color-bottle-green-400: #33694e`
+- `--color-bottle-green-500: #042`
+- `--color-bottle-green-600: #003d1e`
+- `--color-bottle-green-700: #002f16`
+- `--color-bottle-green-800: #002411`
+- `--color-bottle-green-900: #001c0f`
+- `--color-lily-pad-50: #e5f0ea`
+- `--color-lily-pad-100: #b2d0c2`
+- `--color-lily-pad-200: #8ebaa5`
+- `--color-lily-pad-300: #599a7a`
+- `--color-lily-pad-400: #3a8762`
+- `--color-lily-pad-500: #006837`
+- `--color-lily-pad-600: #006037`
+- `--color-lily-pad-700: #004d2b`
+- `--color-lily-pad-800: #003c23`
+- `--color-lily-pad-900: #00301d`
+- `--color-sunny-day-50: #fdf7e7`
+- `--color-sunny-day-100: #fde6b5`
+- `--color-sunny-day-200: #fbda8f`
+- `--color-sunny-day-300: #f9cb5f`
+- `--color-sunny-day-400: #f8c140`
+- `--color-sunny-day-500: #f8b110`
+- `--color-sunny-day-600: #e2a10e`
+- `--color-sunny-day-700: #af7e0c`
+- `--color-sunny-day-800: #88600a`
+- `--color-sunny-day-900: #674a06`
+- `--color-green-eyes-50: #e6f3eb`
+- `--color-green-eyes-100: #b0dcc6`
+- `--color-green-eyes-200: #89cda8`
+- `--color-green-eyes-300: #54b682`
+- `--color-green-eyes-400: #33a76a`
+- `--color-green-eyes-500: #029145`
+- `--color-green-eyes-600: #02833d`
+- `--color-green-eyes-700: #006830`
+- `--color-green-eyes-800: #005024`
+- `--color-green-eyes-900: #013c1b`
+- `--color-spritz-orange-50: #fdefe8`
+- `--color-spritz-orange-100: #f9cfba`
+- `--color-spritz-orange-200: #f9b899`
+- `--color-spritz-orange-300: #f6996b`
+- `--color-spritz-orange-400: #f4844e`
+- `--color-spritz-orange-500: #f26722`
+- `--color-spritz-orange-600: #da5e1e`
+- `--color-spritz-orange-700: #ab4918`
+- `--color-spritz-orange-800: #863713`
+- `--color-spritz-orange-900: #652a0e`
+- `--color-voltio-green-50: #fcfef1`
+- `--color-voltio-green-100: #f3fbd3`
+- `--color-voltio-green-200: #ecf8ba`
+- `--color-voltio-green-300: #e3f59c`
+- `--color-voltio-green-400: #def589`
+- `--color-voltio-green-500: #d5f26b`
+- `--color-voltio-green-600: #c2db62`
+- `--color-voltio-green-700: #96aa4c`
+- `--color-voltio-green-800: #75853c`
+- `--color-voltio-green-900: #59662e`
+- `--color-fiji-sands-50: #fefdf9`
+- `--color-fiji-sands-100: #fefaec`
+- `--color-fiji-sands-200: #fef6e2`
+- `--color-fiji-sands-300: #fef3d4`
+- `--color-fiji-sands-400: #fef1cc`
+- `--color-fiji-sands-500: #feeec1`
+- `--color-fiji-sands-600: #e7d9af`
+- `--color-fiji-sands-700: #b4a988`
+- `--color-fiji-sands-800: #8d826a`
+- `--color-fiji-sands-900: #6b644f`
+
+## font (19)
+- `--font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto S`
+- `--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Couri`
+- `--default-font-family: var(--font-sans)`
+- `--default-mono-font-family: var(--font-mono)`
+- `--leading-display: .88`
+- `--leading-title: 1.05`
+- `--leading-body: 1.55`
+- `--leading-meta: 1.45`
+- `--tracking-display: -.045em`
+- `--tracking-phrase: -.04em`
+- `--tracking-title: -.025em`
+- `--tracking-label: .03em`
+- `--tracking-note: .08em`
+- `--tracking-eyebrow: .16em`
+- `--tracking-code: .4em`
+- `--o2-font-sans: "Archivo Variable", Bahnschrift, "DIN Alternate", sans-serif`
+- `--bp-font-pixel: "Geist Pixel", "Geist Mono Variable", ui-monospace, monospace`
+- `--bp-font-sans: "Geist Variable", "Helvetica Neue", Arial, sans-serif`
+- `--bp-font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace`
+
+## radius (3)
+- `--radius-md: .375rem`
+- `--radius-lg: .5rem`
+- `--radius-pill: 999px`
+
+## shadow (1)
+- `--shadow-float: 0 1px 2px var(--color-ink-black), 0 18px 40px -24px var(--color-ink-black)`
+
+## spacing (9)
+- `--space-3xs: .25rem`
+- `--space-2xs: .5rem`
+- `--space-xs: .75rem`
+- `--space-sm: 1rem`
+- `--space-md: 1.5rem`
+- `--space-lg: 2.5rem`
+- `--space-xl: 4rem`
+- `--space-2xl: 6.5rem`
+- `--space-3xl: 10rem`
+
+## ease (5)
+- `--default-transition-duration: .15s`
+- `--o2-ease-out: cubic-bezier(.16, 1, .3, 1)`
+- `--duration-fast: .16s`
+- `--duration-base: .2s`
+- `--duration-slow: .28s`
+
+## other (86)
+- `--default-transition-timing-function: cubic-bezier(.4, 0, .2, 1)`
+- `--type-display: clamp(2.5rem, 6.4vw, 4.75rem)`
+- `--type-phrase: clamp(1.85rem, 7.2vw, 3.5rem)`
+- `--type-phrase-contained: clamp(1.85rem, 9cqi, 3.5rem)`
+- `--type-headline: clamp(1.75rem, 3.6vw, 2.75rem)`
+- `--type-title: clamp(1.375rem, 2.4vw, 1.875rem)`
+- `--type-lead: clamp(1.0625rem, 1.4vw, 1.25rem)`
+- `--type-body: 1rem`
+- `--type-ui: .9375rem`
+- `--type-meta: .8125rem`
+- `--type-note: .6875rem`
+- `--type-code: 1.75rem`
+- `--weight-body: 400`
+- `--weight-medium: 500`
+- `--weight-semibold: 600`
+- `--weight-strong: 650`
+- `--weight-display: 720`
+- `--measure: 34ch`
+- `--measure-wide: 52ch`
+- `--column: 78rem`
+- `--o2-abyss: var(--color-bottle-green-900)`
+- `--o2-bottle: var(--color-bottle-green-500)`
+- `--o2-lilypad: var(--color-lily-pad-500)`
+- `--o2-voltio: var(--color-voltio-green-500)`
+- `--o2-sunny: var(--color-sunny-day-500)`
+- `--o2-spritz: var(--color-spritz-orange-500)`
+- `--o2-sand: var(--color-fiji-sands-500)`
+- `--bp-ink: #0a0a0a`
+- `--bp-ink-raised: #141414`
+- `--bp-volt: #d7ff3a`
+- `--bp-blue: #2b35ff`
+- `--bp-blue-deep: #1f29d6`
+- `--bp-paper: #ecebe6`
+- `--bp-white: #f7f7f2`
+- `--bp-type-hero: clamp(3.4rem, min(12vw, 15vh), 8.5rem)`
+- `--bp-type-title: clamp(1.9rem, 4.6vw, 3.2rem)`
+- `--bp-type-choice: clamp(1.15rem, 2.4vw, 1.5rem)`
+- `--bp-type-lead: clamp(1.05rem, 1.6vw, 1.25rem)`
+- `--bp-type-meta: .78rem`
+- `--lightningcss-light: initial`
+- `--lightningcss-dark: `
+- `--available: focus`
+- `--o2-ring: var(--color-success)`
+- `--taken: focus`
+- `--o2-btn: var(--o2-vertical,var(--color-ink))`
+- `--o2-btn-ink: var(--o2-vertical-ink,var(--color-ink-inverse))`
+- `--ghost: hover:not(:disabled)`
+- `--quiet: hover:not(:disabled)`
+- `--invalid: focus`
+- `--o2-vertical: var(--color-spritz-orange-500)`
+- `--o2-vertical-ink: var(--color-ink)`
+- `--o2-auth-gutter: clamp(.5rem, 1.5vw, 1rem)`
+- `--o2-badge-h: clamp(20rem, min(48dvh, calc(100dvh - 14rem)), 28rem)`
+- `--o2-swing: cubic-bezier(.37, 0, .63, 1)`
+- `--locked: hover`
+- `--soon: hover`
+- `--progress: hover .o2-modulelink__badge--progress,.o2-modulelink--progress:focus-visible .o2`
+- `--pay: hover .o2-modulelink__badge--pay,.o2-modulelink--pay:focus-visible .o2-modulelin`
+- `--on: hover`
+- `--block: not(.o2-button--ghost):not(.o2-button--quiet)`
+- `--link: hover`
+- `--flow: not(:has(>.o2-steps__item:nth-child(4)))`
+- `--done: not(:last-child):before`
+- `--open: focus-visible`
+- `--scroll: :-webkit-scrollbar`
+- `--o2-spotlight-desc-lines: 2`
+- `--o2-spotlight-title-lines: 2`
+- `--o2-spotlight-art-ratio: 1 / 1`
+- `--o2-spotlight-h: 22rem`
+- `--o2-spotlight-h-max: calc(var(--o2-spotlight-h) + var(--space-2xl))`

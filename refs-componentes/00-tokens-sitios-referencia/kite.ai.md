@@ -1,0 +1,243 @@
+# Tokens extraídos de https://kite.ai (CSS público, 8 hojas, 2026-12-06)
+
+Solo valores observados en su CSS de producción; NO copiar la marca. Usar como referencia de oficio (escala, ritmo, radios).
+
+## font-family más usados
+- `Onest` ×7
+- `Manrope` ×6
+- `Lato` ×6
+- `var(--font-text)` ×5
+- `var(--font-sans)` ×2
+- `var(--font-inter-display)` ×2
+- `Manrope,sans-serif` ×2
+- `rima` ×2
+
+## color (140)
+- `--color-red-400: #ff6568`
+- `--color-yellow-50: #fefce8`
+- `--color-yellow-900: #733e0a`
+- `--color-blue-600: #155dfc`
+- `--color-blue-700: #1447e6`
+- `--color-gray-50: #f9fafb`
+- `--color-gray-100: #f3f4f6`
+- `--color-gray-200: #e5e7eb`
+- `--color-gray-300: #d1d5dc`
+- `--color-gray-400: #99a1af`
+- `--color-gray-500: #6a7282`
+- `--color-gray-600: #4a5565`
+- `--color-gray-700: #364153`
+- `--color-gray-800: #1e2939`
+- `--color-gray-900: #101828`
+- `--color-gray-950: #030712`
+- `--color-neutral-500: #737373`
+- `--color-neutral-900: #171717`
+- `--color-black: #000`
+- `--color-white: #fff`
+- `--text-xs: .75rem`
+- `--text-xs--line-height: calc(1 / .75)`
+- `--text-sm: .875rem`
+- `--text-sm--line-height: calc(1.25 / .875)`
+- `--text-base: 1rem`
+- `--text-base--line-height: 1.5rem`
+- `--text-lg: 1.125rem`
+- `--text-lg--line-height: calc(1.75 / 1.125)`
+- `--text-xl: 1.25rem`
+- `--text-xl--line-height: calc(1.75 / 1.25)`
+- `--text-2xl: 1.5rem`
+- `--text-2xl--line-height: calc(2 / 1.5)`
+- `--text-3xl: 1.875rem`
+- `--text-3xl--line-height: calc(2.25 / 1.875)`
+- `--text-4xl: 2.25rem`
+- `--text-4xl--line-height: calc(2.5 / 2.25)`
+- `--text-5xl: 3rem`
+- `--text-5xl--line-height: 1`
+- `--color-bg: var(--lightningcss-light,var(--color-white))var(--lightningcss-dark,var(--color-`
+- `--color-bg-muted: var(--lightningcss-light,#e5e7eb40)var(--lightningcss-dark,#99a1af0d)`
+- `--color-bg-primary: var(--lightningcss-light,var(--color-brand))var(--lightningcss-dark,var(--color-`
+- `--color-bg-outline: var(--lightningcss-light,var(--color-white))var(--lightningcss-dark,var(--color-`
+- `--color-bg-outline-hover: var(--lightningcss-light,var(--color-gray-100))var(--lightningcss-dark,var(--col`
+- `--color-bg-popover: var(--lightningcss-light,var(--color-white))var(--lightningcss-dark,var(--color-`
+- `--color-bg-neutral: var(--lightningcss-light,var(--color-gray-50))var(--lightningcss-dark,var(--colo`
+- `--color-bg-neutral-soft: var(--lightningcss-light,var(--color-gray-200))var(--lightningcss-dark,var(--col`
+- `--color-bg-warning-subtle: var(--lightningcss-light,var(--color-yellow-50))var(--lightningcss-dark,var(--co`
+- `--color-fg-emphasis: var(--lightningcss-light,var(--color-gray-900))var(--lightningcss-dark,var(--col`
+- `--color-fg-normal: var(--lightningcss-light,var(--color-gray-700))var(--lightningcss-dark,var(--col`
+- `--color-fg-subtle: var(--lightningcss-light,var(--color-gray-500))var(--lightningcss-dark,var(--col`
+- `--color-fg: var(--color-fg-normal)`
+- `--color-fg-primary: var(--color-brand)`
+- `--color-bd-focus: var(--color-ink-soft)`
+- `--color-bd-neutral: var(--lightningcss-light,var(--color-gray-300))var(--lightningcss-dark,var(--col`
+- `--color-bd-neutral-subtle: var(--lightningcss-light,var(--color-gray-200))var(--lightningcss-dark,var(--col`
+- `--color-sd-focus: var(--color-you-ring)`
+- `--surface-elevation-1-bg: var(--lightningcss-light,#fff)var(--lightningcss-dark,#030712)`
+- `--surface-elevation-1-border: var(--lightningcss-light,#e5e7eb)var(--lightningcss-dark,#1f2937)`
+- `--color-primary: var(--brand-primary,#4a6cf7)`
+- `--color-dark: #1a1a2e`
+- `--color-muted: #6b7280`
+- `--color-ink: #15100a`
+- `--color-ink-soft: #292524`
+- `--color-ink-soft-hover: #44403c`
+- `--color-sticky-yellow: #fffa78`
+- `--color-sticky-blue: #c7f0ff`
+- `--color-off-white: #fffff3`
+- `--color-warm-grey: #ebebda`
+- `--color-note: #fff9c4`
+- `--color-kite: var(--color-sticky-yellow)`
+
+## font (33)
+- `--font-onest: "Onest", "Onest Fallback"`
+- `--font-manrope: "Manrope", "Manrope Fallback"`
+- `--font-inter-display-src: "interDisplay", "interDisplay Fallback"`
+- `--font-lato-src: "Lato", "Lato Fallback"`
+- `--font-sans: var(--brand-font-body,"Manrope"), var(--brand-font-heading,"Manrope"), sans-seri`
+- `--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Couri`
+- `--font-weight-normal: 400`
+- `--font-weight-medium: 500`
+- `--font-weight-semibold: 600`
+- `--font-weight-bold: 700`
+- `--tracking-tight: -.025em`
+- `--tracking-wide: .025em`
+- `--leading-tight: 1.25`
+- `--leading-snug: 1.375`
+- `--leading-relaxed: 1.625`
+- `--default-font-family: var(--font-sans)`
+- `--default-mono-font-family: var(--font-mono)`
+- `--font-base: var(--font-family-base)`
+- `--font-heading: var(--font-family-heading)`
+- `--font-inter-display: var(--font-inter-display-src), "Inter", sans-serif`
+- `--font-lato: var(--font-lato-src), "Lato", sans-serif`
+- `--default-font-feature-settings: normal`
+- `--font-family-base: "OT Rima", "Inter", system-ui, sans-serif`
+- `--font-family-heading: var(--font-family-base)`
+- `--font-family-display: "Marr Sans Condensed", "Archivo Narrow", "Arial Narrow", sans-serif`
+- `--rd-font-display: "marr", "marr Fallback"`
+- `--rd-font-text: "rima", "rima Fallback"`
+- `--rd-font-editorial: "victor", "victor Fallback"`
+- `--rd-text: var(--rd-font-text,"OT Rima")`
+- `--font-display: var(--rd-font-display,"Marr Sans Condensed"), "Arial Narrow", sans-serif`
+- `--font-text: var(--rd-font-text,"OT Rima"), system-ui, sans-serif`
+- `--font-editorial: var(--rd-font-editorial,"Victor Serif"), Georgia, serif`
+- `--rl-text: var(--font-text,"OT Rima", system-ui, sans-serif)`
+
+## radius (10)
+- `--radius-sm: .25rem`
+- `--radius-md: .375rem`
+- `--radius-lg: .5rem`
+- `--radius-xl: .75rem`
+- `--radius-2xl: 1rem`
+- `--radius-brand: 2px`
+- `--radius-xs: var(--radius-brand)`
+- `--radius-3xl: var(--radius-lg)`
+- `--radius-4xl: var(--radius-lg)`
+- `--radius-nested-1-base: var(--radius-brand)`
+
+## shadow (6)
+- `--shadow-marketing-cta: 0 6px 14px oklch(from var(--color-accent-gradient-to) l c h / .1)`
+- `--shadow-marketing-cta-hover: 0 10px 24px oklch(from var(--color-accent-gradient-to) l c h / .24)`
+- `--shadow-depth-1-inset: inset 0 1px 2px #0000000d`
+- `--shadow-lift-hover: 0 2px 4px -1px var(--color-sd-lift-near), 0 6px 14px -4px var(--color-sd-lift-fa`
+- `--kb-shadow: 0 1px 2px #1717170d, 0 18px 44px -18px #17171742`
+- `--sky-shadow: #212236`
+
+## spacing (12)
+- `--spacing: .25rem`
+- `--container-lg: 32rem`
+- `--container-2xl: 42rem`
+- `--container-3xl: 48rem`
+- `--container-5xl: 64rem`
+- `--container-6xl: 72rem`
+- `--container-7xl: 80rem`
+- `--gap: clamp(160px, 7.5vw + 68px, 288px)`
+- `--rl-sgap: 64px`
+- `--rl-gap: 24px`
+- `--gap-lg: calc(var(--gap) * 1.3)`
+- `--gap-title: calc(var(--gap) * 1.2)`
+
+## ease (15)
+- `--ease-in: cubic-bezier(.4, 0, 1, 1)`
+- `--ease-out: cubic-bezier(0, 0, .2, 1)`
+- `--ease-in-out: cubic-bezier(.4, 0, .2, 1)`
+- `--animate-spin: spin 1s linear infinite`
+- `--default-transition-duration: .15s`
+- `--v2-ease-settle: cubic-bezier(.25, 1, .5, 1)`
+- `--animate-collapsible-down: none`
+- `--animate-collapsible-up: none`
+- `--animate-progress-run: none`
+- `--ease: cubic-bezier(.2, .7, .2, 1)`
+- `--ease-io: cubic-bezier(.645, .045, .355, 1)`
+- `--ease-drawer: cubic-bezier(.32, .72, 0, 1)`
+- `--ease-tab: cubic-bezier(.2, .8, .2, 1)`
+- `--ease-enter: cubic-bezier(.22, 1, .36, 1)`
+- `--ease-loop: cubic-bezier(.45, 0, .55, 1)`
+
+## other (203)
+- `--note: 48px`
+- `--line: #ffffff1f`
+- `--ink: #fafafa`
+- `--ink-2: #fafafab8`
+- `--ink-3: #fafafa80`
+- `--blur-3xl: 64px`
+- `--default-transition-timing-function: cubic-bezier(.4, 0, .2, 1)`
+- `--progress-height: 4px`
+- `--progress-track: var(--color-gray-200)`
+- `--progress-fill: var(--color-gray-600)`
+- `--progress-stopped: var(--color-gray-400)`
+- `--s1: 4px`
+- `--s2: 8px`
+- `--s3: 12px`
+- `--s4: 16px`
+- `--s5: 24px`
+- `--s6: 32px`
+- `--s7: 48px`
+- `--s8: 64px`
+- `--s9: 96px`
+- `--s10: 128px`
+- `--press: .97`
+- `--t-press: .12s`
+- `--t-hover: .15s`
+- `--t-pick: .1s`
+- `--v2-lean: 1.25`
+- `--x: 0%`
+- `--size: 2px`
+- `--dur: 10s`
+- `--delay: 0s`
+- `--op-peak: .2`
+- `--drift: 0px`
+- `--nav-field: #2d78c1`
+- `--kb-dock-w: 680px`
+- `--kb-bottom: 20px`
+- `--kb-ink: #141414`
+- `--kb-ink-2: #525252`
+- `--kb-ink-3: #6b6b6b`
+- `--kb-ph: #737373`
+- `--kb-suggest: #5c5c5c`
+- `--kb-yellow: #fffa78`
+- `--kb-bad: #b13a2f`
+- `--kb-fs: 16px`
+- `--kb-lh: 24px`
+- `--kb-paper: #fff`
+- `--kb-edge: #dcdcdc`
+- `--kb-edge-on: #141414`
+- `--kb-r: 4px`
+- `--kb-send: #292524`
+- `--kb-send-hover: #44403c`
+- `--kb-tone: #f1f1f1`
+- `--kb-row-hover: #f5f5f5`
+- `--kb-btn: 40px`
+- `--kb-tuck: calc(100% + var(--kb-bottom,20px) + env(safe-area-inset-bottom,0px) + 16px)`
+- `--rd-display: var(--rd-font-display,"Marr Sans Condensed")`
+- `--paper: #fff`
+- `--raised: #fff`
+- `--ground: #f5f5f5`
+- `--tone: #f1f1f1`
+- `--mat: #e5e5e5`
+- `--mat-2: #d4d4d4`
+- `--line-2: #dcdcdc`
+- `--ink-ph: #737373`
+- `--ink-4: #a3a3a3`
+- `--ink-soft: #292524`
+- `--ink-soft-hover: #44403c`
+- `--yellow: #fffa78`
+- `--blue: #c7f0ff`
+- `--selected: #fff`
+- `--soft-b: #c7f0ff9e`

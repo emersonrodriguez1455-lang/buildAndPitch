@@ -1,0 +1,195 @@
+# Tokens extraídos de https://dust.tt (CSS público, 2 hojas, 2026-12-06)
+
+Solo valores observados en su CSS de producción; NO copiar la marca. Usar como referencia de oficio (escala, ritmo, radios).
+
+## font-family más usados
+- `var(--font-mono)` ×9
+- `"__Source_Serif_4_704693"` ×6
+- `Geist` ×2
+- `var(--font-sans)` ×2
+- `Geist Mono` ×1
+- `var(--default-font-family,ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji"` ×1
+- `var(--default-mono-font-family,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas` ×1
+- `var(--font-conversation)` ×1
+
+## color (334)
+- `--color-border-darker: var(--color-gray-150)`
+- `--separator-border: #80808059`
+- `--focus-border: #007fd4`
+- `--color-red-50: var(--color-red-50)`
+- `--color-red-100: var(--color-red-100)`
+- `--color-red-200: var(--color-red-200)`
+- `--color-red-300: var(--color-red-300)`
+- `--color-red-400: var(--color-red-400)`
+- `--color-red-500: var(--color-red-500)`
+- `--color-red-600: var(--color-red-600)`
+- `--color-red-700: var(--color-red-700)`
+- `--color-red-800: var(--color-red-800)`
+- `--color-red-900: var(--color-red-900)`
+- `--color-red-950: var(--color-red-950)`
+- `--color-orange-50: var(--color-orange-50)`
+- `--color-orange-100: var(--color-orange-100)`
+- `--color-orange-200: var(--color-orange-200)`
+- `--color-orange-300: var(--color-orange-300)`
+- `--color-orange-400: var(--color-orange-400)`
+- `--color-orange-500: var(--color-orange-500)`
+- `--color-orange-600: var(--color-orange-600)`
+- `--color-orange-700: var(--color-orange-700)`
+- `--color-orange-800: var(--color-orange-800)`
+- `--color-orange-900: var(--color-orange-900)`
+- `--color-orange-950: var(--color-orange-950)`
+- `--color-yellow-100: oklch(97.3% .071 103.193)`
+- `--color-yellow-200: oklch(94.5% .129 101.54)`
+- `--color-yellow-300: oklch(90.5% .182 98.111)`
+- `--color-yellow-400: oklch(85.2% .199 91.936)`
+- `--color-yellow-500: oklch(79.5% .184 86.047)`
+- `--color-yellow-800: oklch(47.6% .114 61.907)`
+- `--color-lime-50: var(--color-lime-50)`
+- `--color-lime-100: var(--color-lime-100)`
+- `--color-lime-200: var(--color-lime-200)`
+- `--color-lime-300: var(--color-lime-300)`
+- `--color-lime-400: var(--color-lime-400)`
+- `--color-lime-500: var(--color-lime-500)`
+- `--color-lime-600: var(--color-lime-600)`
+- `--color-lime-700: var(--color-lime-700)`
+- `--color-lime-800: var(--color-lime-800)`
+- `--color-lime-900: var(--color-lime-900)`
+- `--color-lime-950: var(--color-lime-950)`
+- `--color-green-50: var(--color-green-50)`
+- `--color-green-100: var(--color-green-100)`
+- `--color-green-200: var(--color-green-200)`
+- `--color-green-300: var(--color-green-300)`
+- `--color-green-400: var(--color-green-400)`
+- `--color-green-500: var(--color-green-500)`
+- `--color-green-600: var(--color-green-600)`
+- `--color-green-700: var(--color-green-700)`
+- `--color-green-800: var(--color-green-800)`
+- `--color-green-900: var(--color-green-900)`
+- `--color-green-950: var(--color-green-950)`
+- `--color-emerald-50: var(--color-emerald-50)`
+- `--color-emerald-100: var(--color-emerald-100)`
+- `--color-emerald-200: var(--color-emerald-200)`
+- `--color-emerald-300: var(--color-emerald-300)`
+- `--color-emerald-400: var(--color-emerald-400)`
+- `--color-emerald-500: var(--color-emerald-500)`
+- `--color-emerald-600: var(--color-emerald-600)`
+- `--color-emerald-700: var(--color-emerald-700)`
+- `--color-emerald-800: var(--color-emerald-800)`
+- `--color-emerald-900: var(--color-emerald-900)`
+- `--color-emerald-950: var(--color-emerald-950)`
+- `--color-teal-500: oklch(70.4% .14 182.503)`
+- `--color-cyan-500: oklch(71.5% .143 215.221)`
+- `--color-blue-50: var(--color-blue-50)`
+- `--color-blue-100: var(--color-blue-100)`
+- `--color-blue-200: var(--color-blue-200)`
+- `--color-blue-300: var(--color-blue-300)`
+
+## font (20)
+- `--font-sans: Geist,sans-serif`
+- `--font-serif: Lora,Georgia,serif`
+- `--font-mono: "Geist Mono",monospace`
+- `--font-weight-normal: 400`
+- `--font-weight-medium: 450`
+- `--font-weight-semibold: 550`
+- `--font-weight-bold: 700`
+- `--tracking-tight: -.025em`
+- `--tracking-wide: .025em`
+- `--tracking-wider: .05em`
+- `--tracking-widest: .1em`
+- `--leading-tight: 1.25`
+- `--leading-snug: 1.375`
+- `--leading-relaxed: 1.625`
+- `--default-font-family: var(--font-sans)`
+- `--default-mono-font-family: var(--font-mono)`
+- `--font-dyslexic: OpenDyslexic,Geist,sans-serif`
+- `--animate-shiny-text: shiny-text 2s infinite`
+- `--font-conversation: var(--font-sans)`
+- `--font-conversation-size-adjust: none`
+
+## radius (8)
+- `--radius-xs: .125rem`
+- `--radius-sm: .25rem`
+- `--radius-md: .375rem`
+- `--radius-lg: .5rem`
+- `--radius-xl: .75rem`
+- `--radius-2xl: 1rem`
+- `--radius-3xl: 1.5rem`
+- `--radius-4xl: 2rem`
+
+## shadow (6)
+- `--drop-shadow-sm: 0 1px 2px oklch(18.98% .0094 255.63/.051)`
+- `--drop-shadow-md: 0 4px 6px oklch(18.98% .0094 255.63/.1216)`
+- `--drop-shadow-lg: 0 10px 15px oklch(18.98% .0094 255.63/.1216)`
+- `--drop-shadow-xl: 0 20px 20px oklch(18.98% .0094 255.63/.1216)`
+- `--drop-shadow-2xl: 0 25px 35px oklch(18.98% .0094 255.63/.1216)`
+- `--drop-shadow: 0 2px 4px oklch(18.98% .0094 255.63/.0627)`
+
+## spacing (16)
+- `--spacing: .25rem`
+- `--container-xs: 20rem`
+- `--container-sm: 24rem`
+- `--container-md: 28rem`
+- `--container-lg: 32rem`
+- `--container-xl: 36rem`
+- `--container-2xl: 42rem`
+- `--container-3xl: 48rem`
+- `--container-4xl: 56rem`
+- `--container-5xl: 64rem`
+- `--container-6xl: 72rem`
+- `--container-7xl: 80rem`
+- `--spacing-sidebar-side-spacing: .75rem`
+- `--spacing-pill-button: 2rem`
+- `--spacing-100: 400px`
+- `--container-conversation: 65ch`
+
+## ease (33)
+- `--sash-hover-transition-duration: .1s`
+- `--ease-in: cubic-bezier(.4,0,1,1)`
+- `--ease-out: cubic-bezier(0,0,.2,1)`
+- `--ease-in-out: cubic-bezier(.4,0,.2,1)`
+- `--animate-ping: ping 1s cubic-bezier(0,0,.2,1) infinite`
+- `--animate-pulse: pulse var(--duration) ease-out infinite`
+- `--default-transition-duration: .15s`
+- `--ease-out-quad: cubic-bezier(.25,.46,.45,.94)`
+- `--ease-out-cubic: cubic-bezier(.215,.61,.355,1)`
+- `--ease-out-quart: cubic-bezier(.165,.84,.44,1)`
+- `--ease-out-quint: cubic-bezier(.23,1,.32,1)`
+- `--ease-out-expo: cubic-bezier(.19,1,.22,1)`
+- `--ease-in-out-quad: cubic-bezier(.455,.03,.515,.955)`
+- `--ease-in-out-cubic: cubic-bezier(.645,.045,.355,1)`
+- `--ease-in-out-quint: cubic-bezier(.86,0,.07,1)`
+- `--ease-enter: cubic-bezier(.215,.61,.355,1)`
+- `--ease-emphasized: cubic-bezier(.23,1,.32,1)`
+- `--ease-move: cubic-bezier(.455,.03,.515,.955)`
+- `--transition-duration-enter: .2s`
+- `--transition-duration-exit: .16s`
+- `--transition-duration-modal-enter: .3s`
+- `--transition-duration-modal-exit: .24s`
+- `--animate-breathing: breathing 4s infinite ease-in-out`
+- `--animate-ring-pulse: ring-pulse 3s ease-out infinite`
+- `--animate-ring-pulse-soft: ring-pulse-soft 3s cubic-bezier(.4,0,.6,1) infinite`
+- `--animate-opacity-pulse: opacity-pulse 2s cubic-bezier(.4,0,.6,1) infinite`
+- `--animate-shimmer: shimmer 1.8s linear infinite`
+- `--animate-loading-band: loading-band 1.8s linear infinite`
+- `--animate-loading-dot: loading-dot 1.2s infinite`
+- `--animate-collapse-down: collapse-down .15s ease-out`
+- `--animate-collapse-up: collapse-up .15s ease-out`
+- `--animate-marquee: marquee 25s linear infinite`
+- `--animate-fade-in-up: fade-in-up .5s ease-in-out`
+
+## other (15)
+- `--chart-1: 211 100% 78%`
+- `--chart-2: 216 100% 58%`
+- `--chart-3: 221 97% 54%`
+- `--chart-4: 225 84% 49%`
+- `--chart-5: 227 76% 41%`
+- `--hover-scroll-fade-start: 0px`
+- `--hover-scroll-fade-end: 0px`
+- `--sash-size: 8px`
+- `--sash-hover-size: 4px`
+- `--blur-sm: 8px`
+- `--blur-lg: 16px`
+- `--aspect-video: 16/9`
+- `--default-transition-timing-function: cubic-bezier(.4,0,.2,1)`
+- `--settings-list-row-padding: .75rem`
+- `--ssp-track: var(--color-border-dark)`

@@ -1,0 +1,305 @@
+{
+ "01-estadisticas-glass-graficas": [
+  {
+   "id": "mu-number-ticker",
+   "registry": "https://magicui.design/r/number-ticker.json",
+   "docs": "https://magicui.design/docs/components/number-ticker",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": [
+    "motion"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "sh-chart",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/chart.json",
+   "docs": "https://ui.shadcn.com/docs/components/chart",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": [
+    "cn",
+    "recharts@3.8.0",
+    "lucide-react"
+   ],
+   "registryDeps": [
+    "card"
+   ],
+   "css": null
+  },
+  {
+   "id": "sh-chart-area-default",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/chart-area-default.json",
+   "docs": "https://ui.shadcn.com/docs/components/chart-area-default",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": null,
+   "registryDeps": [
+    "card",
+    "chart"
+   ],
+   "css": null
+  },
+  {
+   "id": "sh-chart-bar-default",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/chart-bar-default.json",
+   "docs": "https://ui.shadcn.com/docs/components/chart-bar-default",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": null,
+   "registryDeps": [
+    "card",
+    "chart"
+   ],
+   "css": null
+  },
+  {
+   "id": "sh-chart-radial-text",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/chart-radial-text.json",
+   "docs": "https://ui.shadcn.com/docs/components/chart-radial-text",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": null,
+   "registryDeps": [
+    "card",
+    "chart"
+   ],
+   "css": null
+  },
+  {
+   "id": "sh-card",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/card.json",
+   "docs": "https://ui.shadcn.com/docs/components/card",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": [
+    "cn"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "mu-magic-card",
+   "registry": "https://magicui.design/r/magic-card.json",
+   "docs": "https://magicui.design/docs/components/magic-card",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": [
+    "motion"
+   ],
+   "registryDeps": null,
+   "css": null
+  }
+ ],
+ "02-bento-beneficios": [
+  {
+   "id": "mu-bento-grid",
+   "registry": "https://magicui.design/r/bento-grid.json",
+   "docs": "https://magicui.design/docs/components/bento-grid",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": [
+    "@radix-ui/react-icons"
+   ],
+   "registryDeps": [
+    "button"
+   ],
+   "css": null
+  },
+  {
+   "id": "mu-shine-border",
+   "registry": "https://magicui.design/r/shine-border.json",
+   "docs": "https://magicui.design/docs/components/shine-border",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": null,
+   "registryDeps": null,
+   "css": {
+    "theme": {
+     "animate-shine": "shine var(--duration) infinite linear"
+    }
+   }
+  }
+ ],
+ "03-como-funciona-pasos": [
+  {
+   "id": "co-stepper",
+   "registry": "https://coss.com/origin/r/stepper.json",
+   "docs": "https://coss.com/origin",
+   "license": "coss.com / Origin UI — MIT (https://github.com/origin-space/originui/blob/main/LICENSE)",
+   "deps": [
+    "radix-ui"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "co-comp-526",
+   "registry": "https://coss.com/origin/r/comp-526.json",
+   "docs": "https://coss.com/origin",
+   "license": "coss.com / Origin UI — MIT (https://github.com/origin-space/originui/blob/main/LICENSE)",
+   "deps": null,
+   "registryDeps": [
+    "https://coss.com/origin/r/stepper.json"
+   ],
+   "css": null
+  },
+  {
+   "id": "co-comp-527",
+   "registry": "https://coss.com/origin/r/comp-527.json",
+   "docs": "https://coss.com/origin",
+   "license": "coss.com / Origin UI — MIT (https://github.com/origin-space/originui/blob/main/LICENSE)",
+   "deps": null,
+   "registryDeps": [
+    "https://coss.com/origin/r/button.json",
+    "https://coss.com/origin/r/stepper.json"
+   ],
+   "css": null
+  },
+  {
+   "id": "co-comp-522",
+   "registry": "https://coss.com/origin/r/comp-522.json",
+   "docs": "https://coss.com/origin",
+   "license": "coss.com / Origin UI — MIT (https://github.com/origin-space/originui/blob/main/LICENSE)",
+   "deps": null,
+   "registryDeps": [
+    "https://coss.com/origin/r/stepper.json"
+   ],
+   "css": null
+  }
+ ],
+ "05-escaner-camara": [
+  {
+   "id": "mu-border-beam",
+   "registry": "https://magicui.design/r/border-beam.json",
+   "docs": "https://magicui.design/docs/components/border-beam",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": [
+    "motion"
+   ],
+   "registryDeps": null,
+   "css": null
+  }
+ ],
+ "06-revelado-resultados": [
+  {
+   "id": "mu-blur-fade",
+   "registry": "https://magicui.design/r/blur-fade.json",
+   "docs": "https://magicui.design/docs/components/blur-fade",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": [
+    "motion"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "mu-animated-list",
+   "registry": "https://magicui.design/r/animated-list.json",
+   "docs": "https://magicui.design/docs/components/animated-list",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": [
+    "motion"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "mu-animated-circular-progress-bar",
+   "registry": "https://magicui.design/r/animated-circular-progress-bar.json",
+   "docs": "https://magicui.design/docs/components/animated-circular-progress-bar",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": null,
+   "registryDeps": null,
+   "css": null
+  }
+ ],
+ "07-app-open2-controles": [
+  {
+   "id": "sh-progress",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/progress.json",
+   "docs": "https://ui.shadcn.com/docs/components/progress",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": [
+    "cn",
+    "radix-ui"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "sh-tabs",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/tabs.json",
+   "docs": "https://ui.shadcn.com/docs/components/tabs",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": [
+    "cn",
+    "radix-ui"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "sh-radio-group",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/radio-group.json",
+   "docs": "https://ui.shadcn.com/docs/components/radio-group",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": [
+    "cn",
+    "radix-ui"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "sh-badge",
+   "registry": "https://ui.shadcn.com/r/styles/new-york-v4/badge.json",
+   "docs": "https://ui.shadcn.com/docs/components/badge",
+   "license": "shadcn/ui — MIT (https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)",
+   "deps": [
+    "cn",
+    "radix-ui"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "co-comp-513",
+   "registry": "https://coss.com/origin/r/comp-513.json",
+   "docs": "https://coss.com/origin",
+   "license": "coss.com / Origin UI — MIT (https://github.com/origin-space/originui/blob/main/LICENSE)",
+   "deps": null,
+   "registryDeps": [
+    "https://coss.com/origin/r/stepper.json"
+   ],
+   "css": null
+  },
+  {
+   "id": "co-comp-518",
+   "registry": "https://coss.com/origin/r/comp-518.json",
+   "docs": "https://coss.com/origin",
+   "license": "coss.com / Origin UI — MIT (https://github.com/origin-space/originui/blob/main/LICENSE)",
+   "deps": null,
+   "registryDeps": [
+    "https://coss.com/origin/r/stepper.json"
+   ],
+   "css": null
+  }
+ ],
+ "08-transicion-mascara-scroll": [
+  {
+   "id": "mu-scroll-progress",
+   "registry": "https://magicui.design/r/scroll-progress.json",
+   "docs": "https://magicui.design/docs/components/scroll-progress",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": [
+    "motion"
+   ],
+   "registryDeps": null,
+   "css": null
+  },
+  {
+   "id": "mu-text-reveal",
+   "registry": "https://magicui.design/r/text-reveal.json",
+   "docs": "https://magicui.design/docs/components/text-reveal",
+   "license": "Magic UI — MIT (https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)",
+   "deps": [
+    "motion"
+   ],
+   "registryDeps": null,
+   "css": null
+  }
+ ]
+}

@@ -1,3 +1,24 @@
+# Créditos R4 (6 dic 2026)
+
+## Hojas recortadas para la entrada (`web/public/photos/r4/hojas/`)
+Recorte de fondo con rembg (modelo u2net) en el box + limpieza de alfa, ajuste leve de color (racimo: saturación +30 %, brillo −14 %), rotaciones/espejos. WebP con transparencia, 640 y 1200 px.
+- **hoja-racimo-izq / hoja-racimo-der / hoja-racimo-arriba** — Hojas de *Coffea canephora* (café robusta) en Wayanad, India. Foto: Vinayaraj. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffea_canephora_-_Coffee_robusta_leaves_at_Wayanad.jpg — Obra derivada (recorte), se comparte con la misma licencia.
+- **hoja-par-izq / hoja-par-der** — Hojas de *Coffea liberica*. Foto: Dinesh Valke (Thane, India). Licencia: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffea_liberica_(5597836927).jpg — Obra derivada (recorte), misma licencia.
+
+## Hero propuesto (`web/public/photos/r4/hero-roya-kiambu-{768,1280,1920}.webp`)
+- Hojas de café con roya a pleno día, Fairview Estate, Kiambu, Kenia. Foto: Daniel Case. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Fuente: https://commons.wikimedia.org/wiki/File:Coffee_leaves_with_rust_at_Fairview_Estate,_Kiambu,_KE.jpg
+
+## Descartadas (probadas y no usadas)
+Kona coffee leaves (Frank Schulenburg, CC BY-SA 3.0), Coffea arabica elliptic leaves (Willow Coville, CC BY-SA 4.0), Coffee tree (Nana Pearls, CC0), Starr Coffea arabica Waikapu (CC BY 3.0 US): el recorte automático no salió limpio (fondo verde sobre verde).
+
+## Código de terceros (referencias en `refs-componentes/`)
+Magic UI (MIT), shadcn/ui (MIT), Origin UI / coss.com (MIT), Uiverse.io galaxy (MIT), html5-qrcode (Apache-2.0), MDN (código CC0). Open2: solo extracto de CSS para estudio (© Open2). Detalle en `refs-componentes/README.md`.
+
+## Fuentes tipográficas
+Archivo (Omnibus-Type, SIL OFL 1.1) y Fraunces (Undercase Type, SIL OFL 1.1), Google Fonts.
+
+---
+
 # Créditos y licencias — landing y app R2
 
 Todas las fotos de esta ronda son de licencia libre. Ninguna es de pago ni se usó material con derechos reservados.

@@ -1,0 +1,240 @@
+# Tokens extraídos de https://steel.dev (CSS público, 4 hojas, 2026-12-06)
+
+Solo valores observados en su CSS de producción; NO copiar la marca. Usar como referencia de oficio (escala, ritmo, radios).
+
+## font-family más usados
+- `Inter` ×7
+- `var(--face-text)` ×2
+- `var(--font-schengen-a-mono)` ×2
+- `var(--font-schengen-a)` ×2
+- `var(--font-schengen-line)` ×2
+- `var(--face-large)` ×2
+- `schengenA` ×1
+- `schengenA Fallback` ×1
+
+## color (184)
+- `--color-black: #000`
+- `--color-white: #fff`
+- `--red-1: #fffcfc`
+- `--red-2: #fff7f7`
+- `--red-3: #feebec`
+- `--red-4: #ffdbdc`
+- `--red-5: #ffcdce`
+- `--red-6: #fdbdbe`
+- `--red-7: #f4a9aa`
+- `--red-8: #eb8e90`
+- `--red-9: #e5484d`
+- `--red-10: #dc3e42`
+- `--red-11: #ce2c31`
+- `--red-12: #641723`
+- `--red-a1: #ff000003`
+- `--red-a2: #ff000008`
+- `--red-a3: #f3000d14`
+- `--red-a4: #ff000824`
+- `--red-a5: #ff000632`
+- `--red-a6: #f8000442`
+- `--red-a7: #df000356`
+- `--red-a8: #d2000571`
+- `--red-a9: #db0007b7`
+- `--red-a10: #d10005c1`
+- `--red-a11: #c40006d3`
+- `--red-a12: #55000de8`
+- `--green-1: #fbfefc`
+- `--green-2: #f4fbf6`
+- `--green-3: #e6f6eb`
+- `--green-4: #d6f1df`
+- `--green-5: #c4e8d1`
+- `--green-6: #adddc0`
+- `--green-7: #8eceaa`
+- `--green-8: #5bb98b`
+- `--green-9: #30a46c`
+- `--green-10: #2b9a66`
+- `--green-11: #218358`
+- `--green-12: #193b2d`
+- `--green-a1: #00c04004`
+- `--green-a2: #00a32f0b`
+- `--green-a3: #00a43319`
+- `--green-a4: #00a83829`
+- `--green-a5: #019c393b`
+- `--green-a6: #00963c52`
+- `--green-a7: #00914071`
+- `--green-a8: #00924ba4`
+- `--green-a9: #008f4acf`
+- `--green-a10: #008647d4`
+- `--green-a11: #00713fde`
+- `--green-a12: #002616e6`
+- `--brand-purple-surface: #fbf6fdcc`
+- `--brand-red-1: #fffcfb`
+- `--brand-red-2: #fff7f6`
+- `--brand-red-3: #ffebe7`
+- `--brand-red-4: #ffdbd3`
+- `--brand-red-5: #ffccc2`
+- `--brand-red-6: #ffbbb0`
+- `--brand-red-7: #fba699`
+- `--brand-red-8: #f38b7c`
+- `--brand-red-9: #d40000`
+- `--brand-red-10: #c30000`
+- `--brand-red-11: #d91009`
+- `--brand-red-12: #671710`
+- `--brand-red-a1: #ff400004`
+- `--brand-red-a2: #ff1d0009`
+- `--brand-red-a3: #ff2b0018`
+- `--brand-red-a4: #ff2f002c`
+- `--brand-red-a5: #ff2a003d`
+- `--brand-red-a6: #ff24004f`
+- `--brand-red-a7: #f5210066`
+
+## font (20)
+- `--font-schengen-a: "schengenA", "schengenA Fallback", ui-sans-serif, system-ui, -apple-system, Sego`
+- `--font-schengen-line: "schengenLine", "schengenLine Fallback", ui-sans-serif, system-ui, -apple-system`
+- `--font-schengen-a-mono: "schengenAMono", ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono,`
+- `--font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica Neue, Aria`
+- `--font-sans: var(--face-text)`
+- `--font-mono: var(--font-schengen-a-mono)`
+- `--font-weight-normal: 400`
+- `--font-weight-medium: 500`
+- `--tracking-normal: 0em`
+- `--default-font-family: var(--face-text)`
+- `--default-mono-font-family: var(--font-schengen-a-mono)`
+- `--font-large: var(--face-large)`
+- `--font-display: var(--face-title)`
+- `--text: var(--brand-ink)`
+- `--accent-text: var(--blue-11)`
+- `--danger-text: var(--red-11)`
+- `--success-text: var(--green-11)`
+- `--warning-text: var(--amber-11)`
+- `--nav-text: var(--text)`
+- `--face-text: var(--font-inter)`
+
+## radius (8)
+- `--radius-xs: 4px`
+- `--radius-md: 8px`
+- `--radius-button: 6px`
+- `--radius-card: 8px`
+- `--radius-sm: 0px`
+- `--radius-lg: 0px`
+- `--radius-xl: 0px`
+- `--radius-2xl: 0px`
+
+## shadow (6)
+- `--menu-shadow: 0 12px 32px #0000001f`
+- `--shadow-card: 0 0 0 1px #00000012, 0 1px 2px 0 #0000001f, 0 3px 4px -2px #00000014`
+- `--shadow-table: 0 0 0 .5px var(--line-subtle), 0 1px 2px 0 #0000000f`
+- `--shadow-badge: inset 0 0 0 .5px currentColor, 0 1px 2px 0 currentColor`
+- `--skill-menu-shadow: 0 12px 24px -10px #21201c29, 0 2px 6px -2px #21201c14`
+- `--skill-input-shadow: 0 1px 2px #21201c0d`
+
+## spacing (28)
+- `--spacing: .25rem`
+- `--block-gap: 32px`
+- `--brand-space-1: #fdfdfc`
+- `--brand-space-2: #f9f9f8`
+- `--brand-space-3: #f0f0ef`
+- `--brand-space-4: #e9e9e6`
+- `--brand-space-5: #e1e1de`
+- `--brand-space-6: #d9d9d6`
+- `--brand-space-7: #cfcfca`
+- `--brand-space-8: #bbbbb6`
+- `--brand-space-9: #000`
+- `--brand-space-10: #2e2e2a`
+- `--brand-space-11: #63635e`
+- `--brand-space-12: #20201c`
+- `--brand-space-a1: #55550003`
+- `--brand-space-a2: #25250007`
+- `--brand-space-a3: #10100010`
+- `--brand-space-a4: #1f1f0019`
+- `--brand-space-a5: #18180021`
+- `--brand-space-a6: #13130029`
+- `--brand-space-a7: #19190035`
+- `--brand-space-a8: #12120049`
+- `--brand-space-a9: #000`
+- `--brand-space-a10: #050500d5`
+- `--brand-space-a11: #080800a1`
+- `--brand-space-a12: #050500e3`
+- `--brand-space-contrast: #fff`
+- `--grid-gap: 24px`
+
+## ease (11)
+- `--ease-in: cubic-bezier(.4, 0, 1, 1)`
+- `--ease-out: cubic-bezier(.23, 1, .32, 1)`
+- `--ease-in-out: cubic-bezier(.77, 0, .175, 1)`
+- `--animate-spin: spin 1s linear infinite`
+- `--default-transition-duration: .15s`
+- `--ease-drawer: cubic-bezier(.32, .72, 0, 1)`
+- `--duration-press: .16s`
+- `--duration-tooltip: .125s`
+- `--duration-dropdown: .18s`
+- `--duration-modal: .24s`
+- `--duration-drawer: .38s`
+
+## other (569)
+- `--paper-w: 117.3%`
+- `--paper-x: 20.43%`
+- `--paper-y: 6.52%`
+- `--band-ground: transparent`
+- `--band-ink: #000`
+- `--aspect-video: 16 / 9`
+- `--default-transition-timing-function: cubic-bezier(.4, 0, .2, 1)`
+- `--corner-o: superellipse(1.39)`
+- `--button-secondary: var(--chip-ground)`
+- `--focus-ring: #fff`
+- `--swap-centre: 1`
+- `--thumb-aspect: var(--thumb-aspect-lg)`
+- `--thumb-mark: var(--thumb-mark-lg)`
+- `--thumb-size: var(--thumb-size-lg)`
+- `--logo-trim: .9`
+- `--grid-columns: 3`
+- `--search-w: calc((100% - var(--grid-gap)) / 2)`
+- `--sand-1: #fdfdfc`
+- `--sand-2: #f9f9f8`
+- `--sand-3: #f1f0ef`
+- `--sand-4: #e9e8e6`
+- `--sand-5: #e2e1de`
+- `--sand-6: #dad9d6`
+- `--sand-7: #cfceca`
+- `--sand-8: #bcbbb5`
+- `--sand-9: #8d8d86`
+- `--sand-10: #82827c`
+- `--sand-11: #63635e`
+- `--sand-12: #21201c`
+- `--sand-a1: #55550003`
+- `--sand-a2: #25250007`
+- `--sand-a3: #20100010`
+- `--sand-a4: #1f150019`
+- `--sand-a5: #1f180021`
+- `--sand-a6: #19130029`
+- `--sand-a7: #19140035`
+- `--sand-a8: #1915014a`
+- `--sand-a9: #0f0f0079`
+- `--sand-a10: #0c0c0083`
+- `--sand-a11: #080800a1`
+- `--sand-a12: #060500e3`
+- `--slate-1: #fcfcfd`
+- `--slate-2: #f9f9fb`
+- `--slate-3: #f0f0f3`
+- `--slate-4: #e8e8ec`
+- `--slate-5: #e0e1e6`
+- `--slate-6: #d9d9e0`
+- `--slate-7: #cdced6`
+- `--slate-8: #b9bbc6`
+- `--slate-9: #8b8d98`
+- `--slate-10: #80838d`
+- `--slate-11: #60646c`
+- `--slate-12: #1c2024`
+- `--slate-a1: #00005503`
+- `--slate-a2: #00005506`
+- `--slate-a3: #0000330f`
+- `--slate-a4: #00002d17`
+- `--slate-a5: #0009321f`
+- `--slate-a6: #00002f26`
+- `--slate-a7: #00062e32`
+- `--slate-a8: #00083046`
+- `--slate-a9: #00051d74`
+- `--slate-a10: #00071b7f`
+- `--slate-a11: #0007149f`
+- `--slate-a12: #000509e3`
+- `--blue-1: #fbfdff`
+- `--blue-2: #f4faff`
+- `--blue-3: #e6f4fe`
+- `--blue-4: #d5efff`
+- `--blue-5: #c2e5ff`

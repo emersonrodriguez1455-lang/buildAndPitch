@@ -1,0 +1,254 @@
+# Tokens extraídos de https://mercury.com (CSS público, 5 hojas, 2026-12-06)
+
+Solo valores observados en su CSS de producción; NO copiar la marca. Usar como referencia de oficio (escala, ritmo, radios).
+
+## font-family más usados
+- `var(--font-arcadia)` ×34
+- `var(--font-arcadia-display)` ×33
+- `var(--font-tiempos-fine)` ×17
+- `var(--font-tiempos)` ×15
+- `var(--font-tiempos-headline)` ×7
+- `IBM Plex Mono` ×6
+- `tiemposHeadline` ×4
+- `var(--font-mono)` ×2
+
+## color (225)
+- `--base-color: #ebebeb`
+- `--highlight-color: #f5f5f5`
+- `--text-xxs: .625rem`
+- `--text-xs: .75rem`
+- `--text-sm: .875rem`
+- `--text-base: 1rem`
+- `--text-md: 1.125rem`
+- `--text-lg: 1.313rem`
+- `--text-xl: 1.5rem`
+- `--text-2xl: 1.75rem`
+- `--text-3xl: 2rem`
+- `--text-4xl: 2.25rem`
+- `--text-5xl: 2.625rem`
+- `--text-6xl: 3rem`
+- `--text-7xl: 3.438rem`
+- `--color-red-base-50: #fefbfc`
+- `--color-red-base-500: #a4546f`
+- `--color-red-magic-400: #fc92b4`
+- `--color-red-magic-400-alpha-5: #fc92b45c`
+- `--color-red-magic-600: #d03275`
+- `--color-red-magic-600-alpha-5: #d0327538`
+- `--color-orange-base-0: #fff`
+- `--color-orange-base-50: #fffbf9`
+- `--color-orange-base-100: #fdf3ef`
+- `--color-orange-base-150: #faeae3`
+- `--color-orange-base-200: #f8d6c7`
+- `--color-orange-base-300: #edb69d`
+- `--color-orange-base-500: #9c6045`
+- `--color-orange-base-600: #764833`
+- `--color-orange-base-700: #4e2f21`
+- `--color-orange-base-800: #38231a`
+- `--color-orange-base-900: #281c17`
+- `--color-orange-base-950: #1c1715`
+- `--color-orange-magic-200: #fecdb7`
+- `--color-orange-magic-300: #ffb392`
+- `--color-orange-magic-400: #fc9b6f`
+- `--color-orange-magic-400-alpha-3: #fc9b6f33`
+- `--color-orange-magic-400-alpha-4: #fc9b6f47`
+- `--color-orange-magic-400-alpha-5: #fc9b6f5c`
+- `--color-orange-magic-600: #c45000`
+- `--color-orange-magic-600-alpha-3: #c450001a`
+- `--color-orange-magic-600-alpha-4: #c4500029`
+- `--color-orange-magic-600-alpha-5: #c4500038`
+- `--color-orange-magic-700: #a44200`
+- `--color-orange-magic-800: #863400`
+- `--color-beige-base-0: #fff`
+- `--color-beige-base-50: #fcfcfa`
+- `--color-beige-base-100: #f6f5f2`
+- `--color-beige-base-150: #efeee9`
+- `--color-beige-base-200: #e0ded7`
+- `--color-beige-base-300: #c8c4b8`
+- `--color-beige-base-500: #767165`
+- `--color-beige-base-600: #5a5548`
+- `--color-beige-base-700: #3a3831`
+- `--color-beige-base-800: #2a2924`
+- `--color-beige-base-900: #201f1c`
+- `--color-beige-base-950: #181818`
+- `--color-beige-magic-200: #e7dab6`
+- `--color-beige-magic-300: #d5c69f`
+- `--color-beige-magic-400: #c3b389`
+- `--color-beige-magic-400-alpha-3: #c3b38933`
+- `--color-beige-magic-400-alpha-4: #c3b38947`
+- `--color-beige-magic-400-alpha-5: #c3b3895c`
+- `--color-beige-magic-600: #8a753c`
+- `--color-beige-magic-600-alpha-3: #8a753c1a`
+- `--color-beige-magic-600-alpha-4: #8a753c29`
+- `--color-beige-magic-600-alpha-5: #8a753c38`
+- `--color-beige-magic-700: #736131`
+- `--color-beige-magic-800: #5d4e27`
+- `--color-green-base-0: #fff`
+
+## font (17)
+- `--font-arcadia: "arcadia", "arcadia Fallback"`
+- `--font-arcadia-display: "arcadiaDisplay", "arcadiaDisplay Fallback"`
+- `--font-ibm-plex-mono: "IBM Plex Mono", "IBM Plex Mono Fallback"`
+- `--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Couri`
+- `--leading-tight: 1.25`
+- `--leading-normal: 1.5`
+- `--default-font-family: var(--font-arcadia)`
+- `--default-mono-font-family: var(--font-mono)`
+- `--font-weight-300: 300`
+- `--font-weight-360: 360`
+- `--font-weight-400: 400`
+- `--font-weight-420: 420`
+- `--font-weight-480: 480`
+- `--font-weight-500: 500`
+- `--font-weight-medium: 530`
+- `--tracking-normal: 0em`
+- `--font-tiempos-headline: "tiemposHeadline", "tiemposHeadline Fallback"`
+
+## radius (8)
+- `--radius-sm: .25rem`
+- `--radius-md: .375rem`
+- `--radius-lg: .5rem`
+- `--radius-xl: .75rem`
+- `--radius-2xl: 1rem`
+- `--radius-3xl: 1.5rem`
+- `--radius-4xl: 2rem`
+- `--radius-5xl: 2.5rem`
+
+## spacing (49)
+- `--spacing: 1px`
+- `--spacing-0: 0px`
+- `--spacing-1: 1px`
+- `--spacing-2: 2px`
+- `--spacing-4: 4px`
+- `--spacing-8: 8px`
+- `--spacing-12: 12px`
+- `--spacing-16: 16px`
+- `--spacing-20: 20px`
+- `--spacing-24: 24px`
+- `--spacing-32: 32px`
+- `--spacing-40: 40px`
+- `--spacing-48: 48px`
+- `--spacing-56: 56px`
+- `--spacing-64: 64px`
+- `--spacing-72: 72px`
+- `--spacing-80: 80px`
+- `--spacing-96: 96px`
+- `--spacing-112: 112px`
+- `--spacing-128: 128px`
+- `--spacing-144: 144px`
+- `--spacing-160: 160px`
+- `--spacing-192: 192px`
+- `--spacing-224: 224px`
+- `--spacing-240: 240px`
+- `--gap-xs: var(--spacing-8)`
+- `--gap-sm: var(--spacing-16)`
+- `--gap-md: var(--spacing-16)`
+- `--gap-lg: var(--spacing-24)`
+- `--gap-xl: var(--spacing-32)`
+- `--gap-2xl: var(--spacing-56)`
+- `--gap-3xl: var(--spacing-80)`
+- `--stack-gap-sm: var(--gap-xs)`
+- `--stack-gap-md: var(--gap-sm)`
+- `--stack-gap-lg: var(--gap-xl)`
+- `--column-gap-listings: var(--spacing-32)`
+- `--column-gap-logomash: var(--spacing-32)`
+- `--column-gap-sm: var(--gap-xs)`
+- `--column-gap-md: var(--gap-sm)`
+- `--column-gap-lg: var(--gap-lg)`
+- `--spacing-fadeIn: 50px`
+- `--spacing-screen-without-navbar: calc(100dvh - var(--navbar-height))`
+- `--spacing-s8: var(--s8)`
+- `--spacing-gap-sm: var(--gap-sm)`
+- `--spacing-gap-md: var(--gap-md)`
+- `--spacing-gap-lg: var(--gap-lg)`
+- `--spacing-grid-margins: var(--grid-margins)`
+- `--grid-total-gaps: calc(var(--grid-total-columns) - 1)`
+- `--accordion-item-default-spacing: var(--gap-md)`
+
+## ease (15)
+- `--animation-duration: 1.5s`
+- `--animation-direction: normal`
+- `--ease-in: cubic-bezier(.4, 0, 1, 1)`
+- `--ease-out: cubic-bezier(0, 0, .2, 1)`
+- `--ease-in-out: cubic-bezier(.4, 0, .2, 1)`
+- `--animate-spin: spin 1s linear infinite`
+- `--default-transition-duration: .15s`
+- `--ease-in-out-cubic: cubic-bezier(.65, .05, .36, 1)`
+- `--wipeOut-duration: .15s`
+- `--tab-fade-duration: .3s`
+- `--media-tab-fade-duration: .5s`
+- `--theme-transition-duration: .5s`
+- `--theme-transition-ease: cubic-bezier(0, 0, .6, 1)`
+- `--form-step-enter-ease: cubic-bezier(.22, 1, .36, 1)`
+- `--form-step-leave-ease: cubic-bezier(.65, 0, .35, 1)`
+
+## other (78)
+- `--pseudo-element-display: block`
+- `--delay: calc(var(--max-delay) - var(--initial-delay))`
+- `--grain-tile: 125px`
+- `--blur-sm: 8px`
+- `--blur-md: 12px`
+- `--blur-2xl: 40px`
+- `--aspect-video: 16 / 9`
+- `--default-transition-timing-function: cubic-bezier(.4, 0, .2, 1)`
+- `--s0: var(--spacing-0)`
+- `--s4: var(--spacing-4)`
+- `--s8: var(--spacing-8)`
+- `--s12: var(--spacing-12)`
+- `--s16: var(--spacing-16)`
+- `--s20: var(--spacing-20)`
+- `--s7: var(--spacing-48)`
+- `--s9: var(--spacing-64)`
+- `--s11: var(--spacing-112)`
+- `--grid-gutters: var(--gap-md)`
+- `--grid-margins: var(--gap-lg)`
+- `--perk-bundle-media-padding: var(--spacing-16)`
+- `--layout-padding-sm: var(--gap-xl)`
+- `--layout-padding-md: var(--gap-2xl)`
+- `--layout-padding-lg: var(--gap-3xl)`
+- `--layout-padding-xl: var(--spacing-96)`
+- `--hero-padding-default: var(--spacing-32)`
+- `--navbar-height: var(--spacing-72)`
+- `--subnav-height: var(--spacing-48)`
+- `--navbar-banner-height: 49px`
+- `--blog-navbars-height: calc(var(--navbar-height) + var(--subnav-height))`
+- `--blog-searchbar-height: 147px`
+- `--comparison-table-header-height: 204px`
+- `--hero-disclaimer-height: 104.8px`
+- `--grid-max-width: 1952px`
+- `--grid-total-columns: 12`
+- `--accordion-item-small-indicator-width: var(--gap-lg)`
+- `--background-default: var(--color-neutral-base-50)`
+- `--background-secondary: var(--color-neutral-base-100)`
+- `--background-frosted: var(--color-neutral-magic-600-alpha-1)`
+- `--icon-default: var(--color-neutral-base-800)`
+- `--icon-subdued: var(--color-neutral-base-600)`
+- `--icon-emphasized: var(--color-neutral-base-900)`
+- `--icon-primary: var(--color-purple-magic-600)`
+- `--icon-on-primary: var(--color-neutral-base-0)`
+- `--icon-disabled: var(--color-neutral-base-500)`
+- `--icon-default-inverted: var(--color-neutral-base-150)`
+- `--icon-subdued-inverted: var(--color-neutral-base-300)`
+- `--icon-emphasized-inverted: var(--color-neutral-base-100)`
+- `--icon-error: var(--color-red-magic-600)`
+- `--navbar-z-index: 99`
+- `--hr-col-department: 112`
+- `--hr-col-job: 112`
+- `--hr-col-name: 148`
+- `--hr-col-role: 112`
+- `--hr-col-status: 72.1`
+- `--hr-fs-avatar: .545em`
+- `--hr-fs-body: .6228em`
+- `--hr-fs-caption: .545em`
+- `--hr-fs-cell: .6228em`
+- `--hr-fs-heading: .7785em`
+- `--hr-fs-subtitle: .7007em`
+- `--hr-fs-title: 1.2456em`
+- `--spend-asset-scale: 12.8451px`
+- `--stage-height: 75%`
+- `--u: calc(100cqw / var(--thread-px))`
+- `--hero-frost: 0px`
+- `--camera-lift: -14`
+- `--zoom: var(--phone-zoom)`
+- `--testimonial-overlay-gradient-angle: 180deg`
+- `--testimonial-overlay-gradient: var(--testimonial-overlay-gradient-angle), #0000 0%, #0000 6.67%, #00000005 13.3`
+- `--testimonial-overlay-scrim: linear-gradient(180deg, #0000 0%, #0000 2.67%, #00000006 5.33%, #0000000f 8%, #0`
