@@ -28,13 +28,13 @@ export function BottomNav({
             aria-current={active === id ? "page" : undefined}
             onClick={() => onNav(id)}
           >
-            <AaIcon name={icon} size={22} />
+            <AaIcon name={icon} size={26} />
             <span>{label}</span>
           </button>
         ))}
       </nav>
       <button type="button" className="aa4-nav-scan" onClick={onScan}>
-        <AaIcon name="escanear" size={28} />
+        <AaIcon name="escanear" size={32} />
         <span className="aa4-sr-only">Escanear una hoja</span>
       </button>
     </div>

@@ -49,7 +49,7 @@ export function FinalCta() {
               ))}
             </ul>
           </details>
-          <p>Modelo ConvNeXt de IXR, CC-BY-4.0. Cada cifra lleva su fuente.</p>
+          <p>Modelo liviano MobileNetV3, destilado del ConvNeXt de IXR. Datos JMuBEN y RoCoLe, CC-BY-4.0. Cada cifra lleva su fuente.</p>
           <nav aria-label="Enlaces del pie">
             <Link href="/terminos">Términos y privacidad</Link>
             <a

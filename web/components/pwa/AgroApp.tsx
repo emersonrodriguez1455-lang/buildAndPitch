@@ -54,6 +54,14 @@ type GeoConsent = GeoPref;
 type Vista = "inicio" | "camara" | "analizando" | "resultado" | "resultado-sana" | "resultado-dudoso" | "cosechas" | "parcela" | "ubicacion" | "ajustes" | "bienvenida" | "analizando-1" | "analizando-3";
 
 const DEMO_PHOTO = "/photos/r2/hoja-roya-800.webp";
+const DEMO_PHOTOS: Record<string, string> = {
+  Rust: "/photos/r2/hoja-roya-800.webp",
+  Healthy: "/photos/r3/sana-800.webp",
+  "Leaf Miner": "/photos/r3/minador-800.webp",
+};
+function demoPhoto(className?: string | null): string {
+  return (className && DEMO_PHOTOS[className]) || DEMO_PHOTO;
+}
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const MONTHS_LONG = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const DAYS = ["DOMINGO", "LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO"];
@@ -858,7 +866,7 @@ export function AgroApp() {
                   label={plots.find((plot) => plot.id === scan.plotId)?.name ?? "SIN PARCELA"}
                   title={scan.label}
                   meta={[ago(scan.createdAt), confidenceText(scan), scan.example ? "EJEMPLO" : ""].filter(Boolean).join(" · ")}
-                  thumb={scan.example ? DEMO_PHOTO : undefined}
+                  thumb={scan.example ? demoPhoto(scan.className) : undefined}
                   icon={!scan.example ? <Images size={20} strokeWidth={1.9} /> : undefined}
                   trailing={<Chip tone={scan.light === "wait" ? "neutral" : scan.light}>{lightWord(scan.light)}</Chip>}
                   onClick={() => openScan(scan)}
@@ -952,7 +960,7 @@ export function AgroApp() {
 
         {tab === "result" && active && !reviewing && active.light === "wait" && (
           <section className="aa4-screen">
-            <div className="aa4-result-photo"><Photo blob={active.blob} src={active.example ? DEMO_PHOTO : undefined} /></div>
+            <div className="aa4-result-photo"><Photo blob={active.blob} src={active.example ? demoPhoto(active.className) : undefined} /></div>
             <Cloud size={36} strokeWidth={1.9} />
             <h1>En espera</h1>
             <p className="aa4-sub">La foto quedó guardada. La miramos cuando haya señal.</p>
@@ -967,7 +975,7 @@ export function AgroApp() {
         {tab === "result" && active && !reviewing && active.light !== "wait" && (
           <section className="aa4-screen aa4-result">
             <div className="aa4-result-photo aa4-reveal" style={{ animationDelay: "0ms" }}>
-              <Photo blob={active.blob} src={active.example || !active.blob ? DEMO_PHOTO : undefined} />
+              <Photo blob={active.blob} src={active.example || !active.blob ? demoPhoto(active.className) : undefined} />
               <span className="aa4-photo-chip">{activePlot?.name ?? "Lote de arriba"}{active.example ? " · EJEMPLO" : ""}</span>
             </div>
             <div className="aa4-diagnosis aa4-reveal" style={{ animationDelay: "200ms" }}>
@@ -1023,7 +1031,7 @@ export function AgroApp() {
                         return (
                           <ListRow
                             key={plot.id}
-                            thumb={last ? DEMO_PHOTO : undefined}
+                            thumb={last ? (last.example ? demoPhoto(last.className) : DEMO_PHOTO) : undefined}
                             icon={!last ? <MapPinned size={20} strokeWidth={1.9} /> : undefined}
                             label={(plot.variety || "SIN VARIEDAD").toUpperCase()}
                             title={plot.name}
@@ -1220,7 +1228,7 @@ export function AgroApp() {
 }
 
 function ScanLinePhoto({ scan }: { scan: Scan }) {
-  const [src, setSrc] = useState(scan.example || !scan.blob ? DEMO_PHOTO : "");
+  const [src, setSrc] = useState(scan.example || !scan.blob ? demoPhoto(scan.className) : "");
   useEffect(() => {
     if (!scan.blob) return;
     const url = URL.createObjectURL(scan.blob);
