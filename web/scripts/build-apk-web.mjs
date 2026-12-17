@@ -21,7 +21,16 @@ export default function Page() {
 `);
 try {
   rmSync("out", { recursive: true, force: true });
-  execSync("next build", { stdio: "inherit", env: { ...process.env, AGRO_APK: "1" } });
+  // next/font a veces falla al bajar Google Fonts en paralelo (TypeError reading '1'): reintento.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      execSync("next build", { stdio: "inherit", env: { ...process.env, AGRO_APK: "1" } });
+      break;
+    } catch (err) {
+      if (attempt >= 4) throw err;
+      console.warn("next build falló, reintento " + (attempt + 1) + "/4");
+    }
+  }
 } finally {
   unlinkSync(page);
   renameSync(bak, page);
