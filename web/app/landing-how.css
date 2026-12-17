@@ -21,7 +21,13 @@
   }
 
   .r4 .r4-step {
-    min-height: 56vh;
+    min-height: 33vh;
     align-content: center;
+    opacity: 0.4;
+    transition: opacity var(--dur-base);
+  }
+
+  .r4 .r4-step.is-active {
+    opacity: 1;
   }
 }

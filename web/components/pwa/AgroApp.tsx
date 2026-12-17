@@ -98,7 +98,11 @@ function percent(scan: Scan): number {
 }
 
 function confidenceText(scan: Scan): string {
-  return scan.confidence === null ? "" : `${percent(scan)} %`;
+  if (scan.confidence === null) return "";
+  const p = percent(scan);
+  if (p >= 80) return "Muy probable";
+  if (p >= 60) return "Probable";
+  return "Poco probable";
 }
 
 function lightWord(light: Light): string {
@@ -109,7 +113,7 @@ function lightWord(light: Light): string {
 }
 
 function geoLabel(pref: GeoPref): string {
-  return pref === "allow" ? "Permitido por vos" : pref === "deny" ? "No se guarda" : "Sin decidir";
+  return pref === "allow" ? "Activado" : "Desactivado";
 }
 
 function hasGeo(scan: Scan): boolean {
@@ -673,8 +677,9 @@ export function AgroApp() {
             {onStep === 1 ? (
               <>
                 <figure className="aa4-onboarding-photo">
+                  <span className="aa4-onboarding-veil" aria-hidden="true" />
                   <img src="/photos/r4/hero-roya-kiambu-768.webp" alt="Hoja de café con manchas de roya" width={768} height={512} decoding="async" />
-                  <span className="aa4-onboarding-logo"><Logo compact size={22} tone="dark" priority /></span>
+                  <span className="aa4-onboarding-logo glass"><Logo compact size={22} tone="light" priority /></span>
                 </figure>
                 <div className="aa4-onboarding-copy is-top">
                   <h1>Hola. Revisemos tu café.</h1>
@@ -801,14 +806,17 @@ export function AgroApp() {
           <section className="aa4-screen aa4-home">
             <div className="aa4-greeting">
               <p>{dateLine}</p>
-              <h1>{name ? `Hola, ${name}` : "Hola"}</h1>
+              <h1>{name ? `Hola, ${name}` : "Hola, revisemos tu café"}</h1>
             </div>
             <button type="button" className={beanOn ? "aa4-scan-card is-on" : "aa4-scan-card"} onClick={() => requestCapture(() => void startScan())}>
               <span className="aa4-scan-icon"><AaIcon name="escanear" size={34} /></span>
               <strong>Escanear una hoja</strong>
               <span>Funciona sin señal</span>
             </button>
-            <button type="button" className="aa4-gallery-link" onClick={() => requestCapture(() => galleryRef.current?.click())}>Subir una foto de la galería</button>
+            <button type="button" className="aa4-gallery-link" onClick={() => requestCapture(() => galleryRef.current?.click())}>
+              <Images size={20} strokeWidth={1.9} aria-hidden="true" />
+              Subir una foto de la galería
+            </button>
 
             {!modelReady && !hintOff ? (
               <div className="aa4-model-hint">
@@ -929,7 +937,7 @@ export function AgroApp() {
             <div className="aa4-result-photo"><Photo blob={active.blob} src={active.example ? demoPhoto(active.className) : undefined} /></div>
             <Cloud size={36} strokeWidth={1.9} />
             <h1>No se pudo revisar</h1>
-            <p className="aa4-sub">La foto quedó guardada. Probá otra de cerca, con luz de día y la hoja llenando el cuadro.</p>
+            <p className="aa4-sub">No pudimos leer bien la hoja: puede estar borrosa, oscura o lejos. Probá otra de cerca, con luz de día y la hoja llenando el cuadro.</p>
             <TipList tips={tipsFor("wait")} baseDelay={0} />
             <button type="button" className="aa4-btn aa4-btn-ink" onClick={() => requestCapture(() => void startScan())}>Escanear otra</button>
             <button type="button" className="aa4-text-btn" onClick={() => goTab("cafe")}>Ver mis cosechas</button>
@@ -949,13 +957,13 @@ export function AgroApp() {
                 <h1>{active.label}</h1>
                 <ConfidenceRing value={percent(active)} />
               </div>
-              {lowConfidence ? <p className="aa4-low">No estamos tan seguros. Sacá otra foto con más luz.</p> : null}
+              {lowConfidence ? <p className="aa4-low">Resultado poco probable. Sacá otra foto de cerca, con luz de día y sin moverte.</p> : null}
               <div className="aa4-semaforo-line">
                 <Semaforo light={active.light} />
                 <span>Revisá de nuevo en {active.days} días</span>
               </div>
-              {active.alts && active.alts.length > 0 ? (
-                <p className="aa4-alts">También podría ser: {active.alts.slice(0, 2).map((alt) => `${alt.label} ${alt.pct} %`).join(" · ")}</p>
+              {active.alts && active.alts.filter(alt => alt.label !== active.label).length > 0 ? (
+                <p className="aa4-alts">También podría ser: {active.alts.filter(alt => alt.label !== active.label).slice(0, 2).map((alt) => `${alt.label}\u00a0${alt.pct}\u00a0%`).join(" · ")}</p>
               ) : null}
               {lowConfidence ? <button type="button" className="aa4-btn aa4-btn-line" onClick={() => requestCapture(() => void startScan(active.id))}>Sacar otra foto</button> : null}
             </div>
@@ -990,7 +998,7 @@ export function AgroApp() {
                   const ownPlots = plots.filter((plot) => plot.farmId === farm.id);
                   return (
                     <section className="aa4-farm-group" key={farm.id}>
-                      <Eyebrow as="h2">{`${farm.name} · ${ownPlots.length} PARCELAS`.toUpperCase()}</Eyebrow>
+                      <Eyebrow as="h2">{`${farm.name} · ${ownPlots.length} PARCELA${ownPlots.length === 1 ? "" : "S"}`.toUpperCase()}</Eyebrow>
                       {ownPlots.map((plot) => {
                         const last = scans.find((scan) => scan.plotId === plot.id);
                         return (

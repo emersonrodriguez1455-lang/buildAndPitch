@@ -5,6 +5,7 @@ import {
   CalendarClock,
   Camera,
   Flag,
+  Image as ImageIcon,
   ListChecks,
   MapPinned,
   Plus,
@@ -117,7 +118,6 @@ export function AppDemo() {
           <CoffeeButton href="/app">Abrir la app</CoffeeButton>
         </div>
         <div className="r4-demo">
-          <p className="r4-demo-note">EJEMPLO CON DATOS INVENTADOS</p>
           <div className="r4-segmented" role="tablist" aria-label="Pantallas de ejemplo de la app">
             {TABS.map((t) => (
               <button
@@ -151,7 +151,10 @@ export function AppDemo() {
                 <strong>Escanear una hoja</strong>
                 <span>Funciona sin señal</span>
               </div>
-              <span className="r4-gallery-link">Subir una foto de la galería</span>
+              <span className="r4-gallery-link">
+                <ImageIcon size={18} strokeWidth={1.75} aria-hidden="true" />
+                Subir una foto de la galería
+              </span>
               <p className="r4-screen-eyebrow">ÚLTIMAS REVISIONES</p>
               {REVISIONES.map((r) => (
                 <div key={r.plot} className="r4-row">

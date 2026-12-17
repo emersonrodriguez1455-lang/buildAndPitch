@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { CoffeeButton } from "./CoffeeButton";
 import { APK_URL } from "../../../lib/apk";
 
@@ -43,7 +44,10 @@ export function FinalCta() {
       <footer className="r4-footer">
         <div className="r4-wrap r4-footer-in">
           <details className="r4-credits">
-            <summary>Créditos de las fotos</summary>
+            <summary>
+              Créditos de las fotos
+              <Plus size={16} strokeWidth={2} aria-hidden="true" />
+            </summary>
             <ul>
               {PHOTO_CREDITS.map((credit) => (
                 <li key={credit}>{credit}</li>

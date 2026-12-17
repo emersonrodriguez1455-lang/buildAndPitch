@@ -11,6 +11,8 @@
   grid-template-columns: repeat(20, 1fr);
   gap: 4px;
   max-width: 360px;
+  padding: 4px;
+  margin: -4px;
 }
 
 .r4 .r4-dot {
@@ -42,13 +44,17 @@
 
 .r4 .r4-stat-c-copy .r4-src {
   display: block;
+  margin-bottom: 8px;
+}
+.r4 .r4-stat-c-copy .r4-src:last-child {
+  margin-bottom: 0;
 }
 
 /* Créditos del pie, plegados por defecto. */
 .r4 .r4-credits summary {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   min-height: 44px;
   cursor: pointer;
   font-weight: 600;
@@ -64,20 +70,12 @@
   content: "";
 }
 
-.r4 .r4-credits summary::after {
-  content: "+";
-  display: inline-grid;
-  place-items: center;
-  width: 1.4em;
-  height: 1.4em;
-  font-weight: 400;
-  line-height: 1;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 50%;
+.r4 .r4-credits summary svg {
   transition: transform 240ms var(--ease-out);
+  opacity: 0.7;
 }
 
-.r4 .r4-credits[open] summary::after {
+.r4 .r4-credits[open] summary svg {
   transform: rotate(45deg);
 }
 
@@ -93,7 +91,7 @@
   padding: 0;
   list-style: none;
   font-size: var(--type-note);
-  color: rgb(255 255 255 / 0.75);
+  color: rgb(255 255 255 / 0.85);
 }
 
 .r4 .r4-credits li {
@@ -138,7 +136,7 @@
     animation: none;
   }
 
-  .r4 .r4-credits summary::after {
+  .r4 .r4-credits summary svg {
     transition: none;
   }
 }
@@ -156,3 +154,9 @@
 /* Pulido: los puntos "con mancha" se leen de un vistazo frente al resto. */
 .r4 .r4-dot { background: rgb(255 255 255 / 0.14); }
 .r4 .r4-dot.is-hit { background: #fff; transform: scale(1.35); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.3); }
+
+/* Tap target 44px para citas en móvil (sin cambiar el look del texto). */
+@media (max-width: 760px) {
+  .r4 .r4-src,
+  .r4 .r4-stat-c-copy .r4-src { display: inline-flex; align-items: center; min-height: 44px; }
+}

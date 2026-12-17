@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { infoFor, voiceLine } from "./catalog.ts";
-import { chooseRunner, tierFromSignals } from "./model/tier.ts";
+import { effectiveTier, tierFromSignals } from "./model/tier.ts";
 import {
   centerOf,
   distanceM,
@@ -52,13 +52,11 @@ test("la finca va mejor si hay menos problemas", () => {
 });
 
 // ---------- modelo por dispositivo ----------
-test("telefono liviano sin modelo chico encola la foto, no baja el de 50 MB", () => {
-  assert.equal(chooseRunner({ tier: "lite", liteAvailable: false, fullCached: false, liteCached: false }), "queue");
-  assert.equal(chooseRunner({ tier: "lite", liteAvailable: false, fullCached: true, liteCached: false }), "queue");
-  assert.equal(chooseRunner({ tier: "lite", liteAvailable: true, fullCached: false, liteCached: true }), "lite");
-  assert.equal(chooseRunner({ tier: "lite", liteAvailable: true, fullCached: false, liteCached: false }), "queue");
-  assert.equal(chooseRunner({ tier: "full", liteAvailable: true, fullCached: true, liteCached: true }), "full");
-  assert.equal(chooseRunner({ tier: "full", liteAvailable: true, fullCached: false, liteCached: true }), "queue");
+test("offline: usa el modelo incluido salvo que el mejorado ya esté bajado", () => {
+  assert.equal(effectiveTier({ tier: "lite", fullCached: false }), "lite");
+  assert.equal(effectiveTier({ tier: "lite", fullCached: true }), "lite");
+  assert.equal(effectiveTier({ tier: "full", fullCached: false }), "lite");
+  assert.equal(effectiveTier({ tier: "full", fullCached: true }), "full");
 });
 
 // ---------- ubicación opcional ----------
