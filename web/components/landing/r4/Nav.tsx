@@ -34,8 +34,8 @@ export function Nav() {
           <a href="#preguntas">Preguntas</a>
         </nav>
         <span className="r4-nav-cta">
-          <CoffeeButton href="/app" size="sm">
-            Abrir la app
+          <CoffeeButton href="#descargar" size="sm">
+            Descargar
           </CoffeeButton>
         </span>
       </div>

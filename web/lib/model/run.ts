@@ -1,4 +1,4 @@
-import { FULL_URL, LITE_URL, type Tier } from "./tier";
+import { FULL_REMOTE_URL, FULL_URL, LITE_URL, type Tier } from "./tier";
 import { infoFor } from "../catalog";
 
 const MEAN = [0.485, 0.456, 0.406];
@@ -20,15 +20,20 @@ export type LocalHit = {
 let session: { run: (feeds: Record<string, unknown>) => Promise<{ logits?: { data: Float32Array } } | unknown> } | null = null;
 let sessionTier: Tier | null = null;
 
+function isNative(): boolean {
+  return typeof window !== "undefined" && Boolean((window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
+}
+
 export async function cachedModel(tier: Tier): Promise<boolean> {
+  if (tier === "lite") return true; // incluido en la app
+  if (typeof caches === "undefined") return false;
   const cache = await caches.open(CACHE);
   const hit = await cache.match(tier === "full" ? FULL_URL : LITE_URL);
   return Boolean(hit);
 }
 
 export async function liteFileExists(): Promise<boolean> {
-  const response = await fetch(LITE_URL, { method: "HEAD" });
-  return response.ok;
+  return true; // el modelo liviano viene dentro de la app
 }
 
 export async function downloadModel(tier: Tier, onProgress: (ratio: number) => void): Promise<void> {
@@ -38,7 +43,8 @@ export async function downloadModel(tier: Tier, onProgress: (ratio: number) => v
     onProgress(1);
     return;
   }
-  const response = await fetch(url);
+  const source = tier === "full" && isNative() ? FULL_REMOTE_URL : url;
+  const response = await fetch(source);
   if (!response.ok || !response.body) throw new Error("No se pudo bajar el modelo.");
   const total = Number(response.headers.get("content-length") || 0);
   const reader = response.body.getReader();
@@ -62,10 +68,20 @@ export async function downloadModel(tier: Tier, onProgress: (ratio: number) => v
 
 async function bufferFor(tier: Tier): Promise<ArrayBuffer> {
   const url = tier === "full" ? FULL_URL : LITE_URL;
+  const cache = typeof caches === "undefined" ? null : await caches.open(CACHE);
+  const hit = cache ? await cache.match(url) : undefined;
+  if (hit) return hit.arrayBuffer();
+  if (tier === "full") throw new Error("Falta el modelo mejorado en este teléfono.");
+  const local = await fetch(LITE_URL); // incluido: viene en la app (APK) o en la caché del sitio
+  if (!local.ok) throw new Error("Falta el modelo en este teléfono.");
+  return local.arrayBuffer();
+}
+
+export async function removeModel(tier: Tier): Promise<void> {
+  if (tier === "lite" || typeof caches === "undefined") return;
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(url);
-  if (!hit) throw new Error("Falta el modelo en este teléfono.");
-  return hit.arrayBuffer();
+  await cache.delete(FULL_URL);
+  if (sessionTier === "full") session = null;
 }
 
 export async function ensureSession(tier: Tier): Promise<void> {

@@ -1,4 +1,4 @@
-import { ListChecks, RefreshCw, Smartphone } from "lucide-react";
+import { ListChecks, Plane as RefreshCw, Smartphone } from "lucide-react";
 import { MaskReveal } from "./MaskReveal";
 
 export function Offline() {
@@ -23,8 +23,8 @@ export function Offline() {
             Funciona sin señal.
           </h2>
           <p className="r4-lead">
-            En el cafetal casi nunca hay internet. La app revisa la foto en tu teléfono y guarda todo. Cuando
-            vuelve la señal, pide una segunda opinión.
+            En el cafetal casi nunca hay internet. La app revisa la foto dentro de tu teléfono y guarda todo
+            ahí mismo. No depende de ningún servidor.
           </p>
           <ul className="r4-offline-points">
             <li>
@@ -43,7 +43,7 @@ export function Offline() {
               <span className="r4-offline-ico">
                 <RefreshCw size={20} strokeWidth={1.75} aria-hidden="true" />
               </span>
-              <span>Cuando vuelve la señal, se manda solo para la segunda opinión.</span>
+              <span>El modelo viene dentro de la app: el resultado sale aunque estés en modo avión.</span>
             </li>
           </ul>
         </div>

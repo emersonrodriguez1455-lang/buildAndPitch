@@ -27,7 +27,7 @@ export function Faq() {
               ¿Necesito internet?
               <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
             </summary>
-            <p>No para revisar la foto. Solo para la segunda opinión y para ver mapas.</p>
+            <p>No. La app revisa la foto dentro de tu teléfono, sin señal. Internet solo sirve para bajar la app y, si querés, un modelo mejorado opcional.</p>
           </details>
           <details>
             <summary>

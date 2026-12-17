@@ -46,7 +46,7 @@ export default function TerminosPage() {
 
         <h2>Tus fotos y tus registros</h2>
         <p>
-          Las fotos, las parcelas y el historial se guardan en el almacenamiento local de tu navegador, en tu
+          Las fotos, las parcelas y el historial se guardan en el almacenamiento local de la app, en tu
           teléfono. No hay cuentas de usuario y no subimos tus fotos a un servidor nuestro para guardarlas.
         </p>
         <p>
@@ -54,11 +54,11 @@ export default function TerminosPage() {
           incluye una opción para exportar una copia y otra para borrar los datos.
         </p>
 
-        <h2>Segunda opinión</h2>
+        <h2>Revisión en el teléfono</h2>
         <p>
-          Cuando hay conexión, la app puede pedir una segunda opinión al servidor. En ese caso la foto se envía
-          para ser revisada por el modelo. Sin conexión, la foto queda en espera en tu teléfono y la app no
-          inventa un resultado.
+          La foto se revisa con un modelo que viene dentro de la app. No se envía a ningún servidor, con o sin
+          conexión. Si en Ajustes elegís bajar el modelo mejorado, solo se descarga ese archivo; tus fotos no
+          salen del teléfono.
         </p>
 
         <h2>Ubicación</h2>
@@ -73,8 +73,7 @@ export default function TerminosPage() {
             pueda llegar directo.
           </li>
           <li>
-            <strong>Dónde:</strong> solo en tu teléfono. Si usás la segunda opinión, la foto se envía al
-            servidor sin la ubicación.
+            <strong>Dónde:</strong> solo en tu teléfono. No se envía a ningún servidor.
           </li>
           <li>
             <strong>Cómo quitarla:</strong> en Ajustes › Ubicación podés apagar el permiso. También podés

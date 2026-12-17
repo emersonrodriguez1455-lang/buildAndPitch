@@ -80,3 +80,10 @@
     opacity: 0.35;
   }
 }
+
+/* Ajustes · estado del modelo (100 % en el teléfono) */
+.aa4-model-status { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--aa4-line, rgba(0,0,0,.12)); border-radius: 14px; }
+.aa4-model-status i { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #2f8f4e; box-shadow: 0 0 0 4px rgba(47,143,78,.16); }
+.aa4-model-status span { display: grid; gap: 2px; }
+.aa4-model-status small { opacity: .75; }
+.aa4-model-msg { margin: 8px 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(47,143,78,.1); line-height: 1.4; }

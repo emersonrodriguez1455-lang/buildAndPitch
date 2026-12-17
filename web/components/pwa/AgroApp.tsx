@@ -28,9 +28,8 @@ import { AaIcon } from "../brand/AaIcon";
 import { getDb, type Farm, type Plot, type Scan } from "../../lib/db";
 import { clearDemo, loadDemo } from "../../lib/demo";
 import { countsByLabel, farmCards } from "../../lib/stats";
-import { flushQueue } from "../../lib/sync";
-import { classifyLeaf, cachedModel, downloadModel, liteFileExists } from "../../lib/model/run";
-import { FULL_BYTES, LITE_BYTES, mbLabel, suggestTier, type Tier } from "../../lib/model/tier";
+import { classifyLeaf, cachedModel, downloadModel, removeModel } from "../../lib/model/run";
+import { effectiveTier, FULL_BYTES, LITE_BYTES, mbLabel, type Tier } from "../../lib/model/tier";
 import { tipsFor } from "../../lib/tips";
 import { BeanLoader } from "./ui/BeanLoader";
 import { BottomNav } from "./ui/BottomNav";
@@ -201,7 +200,8 @@ export function AgroApp() {
   const leafTimer = useRef<number | null>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const shutterRef = useRef<HTMLInputElement>(null);
-  const api = process.env.NEXT_PUBLIC_API_URL ?? "";
+  const [fullCached, setFullCached] = useState(false);
+  const [modelMsg, setModelMsg] = useState("");
 
   const goTab = useCallback((next: Tab) => {
     setTab((current) => {
@@ -234,7 +234,7 @@ export function AgroApp() {
     setVoice(map.voice !== "0");
     setMode((map.mode as "parcela" | "fincas") || "");
     if (map.modelTier === "lite" || map.modelTier === "full") setTier(map.modelTier);
-    setModelReady(map.modelReady === "1");
+    setModelReady(true); // el modelo liviano viene incluido
     setHintOff(map.modelHint === "0");
     setName(map.name ?? "");
     const pref = parseGeoPref(map[GEO_PREF_KEY]);
@@ -248,12 +248,15 @@ export function AgroApp() {
     (async () => {
       const map = await reload();
       if (!live) return;
-      const liteThere = await liteFileExists().catch(() => false);
+      const liteThere = true; // incluido en la app
+      const fullThere = await cachedModel("full").catch(() => false);
+      setFullCached(fullThere);
       if (map.modelTier !== "full" && map.modelTier !== "lite") {
-        // Con el modelo liviano publicado (≈4 MB) es el que se ofrece por defecto; el completo (≈48 MB) se elige en Ajustes.
-        const suggested = liteThere ? "lite" : await suggestTier();
-        await getDb().meta.put({ key: "modelTier", value: suggested });
-        setTier(suggested);
+        // Por defecto, el modelo incluido (≈4 MB). El mejorado (≈50 MB) es opcional desde Ajustes.
+        await getDb().meta.put({ key: "modelTier", value: "lite" });
+        setTier("lite");
+      } else if (map.modelTier === "full" && !fullThere) {
+        setTier("lite");
       }
       setTab("scan");
       setLiteReady(liteThere);
@@ -308,13 +311,6 @@ export function AgroApp() {
   }, [reload]);
 
   useEffect(() => {
-    if (!ready || !online) return;
-    flushQueue(api).then((n) => {
-      if (n) void reload();
-    });
-  }, [api, online, ready, reload]);
-
-  useEffect(() => {
     if (tab !== "guide" || cam !== "ok") return;
     if (videoRef.current && streamRef.current) videoRef.current.srcObject = streamRef.current;
   }, [cam, tab]);
@@ -364,9 +360,8 @@ export function AgroApp() {
     await reload();
     const stored = await db.meta.get("modelTier");
     if (stored?.value !== "full" && stored?.value !== "lite") {
-      const suggested = await suggestTier();
-      await db.meta.put({ key: "modelTier", value: suggested });
-      setTier(suggested);
+      await db.meta.put({ key: "modelTier", value: "lite" });
+      setTier("lite");
     }
     goTab("scan");
   }
@@ -462,7 +457,7 @@ export function AgroApp() {
       label: "En espera",
       light: "wait",
       confidence: null,
-      today: ["La foto quedó en tu teléfono.", "Cuando vuelva la señal, pedimos una segunda opinión.", "No eches nada solo por esta espera."],
+      today: ["Revisando la hoja en tu teléfono."],
       days: 0,
       createdAt: new Date().toISOString(),
       reminderAt: null,
@@ -477,8 +472,9 @@ export function AgroApp() {
     setReviewing(true);
     const startedAt = Date.now();
     try {
-      if (await cachedModel(tier)) {
-        const hit = await classifyLeaf(file, tier);
+      const useTier = effectiveTier({ tier, fullCached: tier === "full" && (await cachedModel("full")) });
+      {
+        const hit = await classifyLeaf(file, useTier);
         const when = new Date();
         when.setDate(when.getDate() + hit.days);
         await db.scans.update(id, {
@@ -494,37 +490,8 @@ export function AgroApp() {
         });
       }
     } catch {
-      // Teléfono sin memoria o modelo roto: la foto sigue en espera.
-    }
-    if (navigator.onLine && api) {
-      try {
-        const body = new FormData();
-        body.append("image", file, "hoja.jpg");
-        const response = await fetch(`${api.replace(/\/$/, "")}/api/diagnose`, { method: "POST", body });
-        if (response.ok) {
-          const data = (await response.json()) as { predicted_class?: string };
-          const server = infoFor(data.predicted_class ?? null);
-          const current = await db.scans.get(id);
-          if (current?.status === "pendiente" && server.light !== "wait") {
-            const when = new Date();
-            when.setDate(when.getDate() + server.days);
-            await db.scans.update(id, {
-              status: "listo",
-              className: data.predicted_class ?? null,
-              label: server.label,
-              light: server.light,
-              today: server.today,
-              days: server.days,
-              reminderAt: when.toISOString(),
-              secondLabel: server.label,
-            });
-          } else if (server.light !== "wait") {
-            await db.scans.update(id, { secondLabel: server.label });
-          }
-        }
-      } catch {
-        // Sin servidor: queda la revisión del teléfono o la cola.
-      }
+      // Teléfono sin memoria o foto ilegible: queda guardada y se pide otra foto.
+      await db.scans.update(id, { label: "No se pudo revisar", today: ["La foto quedó guardada en tu teléfono.", "Sacá otra foto de cerca, con luz de día.", "No eches nada hasta tener un resultado claro."] });
     }
     await reload();
     const again = await db.scans.get(id);
@@ -694,7 +661,7 @@ export function AgroApp() {
           <span className="aa4-brand"><Logo compact size={24} priority /></span>
           <span className={online ? "aa4-online" : "aa4-online is-off"}>
             <i aria-hidden="true" />
-            {online ? "Con señal" : "Sin señal"}
+            {online ? "Funciona sin señal" : "Sin señal · todo funciona"}
           </span>
         </header>
       ) : null}
@@ -795,40 +762,38 @@ export function AgroApp() {
 
         {tab === "model" && (
           <section className="aa4-screen">
-            <Eyebrow>MODELO EN EL TELÉFONO</Eyebrow>
-            <h1>{tier === "full" ? "Modelo completo" : "Modelo ligero"}</h1>
+            <Eyebrow>MODELO MEJORADO · OPCIONAL</Eyebrow>
+            <h1>Modelo mejorado</h1>
             <p className="aa4-sub">
-              {tier === "full"
-                ? `Pesa ${mbLabel(FULL_BYTES)}. Se baja una vez. Después la hoja se mira sin señal.`
-                : liteReady
-                  ? `Pesa cerca de ${mbLabel(LITE_BYTES)}. Es más chico y un poco menos fino.`
-                  : "El modelo ligero todavía no está. La foto espera y el servidor la mira cuando hay señal."}
+              Pesa {mbLabel(FULL_BYTES)}. Mira la hoja con más detalle, pero tarda más en teléfonos sencillos. Se baja una
+              vez con Wi-Fi y después funciona sin señal.
             </p>
             {progress > 0 && progress < 1 ? (
-              <div className="aa4-block">
-                <p>Bajando… {Math.round(progress * (tier === "full" ? FULL_BYTES : LITE_BYTES) / (1024 * 1024))} MB</p>
+              <div className="aa4-block" role="status">
+                <p>Bajando… {Math.round(progress * FULL_BYTES / 1_000_000)} de {mbLabel(FULL_BYTES)}</p>
                 <div className="aa4-track"><div style={{ transform: `scaleX(${progress})` }} /></div>
               </div>
             ) : null}
-            {tier === "full" || liteReady ? (
-              <NextButton onClick={() => {
-                setProgress(0.01);
-                downloadModel(tier, setProgress).then(async () => {
-                  await getDb().meta.put({ key: "modelReady", value: "1" });
-                  await getDb().meta.put({ key: "modelTier", value: tier });
-                  setModelReady(true);
-                  goTab("settings");
-                }).catch(() => setProgress(0));
-              }}>Bajar {tier === "full" ? mbLabel(FULL_BYTES) : mbLabel(LITE_BYTES)}</NextButton>
-            ) : (
-              <NextButton onClick={async () => {
-                await getDb().meta.put({ key: "modelReady", value: "1" });
-                await getDb().meta.put({ key: "modelTier", value: "lite" });
-                setModelReady(true);
+            {modelMsg ? <p className="aa4-model-msg" role="status">{modelMsg}</p> : null}
+            <NextButton disabled={progress > 0 && progress < 1} onClick={() => {
+              setModelMsg("");
+              if (!navigator.onLine) {
+                setModelMsg("Sin conexión — seguís usando el modelo incluido sin problema.");
+                return;
+              }
+              setProgress(0.01);
+              downloadModel("full", setProgress).then(async () => {
+                await getDb().meta.put({ key: "modelTier", value: "full" });
+                setFullCached(true);
+                setTier("full");
+                setProgress(0);
                 goTab("settings");
-              }}>Seguir sin bajar nada</NextButton>
-            )}
-            <button type="button" className="aa4-text-btn" onClick={() => goTab("settings")}>Volver a Ajustes</button>
+              }).catch(() => {
+                setProgress(0);
+                setModelMsg("No se pudo bajar ahora. Seguís con el modelo incluido; probá más tarde con Wi-Fi.");
+              });
+            }}>Bajar {mbLabel(FULL_BYTES)}</NextButton>
+            <button type="button" className="aa4-text-btn" onClick={() => goTab("settings")}>Seguir con el modelo incluido</button>
           </section>
         )}
 
@@ -927,6 +892,7 @@ export function AgroApp() {
         {tab === "place" && (
           <section className="aa4-screen">
             <h1>¿De dónde es la hoja?</h1>
+            {plots.length === 0 ? <p className="aa4-sub">Ponele nombre a la parcela para ver después cómo va cada una.</p> : null}
             <div className="aa4-list">
               {plots.map((plot) => (
                 <ListRow
@@ -943,7 +909,7 @@ export function AgroApp() {
             </div>
             <label className="aa4-field-label">
               Otra
-              <input className="aa4-field" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre" />
+              <input className="aa4-field" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ej. Parcela de arriba" />
             </label>
             <NextButton disabled={!newName.trim()} onClick={() => addPlace(newName.trim())}>Guardar y seguir</NextButton>
             <button type="button" className="aa4-text-btn" onClick={() => goTab("scan")}>Volver</button>
@@ -962,9 +928,8 @@ export function AgroApp() {
           <section className="aa4-screen">
             <div className="aa4-result-photo"><Photo blob={active.blob} src={active.example ? demoPhoto(active.className) : undefined} /></div>
             <Cloud size={36} strokeWidth={1.9} />
-            <h1>En espera</h1>
-            <p className="aa4-sub">La foto quedó guardada. La miramos cuando haya señal.</p>
-            <p className="aa4-foot">{online ? "Hay señal: estamos pidiendo una segunda opinión." : "No hay señal en este momento."}</p>
+            <h1>No se pudo revisar</h1>
+            <p className="aa4-sub">La foto quedó guardada. Probá otra de cerca, con luz de día y la hoja llenando el cuadro.</p>
             <TipList tips={tipsFor("wait")} baseDelay={0} />
             <button type="button" className="aa4-btn aa4-btn-ink" onClick={() => requestCapture(() => void startScan())}>Escanear otra</button>
             <button type="button" className="aa4-text-btn" onClick={() => goTab("cafe")}>Ver mis cosechas</button>
@@ -1106,30 +1071,38 @@ export function AgroApp() {
           <section className="aa4-screen aa4-settings">
             <h1>Ajustes</h1>
             <Eyebrow as="h2">MODELO</Eyebrow>
+            <p className="aa4-model-status" role="status">
+              <i aria-hidden="true" />
+              <span>
+                <strong>{tier === "full" && fullCached ? "Mejorado" : "Incluido"} · {mbLabel(tier === "full" && fullCached ? FULL_BYTES : LITE_BYTES)}</strong>
+                <small>Activo · listo sin señal</small>
+              </span>
+            </p>
             <div className="aa4-options">
-              <OptionCard name="tier" value="full" checked={tier === "full"} onChange={() => {
-                setTier("full");
-                void (async () => {
-                  await getDb().meta.put({ key: "modelTier", value: "full" });
-                  await getDb().meta.put({ key: "modelTierManual", value: "1" });
-                  await getDb().meta.put({ key: "modelReady", value: "0" });
-                  setModelReady(false);
-                  setProgress(0);
-                  setTab("model");
-                })();
-              }} icon={<CloudDownload size={24} strokeWidth={1.9} />} title={`Completo · ${mbLabel(FULL_BYTES)}`} subtitle={modelReady && tier === "full" ? "Listo en el teléfono" : "Se baja una vez"} />
-              <OptionCard name="tier" value="lite" checked={tier === "lite"} onChange={() => {
+              <OptionCard name="tier" value="lite" checked={tier !== "full" || !fullCached} onChange={() => {
                 setTier("lite");
-                void (async () => {
-                  await getDb().meta.put({ key: "modelTier", value: "lite" });
-                  await getDb().meta.put({ key: "modelTierManual", value: "1" });
-                  await getDb().meta.put({ key: "modelReady", value: "0" });
-                  setModelReady(false);
-                  setProgress(0);
-                  setTab("model");
-                })();
-              }} icon={<Download size={24} strokeWidth={1.9} />} title={`Ligero · ${mbLabel(LITE_BYTES)}`} subtitle={liteReady ? "Más chico y un poco menos fino" : "El modelo ligero todavía no está"} />
+                void getDb().meta.put({ key: "modelTier", value: "lite" });
+              }} icon={<Download size={24} strokeWidth={1.9} />} title={`Incluido · ${mbLabel(LITE_BYTES)}`} subtitle="Viene en la app. Rápido en cualquier teléfono." />
+              <OptionCard name="tier" value="full" checked={tier === "full" && fullCached} onChange={() => {
+                if (fullCached) {
+                  setTier("full");
+                  void getDb().meta.put({ key: "modelTier", value: "full" });
+                  return;
+                }
+                setModelMsg("");
+                setProgress(0);
+                setTab("model");
+              }} icon={<CloudDownload size={24} strokeWidth={1.9} />} title={`Mejorado · ${mbLabel(FULL_BYTES)}`} subtitle={fullCached ? "Ya está en el teléfono. Más fino, algo más lento." : "Opcional. Se baja una vez con Wi-Fi."} />
             </div>
+            {fullCached ? (
+              <button type="button" className="aa4-text-btn aa4-align-left" onClick={() => {
+                void removeModel("full").then(async () => {
+                  setFullCached(false);
+                  setTier("lite");
+                  await getDb().meta.put({ key: "modelTier", value: "lite" });
+                });
+              }}>Quitar el modelo mejorado (libera {mbLabel(FULL_BYTES)})</button>
+            ) : null}
 
             <Eyebrow as="h2">UBICACIÓN</Eyebrow>
             <label className="aa4-switch-row">

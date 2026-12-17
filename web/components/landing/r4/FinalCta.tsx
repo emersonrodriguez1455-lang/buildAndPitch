@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CoffeeButton } from "./CoffeeButton";
+import { APK_URL } from "../../../lib/apk";
 
 const PHOTO_CREDITS = [
   "Hero y fotos de roya: Daniel Case, CC BY-SA 4.0",
@@ -35,8 +36,8 @@ export function FinalCta() {
       <div className="r4-wrap r4-final-in">
         <h2 id="r4-final-title">Revisá tu cafetal hoy.</h2>
         <p className="r4-final-lead">Una hoja, de cerca, con luz. Funciona sin señal.</p>
-        <CoffeeButton href="/app" onPhoto>
-          Abrir AgroAlerta
+        <CoffeeButton href={APK_URL} onPhoto>
+          Descargar APK gratis
         </CoffeeButton>
       </div>
       <footer className="r4-footer">

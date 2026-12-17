@@ -85,9 +85,9 @@ export const WAIT_COPY = {
   light: "wait" as const,
   days: 0,
   today: [
-    "La foto quedó en tu teléfono.",
-    "Cuando vuelva la señal, pedimos una segunda opinión.",
-    "No eches nada solo por esta espera.",
+    "La foto quedó guardada en tu teléfono.",
+    "Sacá otra foto de cerca, con luz de día.",
+    "No eches nada hasta tener un resultado claro.",
   ],
 };
 

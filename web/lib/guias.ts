@@ -19,8 +19,8 @@ export const GUIAS: Guia[] = [
     paragraphs: [
       "La roya es un hongo. En el envés de la hoja aparece un polvo anaranjado. En el haz se ven manchas amarillas. Si avanza, la mata bota la hoja y la cosecha baja.",
       "Anacafé contó, para la cosecha 2012-13, una caída cerca del 15 % del café oro exportable frente al ciclo anterior (de unos 4.8 a 4.1 millones de quintales) y presencia de roya en cerca del 70 % del parque cafetalero. Es historia del país, no un pronóstico de tu finca.",
-      "Hoy, en la mata: volteá la hoja, buscá el polvo, mirá si las vecinas están iguales y marcá el surco. No eches un producto solo porque una pantalla dijo “roya”. El modelo ConvNeXt que usa AgroAlerta como segunda opinión acierta mejor con fotos parecidas a las de su entrenamiento y peor con fotos de campo. Cercospora, en la tabla de los autores, casi no la reconoce.",
-      "La app puede guardar la foto sin señal. La segunda opinión llega cuando hay internet. Mientras tanto, el paso de hoy es mirar y anotar, no fumigar a ciegas.",
+      "Hoy, en la mata: volteá la hoja, buscá el polvo, mirá si las vecinas están iguales y marcá el surco. No eches un producto solo porque una pantalla dijo “roya”. El modelo de AgroAlerta (destilado del ConvNeXt de IXR) acierta mejor con fotos parecidas a las de su entrenamiento y peor con fotos de campo. Cercospora, en la tabla de los autores, casi no la reconoce.",
+      "La app revisa la foto sin señal, dentro del teléfono. Aun así, el paso de hoy es mirar y anotar, no fumigar a ciegas.",
     ],
   },
   {
@@ -51,7 +51,7 @@ export const GUIAS: Guia[] = [
     description: "Cómo tomar la foto y qué puede —y qué no puede— decir AgroAlerta AI.",
     paragraphs: [
       "Una buena foto muestra una hoja entera, con luz de día, de cerca, sin dedos tapando la mancha. Sacá el haz y, si podés, el envés. El fondo no tiene que ser un estudio: la mata misma alcanza.",
-      "AgroAlerta guarda esa foto en el teléfono. Sin señal no inventa una enfermedad: deja la foto en espera y pide una segunda opinión al servidor cuando vuelve internet. Esa opinión es el modelo ConvNeXt publicado por IXR (licencia CC-BY-4.0). Los autores reportan 94.7 % en su propio set de prueba. AgroAlerta no repitió esa medida y no promete ese número en una finca de Guatemala.",
+      "AgroAlerta guarda esa foto en el teléfono. La revisa ahí mismo, sin señal, con un modelo liviano destilado del ConvNeXt publicado por IXR (licencia CC-BY-4.0). Si la foto no es clara, te pide otra en vez de inventar una enfermedad. Los autores reportan 94.7 % en su propio set de prueba. AgroAlerta no repitió esa medida y no promete ese número en una finca de Guatemala.",
       "El resultado usa colores: verde si se ve sana, ámbar si hay que vigilar o si la foto espera, rojo suave si conviene actuar hoy (mirar, marcar, llamar). Los pasos son de monitoreo. No hay dosis ni nombres de veneno.",
       "Si el teléfono se borra, se borra el historial. Por eso Ajustes deja sacar un respaldo .agroalerta y meterlo en otro aparato. Los datos no se suben a una cuenta.",
     ],

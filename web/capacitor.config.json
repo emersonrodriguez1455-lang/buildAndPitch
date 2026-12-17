@@ -1,0 +1,11 @@
+{
+  "appId": "me.emersonsontay.agroalerta",
+  "appName": "AgroAlerta AI",
+  "webDir": "out",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

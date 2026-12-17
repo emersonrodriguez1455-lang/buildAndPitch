@@ -1,0 +1,50 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/build-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Web estático para el APK
+        run: npm run build:apk-web
+      - run: npx cap sync android
+      - name: Compilar APK (debug, instalable)
+        working-directory: web/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Renombrar
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ../AgroAlerta-AI.apk && ls -la ../AgroAlerta-AI.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgroAlerta-AI-apk
+          path: AgroAlerta-AI.apk
+      - name: Publicar en GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v1.0.${{ github.run_number }}
+          name: AgroAlerta AI 1.0.${{ github.run_number }} (Android)
+          body: APK de AgroAlerta AI. Funciona 100 % sin señal; el modelo viene dentro de la app.
+          files: AgroAlerta-AI.apk
+          make_latest: true

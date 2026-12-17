@@ -2,6 +2,8 @@ export type Tier = "full" | "lite";
 
 export const FULL_URL = "/models/convnext-small-int8.onnx";
 export const LITE_URL = "/models/mobilenetv3-large-w8.onnx";
+/** Archivo estático (sin cómputo) para la mejora opcional desde Ajustes. Lo usa el APK, que no trae el modelo grande. */
+export const FULL_REMOTE_URL = "https://agroalerta.vercel.app/models/convnext-small-int8.onnx";
 export const FULL_BYTES = 50223438;
 export const LITE_BYTES = 4400384;
 
@@ -48,23 +50,7 @@ export async function suggestTier(): Promise<Tier> {
   });
 }
 
-export type Runner = "full" | "lite" | "queue";
-
-/**
- * Qué hacer con la foto según el teléfono:
- * - "full"/"lite": diagnosticar en el teléfono con ese modelo (ya bajado).
- * - "queue": guardar la foto y mandarla al servidor cuando haya señal (2ª opinión).
- * Un teléfono "lite" sin modelo liviano publicado NO cae al completo (50 MB, se puede trabar):
- * va a la cola. El completo solo se usa si el teléfono ya lo tiene bajado y se lo eligió.
- */
-export function chooseRunner(input: {
-  tier: Tier;
-  liteAvailable: boolean;
-  fullCached: boolean;
-  liteCached: boolean;
-}): Runner {
-  const { tier, liteAvailable, fullCached, liteCached } = input;
-  if (tier === "full") return fullCached ? "full" : "queue";
-  if (liteAvailable && liteCached) return "lite";
-  return "queue";
+/** El modelo liviano viene incluido (web y APK): siempre se puede revisar sin señal. */
+export function effectiveTier(input: { tier: Tier; fullCached: boolean }): Tier {
+  return input.tier === "full" && input.fullCached ? "full" : "lite";
 }

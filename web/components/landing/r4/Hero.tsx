@@ -1,4 +1,5 @@
 import { CoffeeButton } from "./CoffeeButton";
+import { APK_URL } from "../../../lib/apk";
 
 export function Hero() {
   return (
@@ -25,11 +26,11 @@ export function Hero() {
           Tomá una foto de la hoja. En segundos sabés qué tiene y qué hacer hoy, aunque no haya señal.
         </p>
         <div className="r4-hero-actions">
-          <CoffeeButton href="/app" onPhoto>
-            Escanear una hoja
+          <CoffeeButton href={APK_URL} onPhoto>
+            Descargar la app gratis
           </CoffeeButton>
-          <a href="#como-funciona" className="r4-btn-ghost">
-            Cómo funciona
+          <a href="/app" className="r4-btn-ghost">
+            Probar en el navegador
           </a>
         </div>
       </div>

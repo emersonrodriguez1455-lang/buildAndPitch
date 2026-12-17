@@ -17,6 +17,8 @@ import { Stats } from "../components/landing/r4/Stats";
 import { Offline } from "../components/landing/r4/Offline";
 import { Faq } from "../components/landing/r4/Faq";
 import { FinalCta } from "../components/landing/r4/FinalCta";
+import { ApkDownload } from "../components/landing/r4/ApkDownload";
+import "./landing-apk.css";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -71,7 +73,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "¿Necesito internet?",
-    a: "No para revisar la foto. Solo para la segunda opinión y para ver mapas.",
+    a: "No. La app revisa la foto dentro de tu teléfono, sin señal. Internet solo sirve para bajar la app y, si querés, un modelo mejorado opcional.",
   },
   {
     q: "¿Qué tan seguro es el resultado?",
@@ -140,6 +142,7 @@ export default function LandingPage() {
       <AppDemo />
       <Stats />
       <Offline />
+      <ApkDownload />
       <Faq />
       <FinalCta />
     </main>
