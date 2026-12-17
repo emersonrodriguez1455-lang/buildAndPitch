@@ -30,7 +30,7 @@ Para la segunda opinión con ConvNeXt hace falta `backend/requirements.txt` (PyT
 
 ## Deploy
 
-- Web: Vercel, directorio raíz `web`, dominio previsto `agroalerta.vercel.app`.
+- Web: Vercel, directorio raíz `web`, dominio previsto `agroalerta-emersonrodriguez1455-4551.vercel.app`.
 - API: Railway con el `Dockerfile` (slim). No guarda historiales de personas.
 
 No se pagó ningún servicio en esta implementación.

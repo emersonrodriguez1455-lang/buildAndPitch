@@ -3,7 +3,7 @@ export type Tier = "full" | "lite";
 export const FULL_URL = "/models/convnext-small-int8.onnx";
 export const LITE_URL = "/models/mobilenetv3-large-w8.onnx";
 /** Archivo estático (sin cómputo) para la mejora opcional desde Ajustes. Lo usa el APK, que no trae el modelo grande. */
-export const FULL_REMOTE_URL = "https://agroalerta.vercel.app/models/convnext-small-int8.onnx";
+export const FULL_REMOTE_URL = "https://agroalerta-emersonrodriguez1455-4551.vercel.app/models/convnext-small-int8.onnx";
 export const FULL_BYTES = 50223438;
 export const LITE_BYTES = 4400384;
 

@@ -6,7 +6,7 @@ import "./globals.css";
 const body = Outfit({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://agroalerta.vercel.app"),
+  metadataBase: new URL("https://agroalerta-emersonrodriguez1455-4551.vercel.app"),
   title: { default: "AgroAlerta AI", template: "%s · AgroAlerta AI" },
   description: "Orientación para hojas de café en el teléfono, también sin señal. Hecho en Guatemala.",
   applicationName: "AgroAlerta AI",
