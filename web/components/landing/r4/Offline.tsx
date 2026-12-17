@@ -24,7 +24,7 @@ export function Offline() {
           </h2>
           <p className="r4-lead">
             En el cafetal casi nunca hay internet. La app revisa la foto dentro de tu teléfono y guarda todo
-            ahí mismo. No depende de ningún servidor.
+            ahí mismo. No necesita internet para nada de eso.
           </p>
           <ul className="r4-offline-points">
             <li>
